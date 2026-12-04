@@ -25,7 +25,7 @@ esplicita tra fusi orari.
 ## Persistenza e interfacce
 
 La preferenza del tema di Crono-inator è conservata in `localStorage` con chiave `calcdate-theme`; Spelling-inator conserva la modalità linguistica con chiave `spell-mode`. Non c'è un database o un'API applicativa remota. L'hash dell'URL
-identifica la scheda; il percorso `Crono-inator.html` è l'entry point da preservare.
+identifica la scheda di Crono-inator; `Crono-inator.html` e `Spelling-inator.html` sono i due entry point da preservare.
 
 ## Scelta del file singolo
 
