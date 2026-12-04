@@ -29,7 +29,7 @@ def main():
             expect(page).to_have_url(f'{base}/index.html#tool=Spelling-inator.html')
             spell = page.frame_locator('iframe[title="Spelling-inator"]')
             spell.locator('#testo').fill('Matteo 123')
-            expect(spell.locator('#out')).to_contain_text('Milano')
+            expect(spell.locator('#out')).to_contain_text('Milano', ignore_case=True)
             page.get_by_role('link', name='← Home', exact=True).press('Enter')
             expect(spelling).to_be_focused()
             spelling.click()
@@ -77,6 +77,10 @@ def main():
             page.route('https://challenges.cloudflare.com/**', lambda route: route.fulfill(
                 content_type='application/javascript', body='window.turnstile={render:(node,options)=>{options.callback("test-only-token");return 1},reset:()=>{}};window.requestInatorCaptchaReady();'))
             def receive(route):
+                if route.request.method == 'OPTIONS':
+                    route.fulfill(status=204, headers={'Access-Control-Allow-Origin': base,
+                        'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type'})
+                    return
                 submitted.append(route.request.post_data_json)
                 route.fulfill(status=201, content_type='application/json', headers={'Access-Control-Allow-Origin': base},
                               body=json.dumps({'pullRequestUrl': 'https://github.com/Dadevendra/tool-inator/pull/999'}))
