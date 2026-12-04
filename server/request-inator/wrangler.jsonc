@@ -7,7 +7,6 @@
     "ACCEPT_REQUESTS": "false",
     "ALLOWED_ORIGIN": "https://dadevendra.github.io",
     "GITHUB_REPOSITORY": "Dadevendra/tool-inator",
-    "BASE_BRANCH": "main",
     "REQUEST_OWNER": "Dadevendra",
     "GITHUB_APP_ID": "",
     "GITHUB_INSTALLATION_ID": "",

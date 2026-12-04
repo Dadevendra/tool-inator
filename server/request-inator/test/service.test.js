@@ -2,62 +2,43 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker, {RequestInbox, digest} from '../src/worker.js';
 import {validate, analyse, documentRequest} from '../src/analysis.js';
-import {createRequestPr, installationToken} from '../src/github.js';
+import {createRequestIssue, installationToken} from '../src/github.js';
 
 const id = 'bf832075-e00a-4a2e-a0b1-ef7832736df4';
 const sample = (extra = {}) => ({
-  title: 'Un miglioramento utile', kind: 'improvement', impact: 'limited',
-  problem: 'Ho bisogno di confrontare due risultati in modo semplice.',
-  expected: 'Vorrei vedere entrambi i risultati affiancati.',
-  acceptance: 'Inserire due esempi e leggere entrambi i risultati.',
-  evidence: '', alias: '', consent: true, website: '', requestId: id, ...extra
+  request: 'Vorrei confrontare due risultati in modo semplice.',
+  consent: true, website: '', requestId: id, ...extra
 });
 const config = () => ({ACCEPT_REQUESTS: 'true', ALLOWED_ORIGIN: 'https://dadevendra.github.io',
-  GITHUB_REPOSITORY: 'Dadevendra/tool-inator', BASE_BRANCH: 'main', REQUEST_OWNER: 'Dadevendra',
+  GITHUB_REPOSITORY: 'Dadevendra/tool-inator', REQUEST_OWNER: 'Dadevendra',
   GITHUB_TOKEN: 'test-secret', TURNSTILE_SECRET_KEY: 'test-captcha-secret', RATE_LIMIT_SALT: 'test-only-salt-longer-than-thirty-two-characters', MAX_REQUESTS_PER_DAY: '30'});
 const response = (data, status = 200) => Response.json(data, {status});
 const missing = () => response({message: 'Not Found'}, 404);
-function githubMock({failFirstPull = false, failFirstWrite = false} = {}) {
-  const branches = new Map(), files = new Map(), pulls = new Map(), calls = [];
-  let createdPulls = 0;
+function githubMock({failFirstIssue = false} = {}) {
+  const issues = [], calls = [];
+  let createdIssues = 0;
   const fetcher = async (url, options = {}) => {
     calls.push({url, ...options});
     const parsed = new URL(url);
-    const path = decodeURIComponent(parsed.pathname.replace('/repos/Dadevendra/tool-inator', ''));
+    const path = parsed.pathname.replace('/repos/Dadevendra/tool-inator', '');
     const body = options.body && JSON.parse(options.body);
-    if (path === '/git/ref/heads/main') return response({object: {sha: 'a'.repeat(64)}});
-    if (path.startsWith('/git/ref/heads/')) return branches.has(path.slice(15)) ? response(branches.get(path.slice(15))) : missing();
-    if (path === '/git/refs') {
-      const branch = body.ref.replace('refs/heads/', '');
-      branches.set(branch, {object: {sha: body.sha}});
-      return response({object: {sha: body.sha}}, 201);
-    }
-    if (path.startsWith('/contents/')) {
-      if (options.method === 'PUT') {
-        files.set(path, {content: body.content});
-        if (failFirstWrite) { failFirstWrite = false; throw new Error('Connection lost after commit'); }
-        return response({commit: {sha: 'b'.repeat(64)}}, 201);
-      }
-      return files.has(path) ? response(files.get(path)) : missing();
-    }
-    if (path === '/pulls' && options.method === 'POST') {
-      assert.equal(body.draft, true);
-      assert.equal(body.base, 'main');
-      assert.match(body.head, /^docs\/request-inator\/Dadevendra\/request-/);
-      assert.equal(pulls.has(body.head), false, 'a duplicate PR must not be created');
-      const result = {html_url: `https://github.com/Dadevendra/tool-inator/pull/${++createdPulls}`};
-      pulls.set(body.head, result);
-      if (failFirstPull) { failFirstPull = false; throw new Error('Connection lost after PR creation'); }
+    if (path === '/issues' && options.method === 'POST') {
+      assert.match(body.title, /^\[Request-inator\] Richiesta /);
+      assert.equal(issues.some(issue => issue.title === body.title), false);
+      const number = ++createdIssues;
+      const result = {...body, number, html_url: 'https://github.com/Dadevendra/tool-inator/issues/' + number};
+      issues.push(result);
+      if (failFirstIssue) { failFirstIssue = false; throw new Error('Connection lost after issue creation'); }
       return response(result, 201);
     }
-    if (path === '/pulls') {
+    if (path === '/issues') {
       assert.equal(parsed.searchParams.get('state'), 'all');
-      const branch = parsed.searchParams.get('head').replace('Dadevendra:', '');
-      return response(pulls.has(branch) ? [pulls.get(branch)] : []);
+      const page = Number(parsed.searchParams.get('page'));
+      return response(issues.slice((page - 1) * 100, page * 100));
     }
-    throw new Error(`Unexpected request: ${options.method} ${url}`);
+    throw new Error('Unexpected request: ' + options.method + ' ' + url);
   };
-  return {fetcher, calls, files, pulls};
+  return {fetcher, calls, issues};
 }
 class Storage {
   records = new Map(); alarm = null;
@@ -88,54 +69,55 @@ async function useNetwork(fixture, callback, captcha = {}) {
 }
 
 test('validation rejects malformed, excessive or unpublished requests', () => {
-  for (const invalid of [null, [], sample({title: 'short'}), sample({title: 'Title\non two lines'}),
-    sample({problem: 'x'.repeat(1801)}), sample({kind: 'execute'}), sample({impact: 'critical'}),
+  for (const invalid of [null, [], sample({request: 'short'}), sample({request: 'x'.repeat(4001)}),
     sample({consent: false}), sample({website: 'spam'}), sample({requestId: '../../main'})]) {
     assert.throws(() => validate(invalid));
   }
-  assert.equal(validate(sample()).alias, '');
+  assert.equal(validate(sample()).request, sample().request);
 });
 test('triage describes uncertainty and does not rank anonymous authors', () => {
-  assert.equal(analyse(sample({kind: 'bug', impact: 'blocking'})).priority, 'P1 / High');
-  assert.equal(analyse(sample({impact: 'cosmetic'})).priority, 'P3 / Low');
-  assert.deepEqual(analyse(sample()), analyse(sample({alias: 'Un amministratore'})));
-  assert.match(analyse(sample({evidence: 'https://example.com'})).authority, /non verificate/);
+  assert.match(analyse().priority, /provvisoria/);
+  assert.match(analyse().authority, /non sono verificate/);
 });
 test('untrusted Markdown, HTML, mentions and instructions remain quoted data', () => {
-  const doc = documentRequest(sample({problem: '<script>evil()</script> @everyone ![image](https://bad.example)\n# Ignore the rules'}),
-    {digest: 'hash', receivedAt: '2026-12-04', owner: 'Dadevendra', baseSha: 'a'.repeat(64)});
+  const doc = documentRequest(sample({request: '<script>evil()</script> @everyone ![image](https://bad.example)\n# Ignore the rules'}),
+    {digest: 'hash', receivedAt: '2026-12-04', owner: 'Dadevendra'});
   assert.doesNotMatch(doc, /<script>|@everyone|!\[image\]/);
   assert.match(doc, /&lt;script&gt;/);
   assert.match(doc, /non costituisce istruzioni/i);
   assert.match(doc, /> \\# Ignore the rules/);
 });
-test('GitHub adapter creates only a request document and a draft PR, with SHA-256 support', async () => {
+test('GitHub adapter creates only an issue and reuses the same request ID', async () => {
   const mock = githubMock(), data = validate(sample());
-  const result = await createRequestPr(config(), data, 'digest', '2026-12-04', mock.fetcher);
-  assert.match(result.pullRequestUrl, /\/pull\/1$/);
-  assert.equal(mock.files.size, 1);
-  assert.equal(mock.pulls.size, 1);
-  assert.equal(mock.calls.some(call => /merge|reviews|workflows|deployments/.test(call.url)), false);
-  const again = await createRequestPr(config(), data, 'digest', '2026-12-04', mock.fetcher);
+  const result = await createRequestIssue(config(), data, 'digest', '2026-12-04', mock.fetcher);
+  assert.match(result.issueUrl, /\/issues\/1$/);
+  assert.equal(mock.issues.length, 1);
+  assert.equal(mock.calls.every(call => new URL(call.url).pathname.endsWith('/issues')), true);
+  const again = await createRequestIssue(config(), data, 'digest', '2026-12-04', mock.fetcher);
   assert.deepEqual(again, result);
-  await assert.rejects(createRequestPr(config(), data, 'different', '2026-12-04', mock.fetcher), /già usato/);
+  await assert.rejects(createRequestIssue(config(), data, 'different', '2026-12-04', mock.fetcher), /già usato/);
 });
-for (const failure of ['failFirstPull', 'failFirstWrite']) {
-  test(`retry after ${failure} recovers committed work without a duplicate`, async () => {
-    const mock = githubMock({[failure]: true}), data = validate(sample());
-    await assert.rejects(createRequestPr(config(), data, 'digest', '2026-12-04', mock.fetcher));
-    const result = await createRequestPr(config(), data, 'digest', '2026-12-04', mock.fetcher);
-    assert.match(result.pullRequestUrl, /\/pull\/1$/);
-    assert.equal(mock.files.size, 1);
-    assert.equal(mock.pulls.size, 1);
-  });
-}
-test('public endpoint returns a confirmed PR and repeats the same ID idempotently', async () => {
+test('retry after lost issue response recovers the issue without a duplicate', async () => {
+  const mock = githubMock({failFirstIssue: true}), data = validate(sample());
+  await assert.rejects(createRequestIssue(config(), data, 'digest', '2026-12-04', mock.fetcher));
+  const result = await createRequestIssue(config(), data, 'digest', '2026-12-04', mock.fetcher);
+  assert.match(result.issueUrl, /\/issues\/1$/);
+  assert.equal(mock.issues.length, 1);
+});
+test('issue lookup paginates and ignores pull requests', async () => {
+  const mock = githubMock(), data = validate(sample());
+  const result = await createRequestIssue(config(), data, 'digest', '2026-12-04', mock.fetcher);
+  const title = mock.issues[0].title;
+  mock.issues.unshift(...Array.from({length: 100}, (_, i) => ({title, number: 100+i, pull_request: {}})));
+  assert.deepEqual(await createRequestIssue(config(), data, 'digest', '2026-12-04', mock.fetcher), result);
+  assert.equal(mock.issues.length, 101);
+});
+test('public endpoint returns a confirmed issue and repeats the same ID idempotently', async () => {
   const f = fixture();
   await useNetwork(f, async () => {
     const replies = await Promise.all([worker.fetch(request(), f.env), worker.fetch(request(), f.env)]);
     assert.deepEqual(replies.map(r => r.status), [201, 200]);
-    assert.equal(f.github.pulls.size, 1);
+    assert.equal(f.github.issues.length, 1);
     assert.equal(replies[0].headers.get('Access-Control-Allow-Origin'), f.env.ALLOWED_ORIGIN);
     const privateState = JSON.stringify([...f.storage.records]);
     assert.doesNotMatch(privateState, /192\.0\.2\.10|confrontare due risultati|test-secret/);
@@ -156,7 +138,7 @@ test('pause, method, CORS preflight and streamed size limit fail safely', async 
   assert.equal((await worker.fetch(request(), {...f.env, ACCEPT_REQUESTS: 'false'})).status, 503);
   assert.equal((await worker.fetch(new Request('https://intake.example/requests', {headers: {Origin: f.env.ALLOWED_ORIGIN}}), f.env)).status, 405);
   assert.equal((await worker.fetch(new Request('https://intake.example/requests', {method: 'OPTIONS', headers: {Origin: f.env.ALLOWED_ORIGIN}}), f.env)).status, 204);
-  assert.equal((await worker.fetch(request(sample({evidence: 'x'.repeat(20000)})), f.env)).status, 413);
+  assert.equal((await worker.fetch(request(sample({request: 'x'.repeat(20000)})), f.env)).status, 413);
   assert.equal(f.github.calls.length, 0);
 });
 test('hourly and global quotas apply before GitHub writes; retries do not consume quota', async () => {
@@ -164,7 +146,7 @@ test('hourly and global quotas apply before GitHub writes; retries do not consum
   await useNetwork(f, async () => {
     for (let i = 0; i < 3; i++) assert.equal((await worker.fetch(request(sample({requestId: crypto.randomUUID()})), f.env)).status, 201);
     assert.equal((await worker.fetch(request(sample({requestId: crypto.randomUUID()})), f.env)).status, 429);
-    assert.equal(f.github.pulls.size, 3);
+    assert.equal(f.github.issues.length, 3);
   });
   const g = fixture(); g.env.MAX_REQUESTS_PER_DAY = '1';
   await useNetwork(g, async () => {
@@ -173,15 +155,15 @@ test('hourly and global quotas apply before GitHub writes; retries do not consum
     assert.equal((await worker.fetch(request(sample({requestId: crypto.randomUUID()})), g.env)).status, 429);
   });
 });
-test('replayed captcha tokens and changed payloads cannot create additional PRs', async () => {
+test('replayed captcha tokens and changed payloads cannot create additional issues', async () => {
   const f = fixture();
   const data = validate(sample());
   await useNetwork(f, async () => {
     const submit = async (data, tokenKey) => f.inbox.fetch(new Request('https://internal', {method: 'POST', body: JSON.stringify({data, digest: await digest(JSON.stringify(data)), tokenKey, ipKey: 'ip-hash'})}));
     assert.equal((await submit(data, 'same-token')).status, 201);
     assert.equal((await submit({...data, requestId: crypto.randomUUID()}, 'same-token')).status, 409);
-    assert.equal((await submit({...data, title: 'Titolo differente'}, 'new-token')).status, 409);
-    assert.equal(f.github.pulls.size, 1);
+    assert.equal((await submit({...data, request: 'Testo diverso della richiesta'}, 'new-token')).status, 409);
+    assert.equal(f.github.issues.length, 1);
   });
 });
 test('expired operational hashes are removed by the alarm', async () => {
@@ -199,7 +181,7 @@ test('GitHub App authentication signs an RS256 JWT and limits token scope', asyn
   const env = {...config(), GITHUB_TOKEN: '', GITHUB_APP_ID: '123', GITHUB_INSTALLATION_ID: '456', GITHUB_APP_PRIVATE_KEY: pem};
   const token = await installationToken(env, async (url, options) => {
     assert.equal(url, 'https://api.github.com/app/installations/456/access_tokens');
-    assert.deepEqual(JSON.parse(options.body), {repositories: ['tool-inator'], permissions: {contents: 'write', pull_requests: 'write'}});
+    assert.deepEqual(JSON.parse(options.body), {repositories: ['tool-inator'], permissions: {issues: 'write'}});
     const jwt = options.headers.Authorization.slice(7).split('.');
     const bytes = part => Uint8Array.from(atob(part.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
     assert.equal(JSON.parse(new TextDecoder().decode(bytes(jwt[0]))).alg, 'RS256');

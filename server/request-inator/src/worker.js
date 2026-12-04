@@ -1,5 +1,5 @@
 import {InputError, validate} from './analysis.js';
-import {createRequestPr} from './github.js';
+import {createRequestIssue} from './github.js';
 
 const HOUR = 3600000, DAY = 24 * HOUR, BODY_LIMIT = 18000;
 export const json = (data, status = 200) => Response.json(data, {status});
@@ -43,7 +43,7 @@ export default {
         if (request.method !== 'POST') throw new InputError('Metodo non consentito.', 405);
         const githubConfigured = env.GITHUB_TOKEN || (env.GITHUB_APP_ID && env.GITHUB_INSTALLATION_ID && env.GITHUB_APP_PRIVATE_KEY);
         if (env.ACCEPT_REQUESTS !== 'true' || !githubConfigured || !env.TURNSTILE_SECRET_KEY || !env.REQUEST_INBOX || !env.RATE_LIMIT_SALT || env.RATE_LIMIT_SALT.length < 32) throw new InputError('Invio temporaneamente non disponibile. Riprova più tardi.', 503);
-        if (!/^[\w.-]+\/[\w.-]+$/.test(env.GITHUB_REPOSITORY || '') || !/^[\w-]+$/.test(env.REQUEST_OWNER || '') || !env.BASE_BRANCH) throw new Error('Invalid service configuration');
+        if (!/^[\w.-]+\/[\w.-]+$/.test(env.GITHUB_REPOSITORY || '') || !/^[\w-]+$/.test(env.REQUEST_OWNER || '')) throw new Error('Invalid service configuration');
         const raw = await readJson(request);
         const data = validate(raw);
         if (typeof raw.turnstileToken !== 'string' || !raw.turnstileToken || raw.turnstileToken.length > 2048) throw new InputError('Completa il controllo anti-abuso.');
@@ -80,13 +80,13 @@ export default {
 };
 
 // One inbox serializes admissions AND GitHub writes. State survives Worker restarts.
-// It stores hashes, quotas and PR URLs, never visitor text, IP addresses or tokens.
+// It stores hashes, quotas and issue URLs, never visitor text, IP addresses or tokens.
 export class RequestInbox {
   constructor(state, env) { this.storage = state.storage; this.env = env; this.queue = Promise.resolve(); }
   fetch(request) {
     const task = this.queue.then(async () => {
       try { return await this.submit(await request.json()); }
-      catch (error) { return json({error: error instanceof InputError ? error.message : 'Creazione della PR non riuscita. Riprova con lo stesso testo.'}, error instanceof InputError ? error.status : 503); }
+      catch (error) { return json({error: error instanceof InputError ? error.message : 'Creazione dell’issue non riuscita. Riprova con lo stesso testo.'}, error instanceof InputError ? error.status : 503); }
     });
     this.queue = task.catch(() => {});
     return task;
@@ -114,7 +114,7 @@ export class RequestInbox {
     }
     if (!await this.storage.getAlarm()) await this.storage.setAlarm(now + HOUR);
     const record = existing || await this.storage.get(key);
-    const result = await createRequestPr(this.env, input.data, input.digest, record.receivedAt);
+    const result = await createRequestIssue(this.env, input.data, input.digest, record.receivedAt);
     await this.storage.put(key, {...record, result});
     return json(result, 201);
   }
