@@ -14,6 +14,10 @@ Utility web per calcolare date, orari e durate. La raccolta segue la convenzione
 | Timestamp Unix | Convertire timestamp in date e date locali in secondi o millisecondi Unix. |
 | Info data | Consultare settimana ISO, giorno dell'anno, trimestre, anno bisestile e altre informazioni. |
 
+## Spelling-inator
+
+Spelling-inator compita il testo in tempo reale usando quattro modalità, italiano, spagnolo, francese e NATO/ICAO. Supporta numeri, simboli e caratteri accentati, traduce le etichette dell'interfaccia in base alla modalità selezionata e copia i risultati in testo semplice.
+
 ## Avvio
 
 Aprire `Crono-inator.html` oppure `Spelling-inator.html` in un browser con JavaScript abilitato. Non sono necessari installazione di pacchetti, compilazione o backend.
