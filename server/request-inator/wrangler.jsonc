@@ -1,0 +1,20 @@
+{
+  "name": "tool-inator-requests",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-04",
+  "workers_dev": true,
+  "vars": {
+    "ACCEPT_REQUESTS": "false",
+    "ALLOWED_ORIGIN": "https://dadevendra.github.io",
+    "GITHUB_REPOSITORY": "Dadevendra/tool-inator",
+    "BASE_BRANCH": "main",
+    "REQUEST_OWNER": "Dadevendra",
+    "GITHUB_APP_ID": "",
+    "GITHUB_INSTALLATION_ID": "",
+    "MAX_REQUESTS_PER_DAY": "30"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "REQUEST_INBOX", "class_name": "RequestInbox" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RequestInbox"] }]
+}

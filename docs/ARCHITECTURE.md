@@ -2,7 +2,12 @@
 
 ## Scopo e confini
 
-Il progetto contiene due strumenti statici, Crono-inator per date, orari e durate e Spelling-inator per compitare testi. L'utente apre `Crono-inator.html` o `Spelling-inator.html` direttamente nel browser o tramite un server HTTP che serve i file. Il server locale non elabora i calcoli. La homepage `index.html` rimanda a entrambi tramite collegamenti relativi.
+La homepage `index.html` contiene gli strumenti in iframe caricati al primo uso,
+con Home e cronologia del browser. Il catalogo è ricavato dai suoi link `data-tool`.
+Crono-inator e Spelling-inator restano documenti apribili direttamente; Request-inator
+condivide il modulo con la sezione in fondo alla homepage. I calcoli sono locali.
+Solo l'invio delle richieste richiede il nuovo servizio separato, predisposto e
+disabilitato fino alla configurazione del proprietario.
 
 ## Componenti e flusso
 
@@ -10,7 +15,10 @@ Il progetto contiene due strumenti statici, Crono-inator per date, orari e durat
 | --- | --- |
 | `Crono-inator.html` | Input, risultati, sette schede e barre di avanzamento temporale. |
 | `Spelling-inator.html` | Input testuale, selezione di quattro alfabeti, risultati e copia. |
-| `index.html` | Homepage, navigazione verso gli strumenti e indicazione/copia del fuso locale attuale. |
+| `index.html` | Homepage, contenitore degli strumenti e indicazione/copia del fuso locale attuale. |
+| `assets/laboratory.js` e `tool-navigation.js` | Frame conservati, Home, routing, schede interne e messaggi verificati per finestra/origine. |
+| `assets/request-form.*` e `Request-inator.html` | Modulo pubblico condiviso e relativo entry point autonomo. |
+| `server/request-inator/` | Worker, quote/idempotenza persistenti, triage e creazione PR; nessun deploy automatico. |
 | CSS incorporato | Layout responsive e presentazione dei due strumenti. |
 | JavaScript di Crono-inator | Calcoli, festività, conversioni, navigazione tramite hash, orologio e barre live. |
 | JavaScript di Spelling-inator | Conversione del testo in lettere compitate, localizzazione delle etichette e copia negli appunti. |
@@ -33,15 +41,24 @@ La copia usa la clipboard con selezione manuale come ripiego.
 
 ## Persistenza e interfacce
 
-La preferenza del tema di Crono-inator è conservata in `localStorage` con chiave `calcdate-theme`; Spelling-inator conserva la modalità linguistica con chiave `spell-mode`. Non c'è un database o un'API applicativa remota. L'hash dell'URL
-identifica la scheda di Crono-inator; `Crono-inator.html` e `Spelling-inator.html` sono i due entry point da preservare.
+La preferenza del tema di Crono-inator è conservata in `localStorage` con chiave `calcdate-theme`; Spelling-inator conserva la modalità linguistica con chiave `spell-mode`. I calcolatori non usano API remote. Nell'index l'hash identifica strumento e
+scheda interna; gli iframe conservano gli input tornando alla Home, fino a reload
+o chiusura della pagina. Gli entry point diretti restano disponibili.
+
+Request-inator invia via HTTPS a un Worker Cloudflare con Turnstile; un Durable
+Object SQLite conserva quote, hash operativi e idempotenza, mentre testo della
+richiesta e analisi sono pubblicati nella PR GitHub. Le credenziali restano sul
+server. Non sono richiesti account o e-mail del visitatore. Componenti, limiti e
+attivazione sono in [REQUEST_INATOR.md](REQUEST_INATOR.md); la decisione è in
+[ADR 0001](adr/0001-navigation-and-public-intake.md).
 
 ## Scelta del file singolo
 
-Il sorgente resta in radice, con CSS e JavaScript incorporati, perché l'applicazione
+Gli entry point restano in radice, con la logica dei calcolatori incorporata, perché l'applicazione
 è un entry point statico utilizzabile anche come file scaricato. È un'eccezione
 motivata alla struttura `src/` consigliata da InitRepo. Questo bootstrap non
-introduce framework, build, backend o directory vuote.
+introduce framework o build applicativa. Navigazione e modulo ora usano asset
+locali condivisi, da conservare insieme agli HTML. Il backend richieste è separato.
 
 Una futura separazione dei componenti dovrà valutare l'uso da file locale,
 i percorsi pubblici e la distribuzione. Registrare un ADR quando una modifica
@@ -56,7 +73,8 @@ sito: `main` in radice e la HEAD di ogni PR aperta dalla repository in
 `/pr-preview/pr-<numero>/`. Usa i permessi Pages e l'ambiente `github-pages`;
 il funzionamento è descritto in [DEVELOPMENT.md](DEVELOPMENT.md#anteprime-delle-pull-request).
 
-Non ci sono test automatici applicativi. Le verifiche manuali e i limiti dei
+Sono presenti test del servizio e prove browser di navigazione e modulo, oltre
+al packaging; non una suite completa dei calcoli. Le verifiche manuali e i limiti dei
 controlli statici sono descritti in [DEVELOPMENT.md](DEVELOPMENT.md). L'integrazione
 su `main` può attivare il deploy esistente: il proprietario ne valuta l'effetto e
 il rollback. Le release versionate seguono [VERSIONING_POLICY.md](../VERSIONING_POLICY.md).
