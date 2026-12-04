@@ -1,10 +1,7 @@
 # Tool-inator
 
-Tool-inator è una raccolta di strumenti web statici. Il primo strumento è Crono-inator, dedicato a date, orari e durate.
-Crono-inator si apre con un doppio clic: niente installazione e niente server. I calcoli
-avvengono nel browser; il caricamento dei font effettua richieste a Google Fonts.
-Funziona anche senza rete (in quel caso il browser usa
-i caratteri di sistema al posto di quelli scaricati da Google Fonts).
+Tool-inator è una raccolta di strumenti web statici. Al momento contiene **Crono-inator**, per date, orari e durate, e **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue.
+Entrambi si aprono direttamente nel browser: niente installazione e niente server. I calcoli e le elaborazioni avvengono localmente.
 
 ## Convenzione dei nomi
 
@@ -34,6 +31,10 @@ Sette funzioni, una per scheda, raccolte dentro Crono-inator. La scheda attiva f
 | **Timestamp Unix** | Da timestamp a data e viceversa, riconoscendo da solo secondi, millisecondi e microsecondi. |
 | **Info data** | Settimana ISO, giorno dell'anno, trimestre, giorni nel mese, anno bisestile, data della Pasqua, distanza da oggi, festività. |
 
+## Spelling-inator
+
+Spelling-inator trasforma il testo digitato in una sequenza di lettere e relative parole di riferimento, aggiornando i risultati in tempo reale. Supporta quattro modalità: alfabeto italiano, alfabeto telefonico spagnolo, alfabeto tradizionale francese e alfabeto NATO/ICAO. Gestisce anche numeri, simboli e lettere accentate, adatta le etichette dell'interfaccia alla lingua selezionata e permette di copiare il risultato in testo semplice.
+
 ## Barre di avanzamento
 
 In testa alla pagina, quanto è passato dell'anno in corso: percentuale a quattro
@@ -47,7 +48,7 @@ giorni del cambio dell'ora tornano da soli: il primo trimestre 2024 dura
 
 ## Come si usa
 
-Scarica `Crono-inator.html` e aprilo nel browser. Tutto qui.
+Apri `Crono-inator.html` per date e orari oppure `Spelling-inator.html` per compitare un testo. Entrambi funzionano direttamente nel browser.
 
 ## Dettagli di calcolo
 
@@ -103,7 +104,8 @@ dai test del Crono-inator: per ogni PR documentare i controlli realmente eseguit
 
 | Percorso | Contenuto |
 | --- | --- |
-| `Crono-inator.html` | Applicazione statica. |
+| `Crono-inator.html` | Calcolatore di date, orari e durate. |
+| `Spelling-inator.html` | Compitazione del testo con quattro alfabeti. |
 | `index.html` | Homepage con collegamento al Crono-inator. |
 | `docs/` | Architettura, sviluppo, roadmap, triage e adozione della baseline. |
 | `AGENTS.md` e `CLAUDE.md` | Istruzioni degli assistenti di sviluppo. |

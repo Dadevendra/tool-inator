@@ -1,8 +1,6 @@
 # Sviluppo e avvio locale di Tool-inator
 
-Utility web per calcolare date, orari e durate. La raccolta segue la convenzione di assegnare a ogni strumento un nome che termina con `-inator`. Attualmente il progetto contiene
-**Crono-inator**, realizzato in un unico file HTML con CSS e
-JavaScript incorporati. La homepage `index.html` raccoglie il collegamento al tool.
+Utility web per calcolare date, orari e durate. La raccolta segue la convenzione di assegnare a ogni strumento un nome che termina con `-inator`. Attualmente il progetto contiene **Crono-inator** e **Spelling-inator**, ciascuno realizzato in un file HTML con CSS e JavaScript incorporati. La homepage `index.html` raccoglie i collegamenti a entrambi.
 
 ## Funzioni disponibili
 
@@ -18,8 +16,7 @@ JavaScript incorporati. La homepage `index.html` raccoglie il collegamento al to
 
 ## Avvio
 
-Aprire `Crono-inator.html` in un browser con JavaScript abilitato.
-Non sono necessari installazione di pacchetti, compilazione o backend.
+Aprire `Crono-inator.html` oppure `Spelling-inator.html` in un browser con JavaScript abilitato. Non sono necessari installazione di pacchetti, compilazione o backend.
 
 Per lo sviluppo è possibile usare un server HTTP locale. Dalla cartella della
 repository, con Python 3 disponibile:
@@ -36,7 +33,7 @@ py -3 -m http.server 8000 --bind 127.0.0.1
 
 Aprire quindi:
 
-<http://127.0.0.1:8000/Crono-inator.html>
+<http://127.0.0.1:8000/Crono-inator.html> oppure <http://127.0.0.1:8000/Spelling-inator.html>
 
 Il server serve soltanto i file statici. Interromperlo con `Ctrl+C`.
 Python è opzionale e serve soltanto per questa modalità di avvio.
@@ -46,6 +43,7 @@ Python è opzionale e serve soltanto per questa modalità di avvio.
 | File | Contenuto |
 | --- | --- |
 | `Crono-inator.html` | Interfaccia, stili e logica del calcolatore. |
+| `Spelling-inator.html` | Interfaccia, stili e logica della compitazione. |
 | `index.html` | Homepage della raccolta di strumenti. |
 | `.github/workflows/jekyll-gh-pages.yml` | Workflow esistente di build e deploy Pages. |
 | `docs/DEVELOPMENT.md` | Questa guida di avvio, struttura e verifiche. |
@@ -81,11 +79,12 @@ Il workflow Jekyll costruisce e pubblica il sito su push a `main` o avvio manual
 non esegue test funzionali e non è attivato dalle PR. Non è stato eseguito da
 questo bootstrap. Per modifiche all'applicazione, aprire la pagina e verificare:
 
-1. Navigazione tra tutte le sette schede e assenza di errori nella console.
-2. Le funzioni coinvolte dalla modifica, includendo campi vuoti e valori non validi.
-3. I casi pertinenti di fine mese, anni bisestili e cambio dell'ora legale, se si
+1. Per Crono-inator, navigazione tra tutte le sette schede e assenza di errori nella console.
+2. Per Spelling-inator, verificare i quattro alfabeti, numeri, simboli, lettere accentate, input vuoto e copia dei risultati.
+3. Le funzioni coinvolte dalla modifica, includendo campi vuoti e valori non validi.
+4. I casi pertinenti di fine mese, anni bisestili e cambio dell'ora legale, se si
    modificano i calcoli temporali.
-4. Leggibilità su schermo desktop e su una finestra stretta, se si modifica l'interfaccia.
+5. Leggibilità su schermo desktop e su una finestra stretta, se si modifica l'interfaccia.
 
 Nella PR indicare i controlli eseguiti, i risultati e ciò che resta da verificare.
 

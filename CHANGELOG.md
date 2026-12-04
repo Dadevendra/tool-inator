@@ -4,6 +4,8 @@
 
 ### Added
 
+- Aggiunto Spelling-inator, con alfabeti italiano, spagnolo, francese e NATO/ICAO.
+
 - Baseline di inizializzazione adattata da InitRepo 0.1.0.
 - Regole distinte per utenti e AI, con merge riservato a Davide (`Dadevendra`).
 - Modelli di issue e PR, proprietario del codice, guida di sviluppo, architettura,
