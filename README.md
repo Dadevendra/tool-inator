@@ -5,6 +5,7 @@ Entrambi si aprono direttamente nel browser: niente installazione e niente serve
 
 ## Convenzione dei nomi
 
+https://dadevendra.github.io/tool-inator/pr-preview/
 Ogni strumento pubblicato nella raccolta deve avere un nome che termina con `-inator`. Il suffisso è obbligatorio e fa parte dell'identità del tool: non usare nomi generici come nome principale. Una breve descrizione può spiegare la funzione, ma il nome mostrato nella homepage, il titolo della pagina e il nome del file devono mantenere la denominazione `-inator`. Le schede interne a uno strumento sono funzionalità e possono avere etichette descrittive normali.
 
 ## Stato del progetto
