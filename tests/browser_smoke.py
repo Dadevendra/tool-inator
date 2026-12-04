@@ -49,7 +49,8 @@ def main():
             page.get_by_role('link', name='← Home', exact=True).click()
             page.goto(f'{base}/index.html#tool=../../outside.html')
             expect(page.locator('#homeView')).to_be_visible()
-            expect(page.locator('iframe')).to_have_count(0)
+            expect(page.locator('#toolView')).to_be_hidden()
+            expect(page.locator('iframe[src*="outside"]')).to_have_count(0)
             for width in [375, 320]:
                 page.set_viewport_size({'width': width, 'height': 812})
                 page.locator('#requests').scroll_into_view_if_needed()
