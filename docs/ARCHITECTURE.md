@@ -33,7 +33,7 @@ La copia usa la clipboard con selezione manuale come ripiego.
 
 ## Persistenza e interfacce
 
-La preferenza del tema di Crono-inator è conservata in `localStorage` con chiave `calcdate-theme`; Spelling-inator conserva la modalità linguistica con chiave `spell-mode`. Non c'è un database o un'API applicativa remota. L'hash dell'URL
+La preferenza del tema di Crono-inator è conservata in `localStorage` con chiave `calcdate-theme`; Spelling-inator conserva la modalità linguistica con chiave `spell-mode`. Per gli strumenti preesistenti non c'è un database o un'API applicativa remota. Biliardino-inator aggiunge un servizio separato opzionale con SQLite e cifratura client-side; vedere [ADR e guida](BILIARDINO.md). L'hash dell'URL
 identifica la scheda di Crono-inator; `Crono-inator.html` e `Spelling-inator.html` sono i due entry point da preservare.
 
 ## Scelta del file singolo
