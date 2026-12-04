@@ -19,3 +19,6 @@ __pycache__/
 
 # Pacchetti di release generati localmente
 dist/
+
+# Local encrypted league database
+foosball.sqlite3*
