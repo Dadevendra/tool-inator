@@ -2,9 +2,9 @@
 
 ## Scopo e confini
 
-Il progetto contiene un calcolatore statico di date, orari e durate. L'utente apre
-`Calcolatore Date e Orari.html` direttamente nel browser o tramite un server
-HTTP che serve i file. Il server locale non elabora i calcoli.
+Il progetto contiene Date-inator, uno strumento statico per date, orari e durate. L'utente apre
+`Date-inator.html` direttamente nel browser o tramite un server HTTP che serve i file.
+Il server locale non elabora i calcoli.
 La homepage `index.html` rimanda a Date-inator tramite un collegamento relativo.
 
 ## Componenti e flusso
