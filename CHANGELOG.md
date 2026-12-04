@@ -6,6 +6,11 @@
 
 - Aggiunto Spelling-inator, con alfabeti italiano, spagnolo, francese e NATO/ICAO.
 
+- Fuso locale attuale visibile subito nello stato della homepage e nella testata
+  di Crono-inator: sigla disponibile (CET/CEST/UTC, ecc.), offset UTC e
+  identificativo del fuso, aggiornati anche al cambio dell'ora legale.
+- Pulsante **Copia fuso** per condividere i dati, con selezione del testo se la
+  clipboard non è disponibile.
 - Baseline di inizializzazione adattata da InitRepo 0.1.0.
 - Regole distinte per utenti e AI, con merge riservato a Davide (`Dadevendra`).
 - Modelli di issue e PR, proprietario del codice, guida di sviluppo, architettura,

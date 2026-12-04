@@ -67,6 +67,11 @@ Python è opzionale e serve soltanto per questa modalità di avvio.
 
 ## Dettagli da considerare nello sviluppo
 
+- Homepage e Crono-inator mostrano in alto il fuso locale attuale con sigla
+  disponibile, offset UTC (inclusi minuti) e identificativo, più **Copia fuso**.
+  Il dato dipende dal dispositivo e dall'istante corrente, senza geolocalizzazione
+  o richieste di rete. L'helper `localTimezoneInfo` è incorporato in entrambe le
+  pagine per mantenerle autonome: aggiornarlo in modo coerente.
 - I calcoli vengono eseguiti nel browser. Salvo nella scheda Fusi orari, usano il
   fuso orario del dispositivo.
 - I giorni di calendario e le ore effettivamente trascorse hanno significati
@@ -89,6 +94,19 @@ questo bootstrap. Per modifiche all'applicazione, aprire la pagina e verificare:
 4. I casi pertinenti di fine mese, anni bisestili e cambio dell'ora legale, se si
    modificano i calcoli temporali.
 5. Leggibilità su schermo desktop e su una finestra stretta, se si modifica l'interfaccia.
+
+Per il fuso attuale, controllare entrambe le pagine e la copia da tastiera:
+`Europe/Rome` in inverno/estate (`CET`, `UTC+01:00` / `CEST`, `UTC+02:00`),
+`UTC`, un offset negativo e fusi con minuti come `Asia/Kolkata` (`UTC+05:30`)
+e `Asia/Kathmandu` (`UTC+05:45`). Verificare anche il cambio dell'ora con pagina
+aperta, il ritorno alla pagina, il ripiego con clipboard negata e l'apertura
+diretta da file. La sigla può dipendere dai dati di localizzazione del browser:
+offset e identificativo restano il riferimento da condividere.
+
+Riferimenti delle API:
+[Intl.DateTimeFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat),
+[formatToParts](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/formatToParts)
+e [getTimezoneOffset](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getTimezoneOffset).
 
 Nella PR indicare i controlli eseguiti, i risultati e ciò che resta da verificare.
 

@@ -53,7 +53,13 @@ Apri `Crono-inator.html` per date e orari oppure `Spelling-inator.html` per comp
 ## Dettagli di calcolo
 
 - **Fuso orario.** Tutti i calcoli usano il fuso del dispositivo, tranne nella
-  scheda Fusi orari. Il fuso in uso è scritto in fondo alla pagina.
+  scheda Fusi orari. Homepage e Crono-inator mostrano subito in alto il fuso
+  attuale, con sigla disponibile nel browser (es. `CET`/`CEST`), offset UTC
+  completo e identificativo del fuso (es. `Europe/Rome`). **Copia fuso** copia
+  questi dati per condividerli; se gli appunti non sono disponibili, seleziona
+  il testo per la copia manuale. L'indicazione segue l'ora legale e gli eventuali
+  cambi di fuso del dispositivo mentre la pagina è aperta. Per un meeting
+  futuro, usare la scheda Fusi orari con la data prevista: l'offset può cambiare.
 - **Calendario contro tempo trascorso.** Anni, mesi, settimane e giorni seguono
   il calendario: l'ora sull'orologio resta la stessa anche attraverso il cambio
   dell'ora legale. Ore, minuti e secondi sono tempo effettivamente trascorso.
