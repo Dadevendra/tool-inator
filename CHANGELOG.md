@@ -6,7 +6,7 @@
 
 - Modalità regionali sardo, modenese e siciliano in Spelling-inator, con parole
   di riferimento documentate e ripiego NATO per le lettere non definite.
-- Nota sulle convenzioni delle modalità regionali e tabella delle parole con fonti.
+- Selettore compatto Altro per francese e lingue regionali, etichette localizzate e convenzioni documentate fuori dalla GUI.
 
 - Aggiunto Spelling-inator, con alfabeti italiano, spagnolo, francese e NATO/ICAO.
 

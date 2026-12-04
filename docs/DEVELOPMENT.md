@@ -18,10 +18,10 @@ Utility web per calcolare date, orari e durate. La raccolta segue la convenzione
 
 Spelling-inator compita il testo in tempo reale usando sette modalità: italiano,
 spagnolo, francese, NATO/ICAO, sardo, modenese e siciliano. Supporta numeri, simboli
-e caratteri accentati, localizza le etichette delle modalità esistenti e copia i
+e caratteri accentati, localizza le etichette di tutte le modalità (traduzioni regionali da validare) e copia i
 risultati in testo semplice. Le tre modalità regionali usano parole personalizzate,
-con ripiego NATO per le lettere mancanti e italiano per interfaccia, numeri,
-simboli e accenti: [fonti e tabella delle parole](SPELLING_LANGUAGES.md).
+con ripiego NATO per le lettere mancanti e italiano per numeri,
+simboli e accenti: [fonti e tabella delle parole](SPELLING_LANGUAGES.md). Verificare che Altro mostri la lingua selezionata, si riapra e resti utilizzabile a 320 px.
 
 Per collaudare queste modalità, selezionarle con mouse e tastiera (Tab, frecce,
 Home, End), verificando un solo radio selezionato e il ripristino dopo ricarica.

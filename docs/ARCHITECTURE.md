@@ -33,9 +33,8 @@ La copia usa la clipboard con selezione manuale come ripiego.
 
 Spelling-inator costruisce i dizionari regionali dalle parole in `REGIONAL`,
 usando il NATO per le lettere non definite e l'italiano per numeri, simboli e
-descrizioni degli accenti. L'interfaccia delle modalità regionali resta in
-italiano; le parole dei risultati hanno l'attributo `lang` della modalità
-(`sc`, `egl`, `scn`), oppure `en` per il ripiego NATO. Il testo in ingresso viene
+descrizioni degli accenti. Le etichette regionali sono localizzate e da validare; le parole dei risultati hanno l'attributo `lang` della modalità
+(`sc`, `egl`, `scn`), oppure `en` per il ripiego NATO. La selezione mostra tre pulsanti principali e un selettore nativo per le altre lingue. Il testo in ingresso viene
 normalizzato in Unicode NFC per trattare nello stesso modo accenti composti e
 decomposti. Fonti e convenzioni sono in [SPELLING_LANGUAGES.md](SPELLING_LANGUAGES.md).
 

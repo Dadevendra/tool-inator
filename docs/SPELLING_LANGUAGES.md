@@ -6,10 +6,9 @@ non standard fonetici ufficiali. La scelta delle parole è redazionale e può es
 rivista; le fonti documentano le forme linguistiche, non la loro assegnazione alle
 lettere per la compitazione. Le varietà locali possono usare altre forme.
 
-Interfaccia, numeri, simboli e descrizioni degli accenti restano in italiano.
+Numeri, simboli e descrizioni degli accenti restano in italiano. Le etichette regionali sono traduzioni redazionali da validare con parlanti.
 Le lettere senza una parola regionale usano la stessa voce della modalità NATO
-già presente nell'applicazione. La nota sotto i selettori elenca questi ripieghi
-per la modalità corrente. Tutte le elaborazioni restano locali e i dizionari
+già presente nell'applicazione. I ripieghi sono documentati qui e non mostrati nella GUI. Tutte le elaborazioni restano locali e i dizionari
 sono incorporati nell'HTML; nessuna fonte viene caricata durante l'uso.
 
 ## Fonti consultate il 4 dicembre 2026

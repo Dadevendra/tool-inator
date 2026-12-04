@@ -35,12 +35,10 @@ Sette funzioni, una per scheda, raccolte dentro Crono-inator. La scheda attiva f
 
 ## Spelling-inator
 
-Spelling-inator trasforma il testo digitato in una sequenza di lettere e relative parole di riferimento, aggiornando i risultati in tempo reale. Supporta sette modalità: alfabeto italiano, alfabeto telefonico spagnolo, alfabeto tradizionale francese, alfabeto NATO/ICAO e modalità regionali **sardo**, **modenese** e **siciliano**. Gestisce anche numeri, simboli e lettere accentate, adatta le etichette dell'interfaccia alla lingua selezionata e permette di copiare il risultato in testo semplice. La scelta resta salvata nel browser.
+Spelling-inator trasforma il testo digitato in una sequenza di lettere e relative parole di riferimento, aggiornando i risultati in tempo reale. Supporta sette modalità: alfabeto italiano, alfabeto telefonico spagnolo, alfabeto tradizionale francese, alfabeto NATO/ICAO e modalità regionali **sardo**, **modenese** e **siciliano**. Gestisce anche numeri, simboli e lettere accentate, adatta le etichette dell'interfaccia alla lingua selezionata e permette di copiare il risultato in testo semplice. Italiano, spagnolo e NATO sono sempre visibili; francese e modalità regionali si selezionano dalla quarta voce Altro, che mostra la lingua scelta. La scelta resta salvata nel browser.
 
 Le modalità regionali sono alfabeti personalizzati con parole documentate, non
-standard fonetici ufficiali. Interfaccia, numeri, simboli e descrizioni degli
-accenti restano in italiano; le lettere senza voce regionale usano il NATO,
-come indicato nella pagina. [Parole, fonti e convenzioni](docs/SPELLING_LANGUAGES.md).
+standard fonetici ufficiali. Le etichette dell'interfaccia sono localizzate (traduzioni regionali da validare); numeri, simboli e descrizioni degli accenti restano in italiano; le lettere senza voce regionale usano il NATO. [Parole, fonti e convenzioni](docs/SPELLING_LANGUAGES.md).
 
 ### Barre di avanzamento di Crono-inator
 

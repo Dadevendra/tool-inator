@@ -87,10 +87,13 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 .seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 4px; padding: 4px; background: var(--panel); border: 2px solid var(--line); border-radius: 20px; }
 .seg button { border: 0; padding: 8px 14px; font-size: .95rem; background: transparent; color: var(--muted); white-space: nowrap; }
 .seg button:hover { color: var(--text); }
-.seg button[aria-checked="true"] { background: var(--acc); color: var(--ink); font-weight: 800; }
+.seg button[aria-pressed="true"], .seg select[data-active="true"] { background: var(--acc); color: var(--ink); font-weight: 800; }
 .tools { display: flex; gap: 8px; }
 .tools button { padding: 10px 18px; }
-.mode-note { margin: 0; color: var(--muted); font-size: .85rem; }
+.seg select { font: 600 .95rem var(--round); color: var(--text); background: var(--panel); border: 0; border-radius: 999px; padding: 8px 6px; max-width: 100%; min-width: 0; cursor: pointer; }
+.seg select option { background: var(--panel); color: var(--text); }
+.seg select:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+@media (max-width: 420px) { .seg { display: grid; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; } .seg button, .seg select { padding: 8px 2px; font-size: .78rem; min-width: 0; } }
 
 #out { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; -webkit-overflow-scrolling: touch; }
 .vuoto { color: var(--muted); padding: 28px 4px; font: 500 1.1rem var(--round); }
@@ -144,21 +147,23 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 	</div>
 
 	<div class="bar">
-		<div class="seg" role="radiogroup" aria-label="Alfabeto">
-			<button type="button" role="radio" data-mode="it" aria-checked="true">Italiano</button>
-			<button type="button" role="radio" data-mode="es" aria-checked="false">Español</button>
-			<button type="button" role="radio" data-mode="fr" aria-checked="false">Français</button>
-			<button type="button" role="radio" data-mode="en" aria-checked="false">NATO</button>
-			<button type="button" role="radio" data-mode="sc" aria-checked="false">Sardo</button>
-			<button type="button" role="radio" data-mode="egl" aria-checked="false">Modenese</button>
-			<button type="button" role="radio" data-mode="scn" aria-checked="false">Siciliano</button>
+		<div class="seg" role="group" aria-label="Alfabeto">
+			<button type="button" data-mode="it" aria-pressed="true">Italiano</button>
+			<button type="button" data-mode="es" aria-pressed="false">Español</button>
+			<button type="button" data-mode="en" aria-pressed="false">NATO</button>
+			<select id="other-mode" aria-label="Altre lingue">
+				<option value="" disabled selected>Altro</option>
+				<option value="fr">Français</option>
+				<option value="sc">Sardu</option>
+				<option value="egl">Mudnés</option>
+				<option value="scn">Sicilianu</option>
+			</select>
 		</div>
 		<div class="tools">
 			<button type="button" id="copia">Copia</button>
 			<button type="button" id="cancella">Cancella</button>
 		</div>
 	</div>
-	<p id="mode-note" class="mode-note" aria-live="polite" hidden></p>
 
 	<section id="out" aria-live="polite"></section>
 </main>
@@ -350,17 +355,26 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 		en: { ph: 'Type the text to spell', empty: 'Type something to see the spelling.',
 			copy: 'Copy', copied: 'Copied', fail: 'Copy failed', clear: 'Clear', none: 'not recognized' }
 	};
-	Object.keys(REGIONAL).forEach(function (m) {
-		var fallback = ABC.split('').filter(function (c) { return !REGIONAL[m][c]; });
-		UI[m] = Object.assign({}, UI.it, {
-			lang: 'it',
-			note: 'Alfabeto regionale personalizzato. Numeri e simboli in italiano; NATO per ' + fallback.join(', ') + '.'
-		});
+	// Regional UI translations are editorial drafts, pending native-speaker review.
+	Object.assign(UI, {
+		sc: { ph: 'Iscrie inoghe su testu de cumpitare', empty: 'Iscrie calicuna cosa pro bìdere sa cumpitatzione.', copy: 'Còpia', copied: 'Copiadu', fail: 'Non copiadu', clear: 'Iscantzella', none: 'non reconnotu' },
+		egl: { ph: 'Scrîv chè al tèst da cumpitèr', empty: 'Scrîv qualcòsa per vèder la cumpitaziòun.', copy: 'Còpia', copied: 'Cupiê', fail: 'Mia cupiê', clear: 'Scanzèla', none: 'mia ricgnusû' },
+		scn: { ph: 'Scrivi ccà lu testu di cumpitari', empty: 'Scrivi quarchi cosa pi vìdiri la cumpitazzioni.', copy: 'Copia', copied: 'Cupiatu', fail: 'Nun cupiatu', clear: 'Cancella', none: 'nun canusciutu' }
 	});
+	var labels = {
+		it: ['Italiano','Spagnolo','Altro','Alfabeto','Altre lingue','Francese','Sardo','Modenese','Siciliano'],
+		es: ['Italiano','Español','Otro','Alfabeto','Otros idiomas','Francés','Sardo','Modenés','Siciliano'],
+		en: ['Italian','Spanish','Other','Alphabet','Other languages','French','Sardinian','Modenese','Sicilian'],
+		fr: ['Italien','Espagnol','Autre','Alphabet','Autres langues','Français','Sarde','Modénais','Sicilien'],
+		sc: ['Italianu','Ispagnolu','Àteru','Alfabetu','Àteras limbas','Frantzesu','Sardu','Modenesu','Sitzilianu'],
+		egl: ['Italiàn','Spagnōl','Èter','Alfabèt','Ètri léngui','Franzèis','Sard','Mudnés','Siciliàn'],
+		scn: ['Talianu','Spagnolu','Autru','Alfabbetu','Autri lingui','Francisi','Sardu','Mudinisi','Sicilianu']
+	};
 
 	var $ = function (id) { return document.getElementById(id); };
 	var input = $('testo'), out = $('out');
 	var modeButtons = Array.from(document.querySelectorAll('.seg button'));
+	var other = $('other-mode');
 	var mode = 'it';
 	try { var saved = localStorage.getItem('spell-mode'); if (Object.prototype.hasOwnProperty.call(DICT, saved)) mode = saved; } catch (e) {}
 
@@ -431,15 +445,22 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 	function setMode(m) {
 		mode = m;
 		modeButtons.forEach(function (b) {
-			b.setAttribute('aria-checked', String(b.dataset.mode === m));
-			b.tabIndex = b.dataset.mode === m ? 0 : -1;
+			b.setAttribute('aria-pressed', String(b.dataset.mode === m));
 		});
 		input.placeholder = UI[m].ph;
 		input.setAttribute('aria-label', UI[m].ph);
 		$('copia').textContent = UI[m].copy;
 		$('cancella').textContent = UI[m].clear;
-		$('mode-note').textContent = UI[m].note || '';
-		$('mode-note').hidden = !UI[m].note;
+		var names = labels[m];
+		modeButtons[0].textContent = names[0];
+		modeButtons[1].textContent = names[1];
+		other.options[0].textContent = names[2];
+		other.setAttribute('aria-label', names[4]);
+		other.parentElement.setAttribute('aria-label', names[3]);
+		for (var i = 1; i < other.options.length; i++) other.options[i].textContent = names[i + 4];
+		var isOther = !['it','es','en'].includes(m);
+		other.value = isOther ? m : '';
+		other.dataset.active = String(isOther);
 		document.documentElement.lang = UI[m].lang || m;
 		document.documentElement.dataset.mode = m;
 		try { localStorage.setItem('spell-mode', m); } catch (e) {}
@@ -491,19 +512,11 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 	});
 	$('cancella').addEventListener('click', function () { input.value = ''; prevLen = 0; render(); input.focus(); });
 	$('copia').addEventListener('click', copy);
-	modeButtons.forEach(function (b, i) {
+	modeButtons.forEach(function (b) {
 		b.addEventListener('click', function () { setMode(b.dataset.mode); });
-		b.addEventListener('keydown', function (e) {
-			var next;
-			if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % modeButtons.length;
-			else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i + modeButtons.length - 1) % modeButtons.length;
-			else if (e.key === 'Home') next = 0;
-			else if (e.key === 'End') next = modeButtons.length - 1;
-			else return;
-			e.preventDefault();
-			setMode(modeButtons[next].dataset.mode);
-			modeButtons[next].focus();
-		});
+	});
+	other.addEventListener('change', function () {
+		if (Object.prototype.hasOwnProperty.call(DICT, other.value)) setMode(other.value);
 	});
 
 	setMode(mode);
