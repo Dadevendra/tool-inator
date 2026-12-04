@@ -16,7 +16,7 @@ release versionate o una suite di test automatica. Le funzioni elencate sotto so
 implementate nel file HTML; questo non equivale a una validazione completa su
 tutti i browser.
 
-## Cosa fa
+## Crono-inator
 
 Sette funzioni, una per scheda, raccolte dentro Crono-inator. La scheda attiva finisce nell'indirizzo
 (`...html#lavorativi`), così un link porta direttamente allo strumento giusto.
@@ -35,7 +35,7 @@ Sette funzioni, una per scheda, raccolte dentro Crono-inator. La scheda attiva f
 
 Spelling-inator trasforma il testo digitato in una sequenza di lettere e relative parole di riferimento, aggiornando i risultati in tempo reale. Supporta quattro modalità: alfabeto italiano, alfabeto telefonico spagnolo, alfabeto tradizionale francese e alfabeto NATO/ICAO. Gestisce anche numeri, simboli e lettere accentate, adatta le etichette dell'interfaccia alla lingua selezionata e permette di copiare il risultato in testo semplice.
 
-## Barre di avanzamento
+### Barre di avanzamento di Crono-inator
 
 In testa alla pagina, quanto è passato dell'anno in corso: percentuale a quattro
 decimali, tacche dei mesi nelle loro posizioni reali (gennaio è più largo di
