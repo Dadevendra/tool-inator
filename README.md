@@ -1,7 +1,7 @@
 # Tool-inator
 
 Tool-inator è una raccolta di strumenti web statici. Al momento contiene **Crono-inator**, per date, orari e durate, e **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue.
-Entrambi si aprono direttamente nel browser: niente installazione e niente server. I calcoli e le elaborazioni avvengono localmente.
+Crono-inator e Spelling-inator funzionano senza backend. Biliardino-inator calcola localmente e richiede un servizio separato per salvare e condividere le classifiche cifrate.
 
 ## Convenzione dei nomi
 
@@ -52,6 +52,10 @@ Sotto, tre barre sottili per mese, trimestre e giorno.
 Sono calcolate sui millisecondi effettivi, quindi mesi corti, anni bisestili e
 giorni del cambio dell'ora tornano da soli: il primo trimestre 2024 dura
 91 giorni meno un'ora, e la percentuale ne tiene conto.
+
+## Biliardino-inator
+
+Classifiche di calcio balilla in singolo e doppio, Elo, bonus per belle azioni, malus per penalità e autogol. I dati sono cifrati nel browser e persistiti nel backend opzionale. Per avvio, configurazione, limiti e sicurezza vedere [guida al backend](docs/BILIARDINO.md).
 
 ## Come si usa
 
