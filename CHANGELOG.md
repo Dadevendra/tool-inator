@@ -4,6 +4,8 @@
 
 ### Added
 
+- Biliardino-inator: classifica Elo individuale e a coppie, eventi individuali, storico e servizio opzionale di persistenza cifrata con link di lettura e gestione separati.
+
 - Aggiunto Spelling-inator, con alfabeti italiano, spagnolo, francese e NATO/ICAO.
 
 - Fuso locale attuale visibile subito nello stato della homepage e nella testata
