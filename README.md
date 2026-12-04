@@ -8,7 +8,9 @@ i caratteri di sistema al posto di quelli scaricati da Google Fonts).
 
 ## Convenzione dei nomi
 
-Ogni strumento pubblicato nella raccolta deve avere un nome che termina con `-inator`. Il suffisso è obbligatorio e fa parte dell'identità del tool: non usare nomi generici come nome principale. Una breve descrizione può spiegare la funzione, ma il nome mostrato nella homepage, il titolo della pagina e il nome del file devono mantenere la denominazione `-inator`. Le schede interne a uno strumento sono funzionalità e possono avere etichette descrittive normali.\n\n## Stato del progetto
+Ogni strumento pubblicato nella raccolta deve avere un nome che termina con `-inator`. Il suffisso è obbligatorio e fa parte dell'identità del tool: non usare nomi generici come nome principale. Una breve descrizione può spiegare la funzione, ma il nome mostrato nella homepage, il titolo della pagina e il nome del file devono mantenere la denominazione `-inator`. Le schede interne a uno strumento sono funzionalità e possono avere etichette descrittive normali.
+
+## Stato del progetto
 
 Raccolta statica in sviluppo, con homepage `index.html` che presenta gli strumenti disponibili.
 È presente un workflow Jekyll per costruire e pubblicare il sito su
