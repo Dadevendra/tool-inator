@@ -8,9 +8,8 @@ specializzata in `docs/INITREPO_ADOPTION.md`.
 - Leggere `README.md`, `CONTRIBUTING.md` e la documentazione pertinente prima di
   intervenire. Per l'applicazione consultare `docs/ARCHITECTURE.md` e
   `docs/DEVELOPMENT.md`; per versioni e release leggere `VERSIONING_POLICY.md`.
-- L'applicazione è `Calcolatore Date e Orari.html`: un file statico con CSS e
-  JavaScript incorporati, interfaccia in italiano e sette strumenti a schede.
-- Non ci sono backend o test automatici del calcolatore. La homepage è
+- Lo strumento attuale è **Date-inator**, nel file `Date-inator.html`: un'applicazione statica con CSS e JavaScript incorporati, interfaccia in italiano e sette funzioni a schede.
+- Non ci sono backend o test automatici di Date-inator. La homepage è
   `index.html`; il workflow `.github/workflows/jekyll-gh-pages.yml` costruisce e
   pubblica il sito su GitHub Pages su push a `main` o avvio manuale.
   Non avviare deploy o workflow manuali senza incarico del proprietario.
@@ -60,7 +59,8 @@ specializzata in `docs/INITREPO_ADOPTION.md`.
 ## Modifiche
 
 - Mantenere le modifiche circoscritte alla richiesta e rispettare lo stile esistente.
-- Conservare il calcolatore a file singolo e la homepage esistente finché non
+- **Convenzione obbligatoria dei nomi:** ogni nuovo strumento pubblicato in Tool-inator deve avere un nome che termina esattamente con `-inator` (per esempio `Date-inator`). Il suffisso deve comparire nel nome visibile in homepage, nel titolo della pagina e nel nome del file HTML. Una descrizione funzionale può accompagnare il nome, ma non sostituirlo. Le schede interne di un singolo strumento sono funzionalità, non strumenti autonomi, e possono mantenere etichette descrittive.
+- Conservare Date-inator a file singolo e la homepage esistente finché non
   viene richiesta una riorganizzazione.
 - Non introdurre framework, dipendenze, build, servizi esterni o deployment per una
   semplice modifica al calcolatore.
