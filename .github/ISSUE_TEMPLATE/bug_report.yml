@@ -1,0 +1,50 @@
+name: Segnalazione bug
+description: Descrivere un difetto riproducibile del calcolatore
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: observed
+    attributes:
+      label: Comportamento osservato
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportamento atteso
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Versione e ambiente
+      description: Indicare commit, browser/versione e fuso orario, senza dati riservati.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Passaggi e input per riprodurre
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impatto e frequenza
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidenze
+      description: Separare fatti confermati e ipotesi; sanitizzare allegati e screenshot.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Criteri di accettazione proposti
+  - type: checkboxes
+    id: security
+    attributes:
+      label: Dati sensibili
+      options:
+        - label: Ho rimosso credenziali, dati cliente e dettagli di infrastrutture private.
+          required: true

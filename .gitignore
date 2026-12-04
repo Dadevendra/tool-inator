@@ -1,0 +1,18 @@
+# File del sistema operativo e copie temporanee dell'editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+
+# Credenziali e configurazione locale
+.env
+.env.*
+!.env.example
+CLAUDE.local.md
+
+# Ambienti Python locali usati per gli strumenti di sviluppo
+.venv/
+__pycache__/
+*.py[cod]
