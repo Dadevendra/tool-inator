@@ -2,19 +2,18 @@
 
 ## Scopo e confini
 
-Il progetto contiene Crono-inator, uno strumento statico per date, orari e durate. L'utente apre
-`Crono-inator.html` direttamente nel browser o tramite un server HTTP che serve i file.
-Il server locale non elabora i calcoli.
-La homepage `index.html` rimanda a Crono-inator tramite un collegamento relativo.
+Il progetto contiene due strumenti statici, Crono-inator per date, orari e durate e Spelling-inator per compitare testi. L'utente apre `Crono-inator.html` o `Spelling-inator.html` direttamente nel browser o tramite un server HTTP che serve i file. Il server locale non elabora i calcoli. La homepage `index.html` rimanda a entrambi tramite collegamenti relativi.
 
 ## Componenti e flusso
 
 | Componente | Responsabilità |
 | --- | --- |
-| HTML | Input, risultati, sette schede e barre di avanzamento temporale. |
+| `Crono-inator.html` | Input, risultati, sette schede e barre di avanzamento temporale. |
+| `Spelling-inator.html` | Input testuale, selezione di quattro alfabeti, risultati e copia. |
 | `index.html` | Homepage statica e navigazione verso il tool. |
-| CSS incorporato | Layout responsive, temi e presentazione. |
-| JavaScript incorporato | Calcoli, festività, conversioni, navigazione tramite hash, orologio e barre live. |
+| CSS incorporato | Layout responsive e presentazione dei due strumenti. |
+| JavaScript di Crono-inator | Calcoli, festività, conversioni, navigazione tramite hash, orologio e barre live. |
+| JavaScript di Spelling-inator | Conversione del testo in lettere compitate, localizzazione delle etichette e copia negli appunti. |
 | API del browser | `Date`, `Intl`, DOM, clipboard e preferenza del tema. |
 | Google Fonts | Caricamento dei font; sono presenti caratteri di ripiego. |
 
@@ -25,9 +24,8 @@ esplicita tra fusi orari.
 
 ## Persistenza e interfacce
 
-La preferenza del tema è conservata in `localStorage` con chiave
-`calcdate-theme`. Non c'è un database o un'API applicativa remota. L'hash dell'URL
-identifica la scheda; il percorso `Crono-inator.html` è l'entry point da preservare.
+La preferenza del tema di Crono-inator è conservata in `localStorage` con chiave `calcdate-theme`; Spelling-inator conserva la modalità linguistica con chiave `spell-mode`. Non c'è un database o un'API applicativa remota. L'hash dell'URL
+identifica la scheda di Crono-inator; `Crono-inator.html` e `Spelling-inator.html` sono i due entry point da preservare.
 
 ## Scelta del file singolo
 
