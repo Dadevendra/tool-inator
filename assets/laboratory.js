@@ -3,7 +3,6 @@
   'use strict';
   const home = document.getElementById('homeView');
   const panel = document.getElementById('toolView');
-  const heading = document.getElementById('activeToolTitle');
   const loading = document.getElementById('toolLoading');
   const catalogue = new Map();
   let active = null, homeScroll = 0, lastLink = null;
@@ -63,7 +62,7 @@
     active = file;
     home.hidden = true;
     panel.hidden = false;
-    heading.textContent = tool.name;
+    panel.setAttribute('aria-label', tool.name);
     document.title = `${tool.name} · Tool-inator`;
     const view = params.get('view') ? `#${params.get('view')}` : '';
     if (!tool.frame) {
@@ -77,7 +76,7 @@
         if (active === file) {
           loading.hidden = true;
           sendRoute(tool, new URLSearchParams(location.hash.slice(1)).get('view') || '');
-          heading.focus({preventScroll: true});
+          panel.focus({preventScroll: true});
         }
       });
       document.getElementById('toolFrames').append(frame);
@@ -88,7 +87,7 @@
     loading.hidden = Boolean(tool.loaded);
     if (changed) {
       window.scrollTo({top: 0, behavior: 'instant'});
-      heading.focus({preventScroll: true});
+      panel.focus({preventScroll: true});
     }
   }
   window.addEventListener('message', event => {

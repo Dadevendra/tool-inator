@@ -1,3 +1,12 @@
 .lab-home { display: inline-flex; align-self: flex-start; margin-bottom: 12px; padding: 8px 13px; border: 1px solid currentColor; border-radius: 8px; color: inherit; text-decoration: none; font: 600 14px/1.5 system-ui, sans-serif; }
 .lab-home:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 [data-lab-home][hidden] { display: none !important; }
+
+/* Embedded documents use natural content height without a second scroll shell. */
+html[data-lab-embedded] body { height: auto !important; min-height: 0; margin: 0; }
+html[data-lab-embedded] { height: auto !important; }
+html[data-lab-embedded] .app { height: auto; max-width: 100%; padding: 14px 0; }
+html[data-lab-embedded] .wrap { max-width: 100%; padding-inline: 12px; padding-block: 14px; }
+html[data-lab-embedded] #out { overflow: visible; flex: none; }
+html[data-lab-embedded]:has(.app) body { background: transparent; }
+html[data-lab-embedded] [data-lab-home] { display: none !important; }

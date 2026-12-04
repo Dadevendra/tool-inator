@@ -38,11 +38,11 @@ def main():
             spell = page.frame_locator('iframe[title="Spelling-inator"]')
             spell.locator('#testo').fill('Matteo 123')
             expect(spell.locator('#out')).to_contain_text('Milano', ignore_case=True)
-            page.get_by_role('link', name='← Home', exact=True).press('Enter')
+            page.get_by_role('link', name='Tool-inator, homepage').press('Enter')
             expect(spelling).to_be_focused()
             spelling.click()
             expect(spell.locator('#testo')).to_have_value('Matteo 123')
-            page.get_by_role('link', name='← Home', exact=True).click()
+            page.get_by_role('link', name='Tool-inator, homepage').click()
             page.locator('.tool-card', has_text='Crono-inator').click()
             crono = page.frame_locator('iframe[title="Crono-inator"]')
             crono.get_by_role('link', name='Fusi orari', exact=True).click()
@@ -54,7 +54,7 @@ def main():
             expect(crono.locator('#v-fusi')).to_be_visible()
             page.reload()
             expect(page.frame_locator('iframe[title="Crono-inator"]').locator('#v-fusi')).to_be_visible()
-            page.get_by_role('link', name='← Home', exact=True).click()
+            page.get_by_role('link', name='Tool-inator, homepage').click()
             page.goto(f'{base}/index.html#tool=../../outside.html')
             expect(page.locator('#homeView')).to_be_visible()
             expect(page.locator('#toolView')).to_be_hidden()
@@ -65,7 +65,9 @@ def main():
                 assert_width(page)
                 page.locator('.tool-card', has_text='Spelling-inator').click()
                 assert_width(page)
-                page.get_by_role('link', name='← Home', exact=True).click()
+                page.get_by_role('link', name='Tool-inator, homepage').click()
+            expect(page.locator('#requests [data-request-form]')).to_be_hidden()
+            page.locator('#requests summary').click()
             expect(page.get_by_role('button', name='Invia richiesta')).to_be_disabled()
             expect(page.locator('.request-form [role=status]')).to_contain_text('Invio in attivazione')
             for file in ['Crono-inator.html', 'Spelling-inator.html', 'Request-inator.html']:
@@ -77,7 +79,7 @@ def main():
             page.locator('.tool-card', has_text='Crono-inator').click()
             page.frame_locator('iframe[title="Crono-inator"]').get_by_role('link', name='Somma ore', exact=True).click()
             expect(page.frame_locator('iframe[title="Crono-inator"]').locator('#v-durate')).to_be_visible()
-            page.get_by_role('link', name='← Home', exact=True).click()
+            page.get_by_role('link', name='Tool-inator, homepage').click()
 
             # Exercise the real form with an explicitly fake captcha/provider.
             submitted = []
@@ -92,18 +94,16 @@ def main():
                     return
                 submitted.append(route.request.post_data_json)
                 route.fulfill(status=201, content_type='application/json', headers={'Access-Control-Allow-Origin': base},
-                              body=json.dumps({'pullRequestUrl': 'https://github.com/Dadevendra/tool-inator/pull/999'}))
+                              body=json.dumps({'issueUrl': 'https://github.com/Dadevendra/tool-inator/issues/999'}))
             page.route('https://intake.example/requests', receive)
             page.goto(f'{base}/index.html#requests')
-            page.get_by_label('Titolo della richiesta').fill('Confrontare due risultati')
-            page.get_by_label('Problema o necessità').fill('Voglio confrontare due risultati nello stesso momento.')
-            page.get_by_label('Risultato atteso').fill('Vedere i due risultati affiancati e poterli copiare.')
-            page.get_by_label('Come verificare il risultato').fill('Con due esempi, mostrare entrambi i risultati.')
+            page.locator('#requests summary').click()
+            page.get_by_label('Cosa vorresti aggiungere o migliorare?').fill('Voglio confrontare due risultati nello stesso momento.')
             page.locator('input[name=consent]').check()
             page.get_by_role('button', name='Invia richiesta').click()
             expect(page.locator('.request-form [role=status]')).to_contain_text('Richiesta ricevuta')
             assert len(submitted) == 1 and submitted[0]['consent'] is True
-            expect(page.get_by_role('link', name='Segui la richiesta su GitHub')).to_have_attribute('href', 'https://github.com/Dadevendra/tool-inator/pull/999')
+            expect(page.get_by_role('link', name='Segui la richiesta su GitHub')).to_have_attribute('href', 'https://github.com/Dadevendra/tool-inator/issues/999')
             assert not errors, errors
             print(f'PASS: Chromium {browser.version}; navigation, history, retained state, keyboard, mobile, standalone, file://, request form; no JS exceptions.')
             browser.close()

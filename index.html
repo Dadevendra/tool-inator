@@ -114,9 +114,13 @@
     .manifesto-mark { color: var(--violet); font: 800 12px ui-monospace, monospace; letter-spacing: .12em; white-space: nowrap; }
     footer { display: flex; justify-content: space-between; gap: 14px; margin-top: 46px; padding-top: 17px; border-top: 1px solid var(--line); color: #7483a2; font-size: 11px; }
     .tool-view { margin-top: 28px; }
-    .tool-toolbar { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 20px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
-    .tool-toolbar h1 { font-size: clamp(20px, 4vw, 28px); letter-spacing: -.04em; }
-    .tool-frame { display: block; width: 100%; min-height: 68vh; border: 0; border-radius: 12px; margin-top: 12px; background: var(--bg); }
+    .tool-view { min-width: 0; }
+    .tool-view:focus { outline: none; }
+    .tool-frame { display: block; width: 100%; height: 600px; border: 0; background: transparent; }
+    .request-section summary { cursor: pointer; font-size: 1.15rem; font-weight: 750; }
+    .request-section summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+    .request-section[open] summary { margin-bottom: 12px; }
+    .request-section:not([open]) { padding-block: 16px; }
     .request-section { margin-top: 48px; padding: clamp(18px, 4vw, 30px); border: 1px solid var(--line); border-radius: 19px; background: var(--panel); }
     .request-section > p { color: var(--muted); }
     @media (max-width: 760px) {
@@ -236,21 +240,14 @@
       <span class="manifesto-mark">TOOL-INATOR / LAB</span>
     </aside>
 
-    <section class="request-section" id="requests" aria-labelledby="request-title">
-      <div class="section-kicker">La prossima invenzione parte da te</div>
-      <h2 id="request-title">Request-inator</h2>
-      <p>Proponi un nuovo strumento, un miglioramento o segnala un problema. Non serve un account GitHub: ogni invio crea una PR in bozza con una valutazione iniziale, da esaminare prima dello sviluppo.</p>
+    <details class="request-section" id="requests">
+      <summary>Request-inator · Proponi un'idea</summary>
       <div data-request-form></div>
-      <noscript>Abilita JavaScript per compilare e inviare la richiesta.</noscript>
-      <p><a data-tool href="./Request-inator.html">Apri solo Request-inator</a></p>
-    </section>
+      <noscript>Abilita JavaScript per compilare e inviare la richiesta. <a href="./Request-inator.html">Pagina autonoma</a></noscript>
+    </details>
     </div>
 
-    <section class="tool-view" id="toolView" aria-labelledby="activeToolTitle" hidden>
-      <nav class="tool-toolbar" aria-label="Navigazione del laboratorio">
-        <a class="button" href="#tools">← Home</a>
-        <h1 id="activeToolTitle" tabindex="-1"></h1>
-      </nav>
+    <section class="tool-view" id="toolView" aria-label="Strumento attivo" tabindex="-1" hidden>
       <p id="toolLoading" role="status">Caricamento dello strumento…</p>
       <div id="toolFrames"></div>
     </section>

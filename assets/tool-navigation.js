@@ -1,6 +1,7 @@
 (() => {
   'use strict';
   if (parent === window) return; // Standalone pages keep their ordinary Home link.
+  document.documentElement.dataset.labEmbedded = 'true';
   const home = document.querySelector('[data-lab-home]');
   if (home) home.hidden = true;
   const notify = hash => parent.postMessage({type: 'tool-inator:view', hash}, '*');
@@ -25,7 +26,8 @@
     const root = document.querySelector('main, .wrap');
     if (!root) return;
     const style = getComputedStyle(root);
-    const height = root.offsetHeight + parseFloat(style.marginTop || 0) + parseFloat(style.marginBottom || 0) + 32;
+    const height = root.offsetHeight + parseFloat(style.marginTop || 0) + parseFloat(style.marginBottom || 0);
+    if (!height) return;
     parent.postMessage({type: 'tool-inator:height', height: Math.ceil(height)}, '*');
   }
   const root = document.querySelector('main, .wrap');

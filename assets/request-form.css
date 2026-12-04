@@ -1,4 +1,4 @@
-.request-form { display: grid; gap: 18px; margin-top: 24px; color: #f2f5ff; font: 15px/1.5 system-ui, sans-serif; }
+.request-form { display: grid; gap: 12px; margin-top: 12px; color: #f2f5ff; font: 15px/1.5 system-ui, sans-serif; }
 .request-form * { box-sizing: border-box; }
 .request-form label { display: grid; gap: 6px; font-weight: 650; min-width: 0; }
 .request-form input:not([type=checkbox]), .request-form textarea, .request-form select { width: 100%; min-width: 0; padding: 12px; color: #f2f5ff; background: #0c1426; border: 1px solid #536385; border-radius: 8px; font: inherit; }

@@ -10,19 +10,10 @@
   const forms = [];
   document.querySelectorAll('[data-request-form]').forEach((host, index) => {
     host.innerHTML = `<form class="request-form">
-      <label>Titolo della richiesta <input name="title" required minlength="8" maxlength="120" placeholder="Descrivi in poche parole cosa ti serve"></label>
-      <div class="request-row">
-        <label>Tipo <select name="kind"><option value="improvement">Miglioramento</option><option value="new-tool">Nuovo strumento</option><option value="bug">Problema o errore</option></select></label>
-        <label>Impatto <select name="impact"><option value="limited">Limitato: esiste un'alternativa</option><option value="blocking">Bloccante: non riesco a procedere</option><option value="cosmetic">Estetico o comodità</option></select></label>
-      </div>
-      <label>Problema o necessità <textarea name="problem" required minlength="20" maxlength="1800" placeholder="Quando si presenta? Chi ne beneficia? Se è un errore, indica i passaggi per riprodurlo."></textarea></label>
-      <label>Risultato atteso <textarea name="expected" required minlength="20" maxlength="1400" placeholder="Cosa dovrebbe fare lo strumento? Fai un esempio concreto."></textarea></label>
-      <label>Come verificare il risultato <textarea name="acceptance" required minlength="15" maxlength="1000" placeholder="Descrivi almeno un caso con input e risultato atteso."></textarea></label>
-      <label>Evidenze e riferimenti (facoltativo) <textarea name="evidence" maxlength="1200" placeholder="Passaggi, esempi senza dati personali e link a fonti verificabili. I riferimenti saranno controllati durante la review."></textarea></label>
-      <label>Nome o pseudonimo (facoltativo) <input name="alias" maxlength="80" autocomplete="nickname" placeholder="Puoi lasciare vuoto e inviare come anonimo"></label>
+      <label>Cosa vorresti aggiungere o migliorare? <textarea name="request" required minlength="20" maxlength="4000" placeholder="Descrivi la tua idea o il problema da risolvere."></textarea></label>
       <label class="request-trap" aria-hidden="true">Lascia vuoto <input name="website" tabindex="-1" autocomplete="off"></label>
-      <label class="request-consent"><input name="consent" type="checkbox" required><span>Accetto di pubblicare richiesta e pseudonimo nella repository GitHub pubblica. Non inserirò credenziali, dati riservati o segnalazioni di sicurezza sensibili.</span></label>
-      <small>Il controllo anti-abuso è fornito da Cloudflare Turnstile. Il servizio applica limiti di invio per proteggere la coda. Non sono richiesti e-mail o account. Il nome indicato non viene verificato. L'invio non garantisce accettazione o sviluppo.</small>
+      <label class="request-consent"><input name="consent" type="checkbox" required><span>Accetto la pubblicazione del testo su GitHub. Non inserirò dati personali, riservati o segnalazioni di sicurezza sensibili.</span></label>
+      <small>Nessun account richiesto. Invio protetto da Cloudflare Turnstile; la richiesta sarà valutata prima dello sviluppo.</small>
       <div class="request-captcha" id="request-captcha-${index}"></div>
       <button type="submit" ${configured ? '' : 'disabled'}>Invia richiesta</button>
       <p role="status" aria-live="polite"></p>
@@ -32,7 +23,9 @@
     const button = form.querySelector('button');
     let token = '', widget = null, requestId = '', fingerprint = '';
     if (!configured) status.textContent = 'Invio in attivazione. Puoi preparare il testo; il servizio di ricezione deve ancora essere configurato.';
+    const details = host.closest('details');
     const entry = {mount() {
+      if (widget !== null || (details && !details.open) || !window.turnstile) return;
       widget = window.turnstile.render(form.querySelector('.request-captcha'), {
         sitekey: config.turnstileSiteKey, action: 'request-inator', size: 'compact',
         callback(value) { token = value; },
@@ -41,6 +34,7 @@
       });
     }};
     forms.push(entry);
+    if (details) details.addEventListener('toggle', () => { if (details.open && configured) entry.mount(); });
     form.addEventListener('input', () => {
       if (configured && button.textContent === 'Richiesta inviata') {
         button.disabled = false;
@@ -57,7 +51,7 @@
       const current = JSON.stringify(data);
       if (current !== fingerprint) { requestId = crypto.randomUUID(); fingerprint = current; }
       button.disabled = true;
-      status.textContent = 'Invio in corso e preparazione della PR…';
+      status.textContent = 'Invio in corso…';
       try {
         const response = await fetch(endpoint.href, {
           method: 'POST', credentials: 'omit', headers: {'Content-Type': 'application/json'},
@@ -65,12 +59,12 @@
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || 'Invio non riuscito. Riprova tra poco.');
-        const url = new URL(result.pullRequestUrl);
-        if (url.protocol !== 'https:' || url.hostname !== 'github.com' || !/^\/[^/]+\/[^/]+\/pull\/\d+$/.test(url.pathname)) throw new Error('Risposta del servizio non valida. Riprova con lo stesso testo.');
+        const url = new URL(result.issueUrl);
+        if (url.protocol !== 'https:' || url.hostname !== 'github.com' || !/^\/[^/]+\/[^/]+\/issues\/\d+$/.test(url.pathname)) throw new Error('Risposta del servizio non valida. Riprova con lo stesso testo.');
         const link = document.createElement('a');
         link.href = url.href;
         link.textContent = 'Segui la richiesta su GitHub';
-        status.replaceChildren(document.createTextNode('Richiesta ricevuta. La PR in bozza è pronta per la valutazione. '), link);
+        status.replaceChildren(document.createTextNode('Richiesta ricevuta. L’issue è pronta per la valutazione. '), link);
         button.textContent = 'Richiesta inviata';
       } catch (error) {
         status.textContent = error.name === 'TimeoutError' || error.name === 'TypeError'
