@@ -9,6 +9,14 @@ from playwright.sync_api import sync_playwright, expect
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def assert_width(page):
+    sizes = page.evaluate('''() => ({viewport: innerWidth, width: document.documentElement.scrollWidth,
+      overflow: [...document.querySelectorAll('body *')].map(e => ({tag:e.tagName, cls:e.className,
+        left:e.getBoundingClientRect().left, right:e.getBoundingClientRect().right,
+        width:e.getBoundingClientRect().width})).filter(e => e.width && e.right > innerWidth + 1).slice(0, 20)})''')
+    assert sizes['width'] <= sizes['viewport'], json.dumps(sizes)
+
+
 def main():
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
@@ -54,9 +62,9 @@ def main():
             for width in [375, 320]:
                 page.set_viewport_size({'width': width, 'height': 812})
                 page.locator('#requests').scroll_into_view_if_needed()
-                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                assert_width(page)
                 page.locator('.tool-card', has_text='Spelling-inator').click()
-                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                assert_width(page)
                 page.get_by_role('link', name='← Home', exact=True).click()
             expect(page.get_by_role('button', name='Invia richiesta')).to_be_disabled()
             expect(page.locator('.request-form [role=status]')).to_contain_text('Invio in attivazione')
