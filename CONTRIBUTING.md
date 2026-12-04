@@ -85,6 +85,10 @@ Non pubblicare segnalazioni sensibili nelle issue: seguire [SECURITY.md](SECURIT
 
 Merge e pubblicazione sono decisioni separate. Per classificare una modifica o
 preparare una release leggere [VERSIONING_POLICY.md](VERSIONING_POLICY.md).
+La procedura con manifest, note, pacchetti e checksum è in
+[releases/README.md](releases/README.md). Il check **Release checks** copre il
+packaging; può essere configurato come required check dal proprietario dopo
+averne verificato il primo run. La presenza del workflow non attiva quel vincolo.
 Le AI non pubblicano release o deploy autonomamente. L'ordine di integrazione è
 valutato da Davide secondo `AGENTS.md`, considerando dipendenze e conflitti.
 

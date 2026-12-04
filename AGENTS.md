@@ -7,12 +7,17 @@ specializzata in `docs/INITREPO_ADOPTION.md`.
 
 - Leggere `README.md`, `CONTRIBUTING.md` e la documentazione pertinente prima di
   intervenire. Per l'applicazione consultare `docs/ARCHITECTURE.md` e
-  `docs/DEVELOPMENT.md`; per versioni e release leggere `VERSIONING_POLICY.md`.
+  `docs/DEVELOPMENT.md`; per versioni e release leggere `VERSIONING_POLICY.md`
+  e `releases/README.md`.
 - Lo strumento attuale è **Crono-inator**, nel file `Crono-inator.html`: un'applicazione statica con CSS e JavaScript incorporati, interfaccia in italiano e sette funzioni a schede.
 - Non ci sono backend o test automatici di Crono-inator. La homepage è
   `index.html`; il workflow `.github/workflows/jekyll-gh-pages.yml` costruisce e
   pubblica il sito su GitHub Pages su push a `main` o avvio manuale.
   Non avviare deploy o workflow manuali senza incarico del proprietario.
+- Lo strumento `tools/build_release.py` prepara ZIP, note, metadati e checksum
+  da un commit esatto. I test Python e il workflow `release.yml` verificano il
+  packaging; non sono test funzionali del calcolatore. Il workflow di packaging
+  ha solo `contents: read` e non pubblica release.
 - Per avviare un server locale: `python -m http.server 8000 --bind 127.0.0.1`.
   Dalla radice della repository, aprire il percorso indicato in `docs/DEVELOPMENT.md`.
 
@@ -79,6 +84,10 @@ specializzata in `docs/INITREPO_ADOPTION.md`.
   UI, controllare anche una finestra stretta e la navigazione da tastiera.
 - Per sole modifiche documentali o di configurazione, controllare riferimenti e
   diff senza aggiungere una suite di test non richiesta.
+- Per modifiche al packaging eseguire
+  `python -m unittest discover -s tests -p 'test_*.py' -v`.
+  Le note di versione devono essere completate e committate;
+  non scegliere autonomamente la prima versione, creare tag o pubblicare release.
 - Nella consegna indicare cosa è cambiato e quali verifiche sono state eseguite;
   dichiarare esplicitamente le verifiche non effettuate.
 - Quando esiste una CI, i risultati devono appartenere all'esatto candidato.

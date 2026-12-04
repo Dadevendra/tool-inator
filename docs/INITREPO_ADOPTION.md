@@ -24,10 +24,10 @@ Questa adozione non modifica lo standard comune.
 | Issue e triage | `.github/ISSUE_TEMPLATE/` e `docs/issue-triage.md`. |
 | Architettura e stato del progetto | `docs/ARCHITECTURE.md` e `docs/ROADMAP.md`. |
 | Sicurezza e dati | `SECURITY.md` e `.gitignore`. |
-| Modifiche e future release | `CHANGELOG.md` e `VERSIONING_POLICY.md`; nessuna versione applicativa assegnata. |
+| Modifiche e future release | `CHANGELOG.md`, `VERSIONING_POLICY.md` e `releases/README.md`; nessuna versione applicativa assegnata. |
 | Revisione dei file | `.github/CODEOWNERS` indica Davide; da solo non impone un gate. |
 | Protezioni GitHub | Richiedono configurazione/verifica del proprietario; non sono applicate da questi file. |
-| Test e CI | Casi manuali documentati; workflow Pages preesistente conservato, nessuna suite applicativa aggiunta. |
+| Test e CI | Casi applicativi manuali; test del packaging e workflow dedicato. Workflow Pages preesistente conservato. |
 
 ## Specializzazioni ed eccezioni
 
@@ -45,14 +45,14 @@ rimane in `index.html`. Si conserva la struttura invece di introdurre `src/` o
 framework. Il workflow Jekyll di pubblicazione già presente viene conservato. Test,
 script e asset avranno directory dedicate quando esisterà contenuto reale.
 
-### E3 — Qualità proporzionata al bootstrap
+### E3 — Qualità proporzionata al contenuto
 
-Questa proposta riguarda documentazione e governance. Non introduce nuovi job
-di CI o una suite di test applicativi soltanto per riempire la struttura raccomandata.
-Le modifiche funzionali richiedono verifiche proporzionate; la roadmap registra
-test e check di PR come candidati da valutare. Il workflow Pages esistente viene
-descritto senza dichiararlo eseguito o equivalente a test applicativi.
-Nessun required check è dichiarato operativo.
+Il bootstrap iniziale riguardava documentazione e governance, senza nuovi job di
+CI. La successiva struttura di release introduce un generatore reale e test
+dedicati al packaging, eseguiti dal workflow `release.yml`. Non introduce una
+suite funzionale del calcolatore. Il workflow Pages esistente viene descritto
+senza dichiararlo equivalente a test applicativi. I required checks richiedono
+verifica e configurazione del proprietario.
 
 ### E4 — Versione del prodotto non assegnata
 
@@ -66,6 +66,6 @@ La presenza di questi file non implica che siano già integrati su `main`, che u
 PR sia stata pubblicata o che i ruleset siano attivi. L'handoff deve riportare la
 HEAD SHA e gli esiti reali; l'integrazione finale resta al proprietario.
 
-Restano da verificare/configurare con Davide: gate tecnico di merge, eventuale CI,
+Restano da verificare/configurare con Davide: gate tecnico di merge, run e gate CI,
 canale privato di sicurezza e licenza. Non vengono creati segreti, deploy, firme,
 release o directory vuote per dichiarare completa una checklist.

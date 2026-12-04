@@ -15,7 +15,9 @@ Ogni strumento pubblicato nella raccolta deve avere un nome che termina con `-in
 Raccolta statica in sviluppo, con homepage `index.html` che presenta gli strumenti disponibili.
 È presente un workflow Jekyll per costruire e pubblicare il sito su
 GitHub Pages quando cambia `main`, o su avvio manuale. Non sono presenti tag,
-release versionate o una suite di test automatica. Le funzioni elencate sotto sono
+release versionate al momento dell'introduzione della struttura di rilascio.
+Sono disponibili test automatici del packaging; mancano test funzionali automatici
+del calcolatore. Le funzioni elencate sotto sono
 implementate nel file HTML; questo non equivale a una validazione completa su
 tutti i browser.
 
@@ -48,6 +50,11 @@ giorni del cambio dell'ora tornano da soli: il primo trimestre 2024 dura
 ## Come si usa
 
 Scarica `Crono-inator.html` e aprilo nel browser. Tutto qui.
+
+Per i pacchetti versionati, quando pubblicati nella sezione **Releases**, scaricare
+`tool-inator-v<versione>.zip`, estrarlo e aprire `index.html` nella cartella estratta.
+La [guida alle release](releases/README.md) descrive preparazione, verifica e
+pubblicazione riservata a Davide; questa struttura non assegna la prima versione.
 
 ## Dettagli di calcolo
 
@@ -101,6 +108,16 @@ I requisiti opzionali, i casi di verifica manuale e i limiti dei controlli sono 
 [DEVELOPMENT.md](docs/DEVELOPMENT.md). La build Jekyll del workflow Pages è distinta
 dai test del Crono-inator: per ogni PR documentare i controlli realmente eseguiti.
 
+Per verificare lo strumento di packaging, con Git e Python 3.12 o successivo:
+
+```sh
+python -m unittest discover -s tests -p 'test_*.py' -v
+```
+
+Il workflow **Release checks and package** esegue questi test sulle PR e su `main`.
+Su avvio manuale prepara ZIP, note, metadati e checksum da un commit integrato;
+ha permessi di sola lettura sui contenuti e non pubblica release.
+
 | Percorso | Contenuto |
 | --- | --- |
 | `Crono-inator.html` | Applicazione statica. |
@@ -110,6 +127,9 @@ dai test del Crono-inator: per ogni PR documentare i controlli realmente eseguit
 | `CONTRIBUTING.md` | Regole per utenti, branch, PR e collaborazione tra agenti. |
 | `.github/` | Proprietari del codice e modelli di issue e PR. |
 | `.github/workflows/jekyll-gh-pages.yml` | Build e deploy GitHub Pages già presenti su `main`. |
+| `.github/workflows/release.yml` | Test del packaging e preparazione manuale degli artefatti. |
+| `releases/` | Manifest, modello delle note e procedura di rilascio. |
+| `tools/` e `tests/` | Generatore/verificatore del pacchetto e relativi test. |
 | `SECURITY.md` | Segnalazioni sensibili e gestione dei segreti. |
 | `CHANGELOG.md` e `VERSIONING_POLICY.md` | Modifiche e regole per eventuali release. |
 

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "package_name": "tool-inator",
+  "files": [
+    "index.html",
+    "Crono-inator.html"
+  ],
+  "optional_files": [
+    "LICENSE",
+    "LICENSE.md",
+    "LICENSE.txt"
+  ]
+}

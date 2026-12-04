@@ -39,7 +39,8 @@ Aprire quindi:
 <http://127.0.0.1:8000/Crono-inator.html>
 
 Il server serve soltanto i file statici. Interromperlo con `Ctrl+C`.
-Python è opzionale e serve soltanto per questa modalità di avvio.
+Python è opzionale per usare l'applicazione; serve anche agli strumenti di
+packaging descritti sotto.
 
 ## Struttura
 
@@ -48,6 +49,9 @@ Python è opzionale e serve soltanto per questa modalità di avvio.
 | `Crono-inator.html` | Interfaccia, stili e logica del calcolatore. |
 | `index.html` | Homepage della raccolta di strumenti. |
 | `.github/workflows/jekyll-gh-pages.yml` | Workflow esistente di build e deploy Pages. |
+| `.github/workflows/release.yml` | Check del packaging e preparazione manuale degli artefatti. |
+| `releases/` | Manifest dei file, modello delle note e guida al rilascio. |
+| `tools/build_release.py` e `tests/` | Generazione/verifica dei pacchetti e test dedicati. |
 | `docs/DEVELOPMENT.md` | Questa guida di avvio, struttura e verifiche. |
 | `AGENTS.md` | Istruzioni condivise per lavorare sulla repository con gli assistenti di sviluppo. |
 | `CLAUDE.md` | Import delle istruzioni condivise per Claude Code. |
@@ -76,10 +80,25 @@ Python è opzionale e serve soltanto per questa modalità di avvio.
 
 ## Verifiche prima di una pull request
 
-Al momento la repository non contiene una suite di test automatica o un linter.
+I test automatici verificano il packaging, non il calcolatore. Per eseguirli,
+con Git e Python 3.12 o successivo, dalla radice della repository:
+
+```sh
+python -m unittest discover -s tests -p 'test_*.py' -v
+```
+
+Non occorrono pacchetti aggiuntivi. I test usano repository Git temporanee e
+verificano selezione dei file committati, riproducibilità, input non validi,
+note/versione, checksum e inventario ZIP. Il workflow **Release checks and package**
+li esegue sulle PR e su push a `main`; la preparazione degli artefatti è manuale.
+Vedere la [guida alle release](../releases/README.md) per generare e verificare
+un pacchetto. Il generatore controlla i riferimenti HTML locali `href` e `src`,
+non i riferimenti CSS o gli URL costruiti dinamicamente da JavaScript.
+
+Non sono presenti test funzionali automatici del calcolatore o un linter.
 Il workflow Jekyll costruisce e pubblica il sito su push a `main` o avvio manuale;
-non esegue test funzionali e non è attivato dalle PR. Non è stato eseguito da
-questo bootstrap. Per modifiche all'applicazione, aprire la pagina e verificare:
+non esegue test funzionali e non è attivato dalle PR.
+Per modifiche all'applicazione, aprire la pagina e verificare:
 
 1. Navigazione tra tutte le sette schede e assenza di errori nella console.
 2. Le funzioni coinvolte dalla modifica, includendo campi vuoti e valori non validi.

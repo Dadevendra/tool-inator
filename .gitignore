@@ -16,3 +16,6 @@ CLAUDE.local.md
 .venv/
 __pycache__/
 *.py[cod]
+
+# Pacchetti di release generati localmente
+dist/
