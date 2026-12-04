@@ -23,6 +23,9 @@
 html[data-mode="es"] { --acc: #ff6b9a; }
 html[data-mode="fr"] { --acc: #5cc8ff; }
 html[data-mode="en"] { --acc: #5eead4; }
+html[data-mode="sc"] { --acc: #ff9f7a; }
+html[data-mode="egl"] { --acc: #c4a0ff; }
+html[data-mode="scn"] { --acc: #b7e46b; }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body {
@@ -81,12 +84,13 @@ button:active { transform: translateY(2px); }
 button:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 
 .bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-.seg { display: inline-flex; max-width: 100%; gap: 4px; padding: 4px; background: var(--panel); border: 2px solid var(--line); border-radius: 999px; }
-.seg button { border: 0; padding: 8px 14px; font-size: .95rem; background: transparent; color: var(--muted); }
+.seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 4px; padding: 4px; background: var(--panel); border: 2px solid var(--line); border-radius: 20px; }
+.seg button { border: 0; padding: 8px 14px; font-size: .95rem; background: transparent; color: var(--muted); white-space: nowrap; }
 .seg button:hover { color: var(--text); }
 .seg button[aria-checked="true"] { background: var(--acc); color: var(--ink); font-weight: 800; }
 .tools { display: flex; gap: 8px; }
 .tools button { padding: 10px 18px; }
+.mode-note { margin: 0; color: var(--muted); font-size: .85rem; }
 
 #out { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; -webkit-overflow-scrolling: touch; }
 .vuoto { color: var(--muted); padding: 28px 4px; font: 500 1.1rem var(--round); }
@@ -145,12 +149,16 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 			<button type="button" role="radio" data-mode="es" aria-checked="false">Español</button>
 			<button type="button" role="radio" data-mode="fr" aria-checked="false">Français</button>
 			<button type="button" role="radio" data-mode="en" aria-checked="false">NATO</button>
+			<button type="button" role="radio" data-mode="sc" aria-checked="false">Sardo</button>
+			<button type="button" role="radio" data-mode="egl" aria-checked="false">Modenese</button>
+			<button type="button" role="radio" data-mode="scn" aria-checked="false">Siciliano</button>
 		</div>
 		<div class="tools">
 			<button type="button" id="copia">Copia</button>
 			<button type="button" id="cancella">Cancella</button>
 		</div>
 	</div>
+	<p id="mode-note" class="mode-note" aria-live="polite" hidden></p>
 
 	<section id="out" aria-live="polite"></section>
 </main>
@@ -304,7 +312,32 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 	IT['Ð'] = 'eth (islandese)';       EN['Ð'] = 'eth (Icelandic)'; ES['Ð'] = 'eth (islandés)'; FR['Ð'] = 'eth (islandais)';
 	IT['ß'] = 'eszett (tedesco)';      EN['ß'] = 'eszett (German)'; ES['ß'] = 'eszett (alemán)'; FR['ß'] = 'eszett (allemand)';
 
+	/* Parole regionali scelte per questo strumento, non alfabeti fonetici ufficiali.
+	   Fonti e convenzioni: docs/SPELLING_LANGUAGES.md. */
+	var REGIONAL = {
+		sc: {
+			A: 'abba', B: 'bentu', C: 'cane', D: 'domo', E: 'erba', F: 'fogu', G: 'gatu',
+			I: 'iscola', L: 'limba', M: 'manu', N: 'nughe', O: 'ogru', P: 'pane',
+			R: 'riu', S: 'sole', T: 'terra', U: 'unu', V: 'violinu', Z: 'zeru'
+		},
+		egl: {
+			A: 'amigh', B: 'butéga', C: 'cambra', D: 'dént', E: 'érba', F: 'furmiga', G: 'gnint',
+			I: 'invérn', L: 'lébber', M: 'magnèr', N: 'nès', O: 'òcc', P: 'prémma', Q: 'quater',
+			R: 'raviól', S: 'sól', T: 'tèra', U: 'usmarén', V: 'vén', Z: 'zóven'
+		},
+		scn: {
+			A: 'aranciu', B: 'beddu', C: 'cannolu', D: 'dumani', E: 'erva', F: 'famigghia', G: 'gattu',
+			I: 'isula', J: 'jancu', L: 'limuni', M: 'mari', N: 'naca', O: 'occhiu', P: 'pani', Q: 'quattru',
+			R: 'robba', S: 'suli', T: 'taliari', U: 'ursu', V: 'virdi', Z: 'zuccaru'
+		}
+	};
 	var DICT = { it: IT, es: ES, fr: FR, en: EN };
+	Object.keys(REGIONAL).forEach(function (m) {
+		/* Numeri, simboli e accenti italiani; solo le lettere mancanti usano il NATO. */
+		var dict = Object.assign({}, IT);
+		ABC.split('').forEach(function (c) { dict[c] = REGIONAL[m][c] || EN[c]; });
+		DICT[m] = dict;
+	});
 
 	/* testi dell'interfaccia */
 	var UI = {
@@ -317,16 +350,24 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 		en: { ph: 'Type the text to spell', empty: 'Type something to see the spelling.',
 			copy: 'Copy', copied: 'Copied', fail: 'Copy failed', clear: 'Clear', none: 'not recognized' }
 	};
+	Object.keys(REGIONAL).forEach(function (m) {
+		var fallback = ABC.split('').filter(function (c) { return !REGIONAL[m][c]; });
+		UI[m] = Object.assign({}, UI.it, {
+			lang: 'it',
+			note: 'Alfabeto regionale personalizzato. Numeri e simboli in italiano; NATO per ' + fallback.join(', ') + '.'
+		});
+	});
 
 	var $ = function (id) { return document.getElementById(id); };
 	var input = $('testo'), out = $('out');
+	var modeButtons = Array.from(document.querySelectorAll('.seg button'));
 	var mode = 'it';
-	try { var saved = localStorage.getItem('spell-mode'); if (DICT[saved]) mode = saved; } catch (e) {}
+	try { var saved = localStorage.getItem('spell-mode'); if (Object.prototype.hasOwnProperty.call(DICT, saved)) mode = saved; } catch (e) {}
 
 	/* trasforma il testo in [{word, rows:[{c, n, ok}]}] */
 	function spell(text) {
 		var dict = DICT[mode];
-		return text.split(/\s+/).filter(Boolean).map(function (w) {
+		return text.normalize('NFC').split(/\s+/).filter(Boolean).map(function (w) {
 			return {
 				word: w,
 				rows: Array.from(w).map(function (ch) {
@@ -363,7 +404,9 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 				l.textContent = r.c;
 				var n = document.createElement('span');
 				n.className = 'nome';
-				if (r.ok && r.n.charAt(0).toUpperCase() === r.c) {
+				n.lang = /^[A-Z]$/.test(r.c) && REGIONAL[mode] && !REGIONAL[mode][r.c] ? 'en' : mode;
+				if (REGIONAL[mode] && !/^[A-Z]$/.test(r.c)) n.lang = 'it';
+				if (r.ok && r.n.charAt(0).normalize('NFD').charAt(0).toUpperCase() === r.c) {
 					var ini = document.createElement('span');
 					ini.className = 'ini';
 					ini.textContent = r.n.charAt(0);
@@ -387,13 +430,17 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 
 	function setMode(m) {
 		mode = m;
-		document.querySelectorAll('.seg button').forEach(function (b) {
+		modeButtons.forEach(function (b) {
 			b.setAttribute('aria-checked', String(b.dataset.mode === m));
+			b.tabIndex = b.dataset.mode === m ? 0 : -1;
 		});
 		input.placeholder = UI[m].ph;
+		input.setAttribute('aria-label', UI[m].ph);
 		$('copia').textContent = UI[m].copy;
 		$('cancella').textContent = UI[m].clear;
-		document.documentElement.lang = m;
+		$('mode-note').textContent = UI[m].note || '';
+		$('mode-note').hidden = !UI[m].note;
+		document.documentElement.lang = UI[m].lang || m;
 		document.documentElement.dataset.mode = m;
 		try { localStorage.setItem('spell-mode', m); } catch (e) {}
 		render();
@@ -444,8 +491,19 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 	});
 	$('cancella').addEventListener('click', function () { input.value = ''; prevLen = 0; render(); input.focus(); });
 	$('copia').addEventListener('click', copy);
-	document.querySelectorAll('.seg button').forEach(function (b) {
+	modeButtons.forEach(function (b, i) {
 		b.addEventListener('click', function () { setMode(b.dataset.mode); });
+		b.addEventListener('keydown', function (e) {
+			var next;
+			if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % modeButtons.length;
+			else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i + modeButtons.length - 1) % modeButtons.length;
+			else if (e.key === 'Home') next = 0;
+			else if (e.key === 'End') next = modeButtons.length - 1;
+			else return;
+			e.preventDefault();
+			setMode(modeButtons[next].dataset.mode);
+			modeButtons[next].focus();
+		});
 	});
 
 	setMode(mode);
