@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="color-scheme" content="dark">
+<title>Biliardino-inator · Classifica Elo</title>
+<style>
+:root{color-scheme:dark;--bg:#090d19;--panel:#141f37;--line:#334461;--muted:#a9bad6;--cyan:#66e4dc}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#213952,transparent 50%),var(--bg);color:#f2f5ff;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1080px,calc(100% - 28px));margin:auto;padding:28px 0 50px}a{color:var(--cyan)}h1{font-size:clamp(2rem,6vw,3.8rem);letter-spacing:-.06em;margin:.4em 0 0}h2{font-size:1.3rem;margin:0 0 12px}p{margin:.5em 0 1em;color:var(--muted)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:16px}fieldset{border:0;padding:0;margin:0;min-width:0}fieldset:disabled{opacity:.7}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.row>*{flex:1 1 160px;min-width:0}.row>button{flex:0 1 auto}
+label{display:block;color:var(--muted);font-size:.87rem}input,select,button{font:inherit;border:1px solid var(--line);border-radius:8px;padding:10px;background:#0b1528;color:#f2f5ff;min-height:44px}input,select{width:100%}button{cursor:pointer;background:#243955}button.primary{background:var(--cyan);color:#081622;font-weight:750;border-color:transparent}button:disabled{cursor:not-allowed;opacity:.5}:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.team{border:1px solid var(--line);border-radius:12px;padding:12px}.team h3{margin:0 0 8px;color:var(--cyan)}.team label{margin-bottom:8px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{text-align:right;padding:10px;border-bottom:1px solid var(--line)}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}th{color:var(--muted);font-size:.8rem}tbody tr:first-child td{color:var(--cyan)}.event{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin:10px 0}.event strong{overflow-wrap:anywhere}.event label{font-size:.75rem}.status{overflow-wrap:anywhere}.links input{font-family:monospace;font-size:.8rem}.links label{margin-top:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.hint{font-size:.82rem} [hidden]{display:none!important}
+@media(max-width:550px){section{padding:14px}.teams{grid-template-columns:1fr}.event{grid-template-columns:repeat(3,minmax(0,1fr))}.event strong{grid-column:1/-1}.row>button{flex:1 1 100%}}
+</style>
+</head>
+<body><main>
+<a id="home" href="./index.html">← Tool-inator</a>
+<h1>Biliardino-inator</h1><p>Calcio balilla · Foosball · Classifiche private condivisibili</p>
+<section><h2>Sessione e condivisione</h2>
+<p id="status" role="status" class="status">Nuova classifica non ancora salvata.</p>
+<div id="connection"><label>Indirizzo del servizio backend (HTTPS o localhost per i test)<input id="backend" type="url" placeholder="https://backend.example.org" autocomplete="off"></label><p class="hint">Su GitHub Pages inserisci l'indirizzo del servizio installato. I dati sono salvati solo nel backend, in forma cifrata.</p></div>
+<div class="actions"><button id="save" class="primary">Salva classifica nel backend</button><button id="reload" hidden>Ricarica dal backend</button><button id="new">Nuova classifica</button></div>
+<div class="links" id="links" hidden><label>Link di sola lettura (condividilo con i giocatori)<input id="readLink" readonly></label><button id="copyRead">Copia link classifica</button><div id="adminLinkBox"><label>Link di gestione (privato: chi lo possiede può modificare)<input id="writeLink" readonly></label><button id="copyWrite">Copia link di gestione</button></div><p class="hint">Conserva i link: senza il token non è possibile recuperare i dati. Non esiste un account di recupero.</p></div>
+</section>
+<fieldset id="editor">
+<section><h2>Impostazioni e giocatori</h2>
+<div class="row"><label>Nome classifica<input id="leagueName" maxlength="80" value="Classifica biliardino"></label><label>Elo iniziale<input id="initial" type="number" min="100" max="3000" value="1000"></label><label>Fattore K<input id="factor" type="number" min="1" max="100" value="32"></label></div>
+<div class="row"><label>Bonus bella azione<input id="bonus" type="number" min="0" max="20" value="2"></label><label>Malus penalità<input id="penalty" type="number" min="0" max="20" value="2"></label><label>Malus autogol<input id="ownGoal" type="number" min="0" max="20" value="1"></label></div>
+<p class="hint">Elo classico da vittoria, pareggio o sconfitta; nei doppi si usa la media Elo della squadra. I bonus/malus individuali si sommano separatamente alla classifica, senza alterare la probabilità Elo. Cambiare i parametri ricalcola tutte le partite.</p>
+<form id="playerForm" class="row"><label>Nome o soprannome<input id="playerName" maxlength="60" required autocomplete="off"></label><button>Aggiungi giocatore</button></form>
+<p id="players" aria-live="polite"></p>
+</section>
+<section><h2>Registra partita</h2>
+<form id="matchForm"><label>Formato<select id="format"><option value="1">Singolo · 1 contro 1</option><option value="2" selected>Doppio · 2 contro 2</option></select></label>
+<div class="teams"><div class="team"><h3>Squadra A</h3><label>Giocatore 1<select id="a1" required></select></label><label class="second">Giocatore 2<select id="a2"></select></label><label>Gol A<input id="scoreA" type="number" min="0" max="99" required value="0"></label></div><div class="team"><h3>Squadra B</h3><label>Giocatore 1<select id="b1" required></select></label><label class="second">Giocatore 2<select id="b2"></select></label><label>Gol B<input id="scoreB" type="number" min="0" max="99" required value="0"></label></div></div>
+<div id="events"></div><p class="hint">Indica i gol finali già comprensivi degli autogol. Gli eventi sono attribuiti ai singoli giocatori.</p><button class="primary">Registra partita</button></form>
+</section></fieldset>
+<section><h2 id="rankingTitle">Classifica</h2><p id="summary"></p><div class="scroll"><table><thead><tr><th>Pos.</th><th>Giocatore</th><th>Totale</th><th>Elo</th><th>Bonus/malus</th><th>G</th><th>V</th><th>P</th><th>S</th><th>Azioni</th><th>Penalità</th><th>Autogol</th></tr></thead><tbody id="ranking"></tbody></table></div></section>
+<section><h2>Storico partite</h2><div class="scroll"><table><thead><tr><th>Data</th><th>Squadre</th><th>Risultato</th><th>Eventi individuali</th></tr></thead><tbody id="history"></tbody></table></div><button id="undo">Elimina ultima partita</button></section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder(), dec=new TextDecoder();
+const empty=()=>({version:1,name:'Classifica biliardino',initial:1000,factor:32,bonus:2,penalty:2,ownGoal:1,players:[],matches:[]});
+let state=empty(), read='', write='', id='', revision=0, dirty=false, busy=false, loadingLink=false, locked=false;
+const hex=b=>Array.from(b,v=>v.toString(16).padStart(2,'0')).join('');
+const unhex=s=>Uint8Array.from(s.match(/../g)||[],v=>parseInt(v,16));
+const random=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
+const validToken=s=>/^[0-9a-f]{64}$/.test(s);
+const b64=b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+const key=()=>crypto.subtle.importKey('raw',unhex(read),'AES-GCM',false,['encrypt','decrypt']);
+const aad=r=>enc.encode('biliardino-v1:'+id+':'+r);
+async function identify(){id=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',unhex(read))))}
+function endpoint(){
+ const u=new URL($('backend').value||location.origin);
+ if((u.protocol!=='https:'&&!(u.protocol==='http:'&&['localhost','127.0.0.1'].includes(u.hostname)))||u.username||u.password||u.pathname!=='/'||u.search||u.hash)throw Error('Indica un origin HTTPS valido o localhost.');
+ if(u.hostname.endsWith('.github.io'))throw Error('GitHub Pages non ospita il backend: configura il servizio separato.');
+ return u.origin;
+}
+function urlFor(admin){return endpoint()+'/Biliardino-inator.html#'+new URLSearchParams({r:read,...(admin?{w:write}:{})})}
+function message(s){$('status').textContent=s}
+function mark(){dirty=true;message('Modifiche non salvate nel backend.');render()}
+function count(v,max){return Number.isInteger(v)&&v>=0&&v<=max}
+function validate(s){
+ if(!s||s.version!==1||typeof s.name!=='string'||!s.name.trim()||s.name.length>80||!count(s.initial,3000)||s.initial<100||!count(s.factor,100)||s.factor<1||!['bonus','penalty','ownGoal'].every(k=>count(s[k],20))||!Array.isArray(s.players)||s.players.length>300||!Array.isArray(s.matches)||s.matches.length>5000)throw Error('Dati classifica non validi.');
+ const names=new Set();for(const n of s.players){if(typeof n!=='string'||!n.trim()||n.length>60||names.has(n.toLowerCase()))throw Error('Giocatori non validi.');names.add(n.toLowerCase())}
+ for(const m of s.matches){if(!m||typeof m.date!=='string'||!Number.isFinite(Date.parse(m.date))||!Array.isArray(m.a)||!Array.isArray(m.b)||![1,2].includes(m.a.length)||m.a.length!==m.b.length||!count(m.sa,99)||!count(m.sb,99)||!Array.isArray(m.events))throw Error('Partita non valida.');const all=[...m.a,...m.b];if(new Set(all).size!==all.length||!all.every(n=>s.players.includes(n))||m.events.length!==all.length||!m.events.every((e,i)=>e&&e.name===all[i]&&['bonus','penalty','ownGoal'].every(k=>count(e[k],99))))throw Error('Eventi o squadre non validi.')}
+ return s;
+}
+function calculate(s){
+ const rows=new Map(s.players.map(n=>[n,{name:n,elo:s.initial,extra:0,g:0,v:0,p:0,l:0,bonus:0,penalty:0,ownGoal:0}]));
+ for(const m of s.matches){
+  const mean=a=>a.reduce((t,n)=>t+rows.get(n).elo,0)/a.length;
+  const expected=1/(1+10**((mean(m.b)-mean(m.a))/400)), result=m.sa>m.sb?1:m.sa===m.sb?.5:0, delta=s.factor*(result-expected);
+  for(const [team,change,outcome] of [[m.a,delta,result],[m.b,-delta,1-result]])for(const n of team){const r=rows.get(n);r.elo+=change;r.g++;r[outcome===1?'v':outcome===.5?'p':'l']++}
+  for(const e of m.events){const r=rows.get(e.name);r.bonus+=e.bonus;r.penalty+=e.penalty;r.ownGoal+=e.ownGoal;r.extra+=s.bonus*e.bonus-s.penalty*e.penalty-s.ownGoal*e.ownGoal}
+ }
+ return [...rows.values()].sort((a,b)=>(b.elo+b.extra)-(a.elo+a.extra)||b.v-a.v||a.name.localeCompare(b.name,'it'));
+}
+function tr(values){const row=document.createElement('tr');for(const v of values){const td=document.createElement('td');td.textContent=v;row.append(td)}return row}
+function render(){
+ const editable=!locked&&!loadingLink&&(!read||!!write);
+ $('editor').hidden=!editable;$('editor').disabled=busy;$('save').hidden=!editable;$('save').disabled=busy;$('undo').hidden=!editable;$('undo').disabled=busy||!state.matches.length;$('reload').hidden=!read||!revision;$('reload').disabled=busy;$('new').disabled=busy;
+ $('connection').hidden=!!revision||loadingLink;$('backend').disabled=busy;
+ $('rankingTitle').textContent=state.name;$('summary').textContent=state.players.length+' giocatori · '+state.matches.length+' partite';
+ $('ranking').replaceChildren(...calculate(state).map((r,i)=>tr([i+1,r.name,Math.round(r.elo+r.extra),Math.round(r.elo),r.extra,r.g,r.v,r.p,r.l,r.bonus,r.penalty,r.ownGoal])));
+ $('history').replaceChildren(...[...state.matches].reverse().map(m=>tr([new Date(m.date).toLocaleString('it'),m.a.join(' + ')+' vs '+m.b.join(' + '),m.sa+' – '+m.sb,m.events.filter(e=>e.bonus||e.penalty||e.ownGoal).map(e=>e.name+': '+e.bonus+' az., '+e.penalty+' pen., '+e.ownGoal+' aut.').join('; ')||'—'])));
+ $('players').textContent=state.players.join(' · ')||'Nessun giocatore.';
+ $('links').hidden=!revision||!read||locked;$('adminLinkBox').hidden=!write;
+ if(revision&&read&&!locked){$('readLink').value=urlFor(false);if(write)$('writeLink').value=urlFor(true)}
+}
+function settings(){for(const k of ['initial','factor','bonus','penalty','ownGoal'])$(k).value=state[k];$('leagueName').value=state.name}
+const selects=['a1','a2','b1','b2'];
+function refreshPlayers(){for(const k of selects){const el=$(k),prev=el.value;el.replaceChildren(new Option('Seleziona…',''),...state.players.map(n=>new Option(n,n)));el.value=state.players.includes(prev)?prev:''}refreshEvents()}
+function teams(){return $('format').value==='2'?[[$('a1').value,$('a2').value],[$('b1').value,$('b2').value]]:[[$('a1').value],[$('b1').value]]}
+function refreshEvents(){
+ const double=$('format').value==='2';document.querySelectorAll('.second').forEach(el=>el.hidden=!double);$('a2').required=double;$('b2').required=double;
+ const prior=new Map([...$('events').children].map(el=>[el.dataset.name,[...el.querySelectorAll('input')].map(i=>i.value)]));$('events').replaceChildren();
+ for(const n of new Set(teams().flat().filter(Boolean))){const row=document.createElement('div');row.className='event';row.dataset.name=n;const title=document.createElement('strong');title.textContent=n;row.append(title);for(const [i,t] of ['Belle azioni','Penalità','Autogol'].entries()){const l=document.createElement('label');l.textContent=t;const v=document.createElement('input');v.type='number';v.min=0;v.max=99;v.required=true;v.value=prior.get(n)?.[i]||'0';l.append(v);row.append(l)}$('events').append(row)}
+}
+for(const k of [...selects,'format'])$(k).addEventListener('change',refreshEvents);
+for(const k of ['initial','factor','bonus','penalty','ownGoal'])$(k).addEventListener('change',()=>{if(!$(k).checkValidity()||$(k).value===''){settings();return message('Parametro non valido.')}state[k]=Number($(k).value);mark()});
+$('leagueName').addEventListener('change',()=>{const n=$('leagueName').value.trim();if(!n){settings();return}state.name=n;mark()});
+$('playerForm').addEventListener('submit',e=>{e.preventDefault();const n=$('playerName').value.trim();if(!n||state.players.length>=300||state.players.some(x=>x.toLowerCase()===n.toLowerCase()))return message('Nome non valido, già presente o limite raggiunto.');state.players.push(n);$('playerName').value='';refreshPlayers();mark()});
+$('matchForm').addEventListener('submit',e=>{e.preventDefault();const [a,b]=teams(),all=[...a,...b];if(all.some(n=>!n)||new Set(all).size!==all.length)return message('Seleziona giocatori distinti.');if(state.matches.length>=5000)return message('Limite partite raggiunto.');const events=all.map(name=>{const row=[...$('events').children].find(x=>x.dataset.name===name);const [bonus,penalty,ownGoal]=[...row.querySelectorAll('input')].map(x=>Number(x.value));return {name,bonus,penalty,ownGoal}});state.matches.push({date:new Date().toISOString(),a,b,sa:Number($('scoreA').value),sb:Number($('scoreB').value),events});$('events').replaceChildren();refreshEvents();$('scoreA').value=$('scoreB').value=0;mark()});
+$('undo').onclick=()=>{if(state.matches.length&&confirm('Eliminare l’ultima partita e ricalcolare la classifica?')){state.matches.pop();mark()}};
+async function request(method,body){
+ const opts={method,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',headers:{}};
+ if(method==='PUT'){opts.headers={'Content-Type':'application/json','Authorization':'Bearer '+write};opts.body=JSON.stringify(body)}
+ const r=await fetch(endpoint()+'/api/foosball/v1/leagues/'+id,opts);
+ if(!r.ok)throw Error(r.status===409?'Conflitto: un’altra sessione ha salvato una versione più recente. Conserva le modifiche locali o ricarica.':'Errore backend HTTP '+r.status);
+ return r.json();
+}
+async function save(){
+ if(busy||locked||loadingLink||(read&&!write))return;
+ busy=true;render();
+ try{
+  endpoint();validate(state);if(!read){read=random();write=random();await identify()}
+  const iv=crypto.getRandomValues(new Uint8Array(12)),ciphertext=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad(revision+1)},await key(),enc.encode(JSON.stringify(state))));
+  const payload={revision,iv:b64(iv),ciphertext:b64(ciphertext)};
+  if(JSON.stringify(payload).length>1024*1024)throw Error('Classifica troppo grande per il servizio.');
+  const saved=await request('PUT',payload);revision=saved.revision;dirty=false;
+  message('Classifica salvata e cifrata · revisione '+revision+'. Conserva il link di gestione.');
+  if(location.origin===endpoint())history.replaceState(null,'','#'+new URLSearchParams({r:read,w:write}));
+ }catch(e){message('Salvataggio non riuscito: '+e.message)}finally{busy=false;render()}
+}
+async function load(){
+ if(busy)return;
+ if(dirty&&!confirm('Ricaricare e perdere le modifiche non salvate?'))return;
+ busy=true;render();
+ try{
+  await identify();const data=await request('GET');
+  if(!Number.isSafeInteger(data.revision)||data.revision<1)throw Error('Revisione non valida.');
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(data.iv),additionalData:aad(data.revision)},await key(),unb64(data.ciphertext));
+  state=validate(JSON.parse(dec.decode(plain)));revision=data.revision;dirty=false;locked=false;settings();refreshPlayers();message((write?'Modalità gestione':'Sola lettura')+' · revisione '+revision);
+ }catch(e){message('Impossibile aprire la classifica: '+e.message);if(!revision)locked=true}
+ finally{busy=false;loadingLink=false;render()}
+}
+$('save').onclick=save;$('reload').onclick=load;
+$('new').onclick=()=>{if((dirty||revision)&&!confirm('Aprire una nuova classifica? Conserva prima i link e salva eventuali modifiche.'))return;location.href=location.pathname+location.search};
+async function copy(k){const el=$(k);try{await navigator.clipboard.writeText(el.value);message('Link copiato.')}catch{el.select();message('Copia manualmente il link selezionato.')}}
+$('copyRead').onclick=()=>copy('readLink');$('copyWrite').onclick=()=>copy('writeLink');
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+if(location.protocol!=='file:'&&!location.hostname.endsWith('.github.io'))$('backend').value=location.origin;
+if(!location.hostname.endsWith('.github.io'))$('home').href='https://dadevendra.github.io/tool-inator/';
+settings();refreshPlayers();
+const hash=new URLSearchParams(location.hash.slice(1));
+if(hash.has('r')||hash.has('w')){
+ read=hash.get('r')||'';write=hash.get('w')||'';
+ if(!validToken(read)||(write&&!validToken(write))){locked=true;message('Token non valido. Apri un link completo.')}
+ else{loadingLink=true;load()}
+}
+if(!globalThis.crypto?.subtle){locked=true;message('È necessario HTTPS o localhost con Web Crypto.')}
+render();
+</script></body></html>
