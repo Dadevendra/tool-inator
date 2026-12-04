@@ -18,15 +18,16 @@ o della compatibilità su tutti i browser.
 
 ## Struttura di release in questa proposta
 
-- Manifest esplicito e note per versione, con modello riutilizzabile.
+- Selezione automatica degli strumenti e degli asset dal commit, senza elenchi nelle regole.
+- Note per versione, con modello riutilizzabile.
 - Generazione e verifica di ZIP, metadati e checksum da un commit esatto.
-- Test del packaging e workflow di check/preparazione con `contents: read`.
+- Test del packaging, controllo della distribuzione reale e workflow con `contents: read`.
 - Guida per creare tag e pubblicare manualmente la prima release.
 
 ## Passi di adozione ancora da completare
 
 - Revisione e integrazione della struttura di release da parte di Davide.
-- Primo run del check di packaging su GitHub e decisione sui required checks.
+- Verifica della CI sul candidato aggiornato e decisione sui required checks.
 - Verifica/configurazione delle protezioni GitHub e del limite di merge.
 - Decisione del proprietario sulla licenza d'uso e sul canale privato di sicurezza.
 

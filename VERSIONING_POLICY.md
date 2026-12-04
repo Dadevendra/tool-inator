@@ -4,7 +4,7 @@
 
 Il progetto non espone una versione applicativa e, al momento dell'adozione della
 baseline, non risultano tag o release pubblicate. **0.1.0 indica la baseline
-InitRepo adottata, non la versione del calcolatore.**
+InitRepo adottata, non la versione del prodotto.**
 
 ## Schema
 
@@ -46,7 +46,7 @@ Davide crea il tag su quella SHA, non sul branch `main` eventualmente avanzato.
 
 Il workflow `release.yml` esegue i test del packaging e, su avvio manuale, prepara
 artefatti con permessi `contents: read`. Non crea tag né pubblica GitHub Releases.
-Il successo dei test del packaging non certifica le funzioni del calcolatore.
+Il successo dei test del packaging non certifica le funzioni degli strumenti.
 
 Il sito ha già un workflow Jekyll di build e deploy Pages, attivato da push su
 `main` o avvio manuale. Il merge su `main` può quindi avviare la pubblicazione del

@@ -18,13 +18,44 @@ le protezioni di branch e tag restano una configurazione del proprietario.
 
 | Percorso | Uso |
 | --- | --- |
-| `releases/manifest.json` | Elenco esplicito dei file applicativi da distribuire. |
+| `releases/manifest.json` | File comuni obbligatori, pattern degli strumenti e directory pubbliche degli asset. |
 | `releases/notes/TEMPLATE.md` | Modello da copiare per ogni versione. |
 | `releases/notes/<versione>.md` | Note completate e incluse nel commit candidato, senza `v` nel nome. |
 | `tools/build_release.py` | Generazione e verifica del pacchetto, con la sola libreria standard Python. |
 | `tests/test_build_release.py` | Test dello strumento di packaging. |
 | `.github/workflows/release.yml` | Check sulle PR e su `main`; preparazione degli artefatti su avvio manuale. |
 | `dist/v<versione>/` | Output locale escluso da Git. |
+
+## Selezione automatica dei contenuti
+
+Il generatore legge l'albero Git del commit richiesto, non il filesystem locale.
+Il manifest contiene convenzioni di selezione, senza nomi di singoli strumenti:
+
+| Campo | Selezione |
+| --- | --- |
+| `files` | File comuni obbligatori, inclusa la homepage `index.html`. |
+| `tool_pattern` | Tutti gli HTML conformi a `*-inator.html` nella radice del commit. |
+| `asset_directories` | Tutti i file, anche nelle sottocartelle, delle directory pubbliche indicate; inizialmente `assets`. |
+| `optional_files` | File comuni facoltativi, come una licenza, solo se presenti nel commit. |
+
+Nuovi strumenti, rinomine e rimozioni sono recepiti automaticamente. Aggiornare
+la navigazione della homepage nella stessa PR; non aggiungere nomi di strumenti
+alle policy, al manifest o ai workflow. Le directory degli asset possono ancora
+non esistere: crearle quando servono. Inserirvi esclusivamente contenuti pubblici.
+Documentazione, test, configurazioni e HTML dimostrativi fuori dalla selezione
+restano esclusi. Symlink, submodule e percorsi nascosti selezionati causano errore.
+
+Per mostrare e verificare la selezione di un candidato senza scegliere una versione
+o scrivere note di rilascio, usare la SHA completa del commit:
+
+```powershell
+$commit = (git rev-parse HEAD).Trim()
+python tools/build_release.py check --commit $commit
+```
+
+Il comando verifica anche i collegamenti HTML locali nel contenuto selezionato e
+fallisce se puntano a file assenti o esclusi. Lo stesso controllo viene eseguito
+dalla CI sui file effettivi del candidato, oltre ai test con dati sintetici.
 
 ## 1. Preparare la PR della versione
 
@@ -33,9 +64,10 @@ le protezioni di branch e tag restano una configurazione del proprietario.
    Per l'esempio: `releases/notes/1.2.3.md`, con prima riga `# Tool-inator v1.2.3`.
 3. Sostituire tutti i campi `{{...}}` con modifiche, verifiche realmente eseguite
    e limiti. Se un controllo manca, dichiararlo. Aggiornare anche il changelog.
-4. Se si aggiungono tool o asset, elencarli nel manifest con percorsi relativi
-   esatti. Non usare glob. La licenza è inclusa solo se presente nel commit;
-   la decisione sulla licenza resta al proprietario.
+4. Verificare che gli strumenti rispettino il pattern e che gli asset siano nelle
+   directory pubbliche; eseguire `check` sulla SHA del candidato. Modificare il
+   manifest solo per cambiare convenzioni o file comuni. La decisione sulla
+   licenza resta al proprietario.
 5. Eseguire i test sotto e le verifiche applicative pertinenti descritte in
    [DEVELOPMENT.md](../docs/DEVELOPMENT.md), quindi aprire la PR.
 
@@ -79,7 +111,7 @@ python tools/build_release.py verify "dist/v$version"
 Eseguire un comando alla volta e fermarsi se fallisce. In Windows si può usare
 `py -3.12` al posto di `python`, se disponibile. Le note e il manifest devono
 essere già nel commit indicato. Lo script legge i file da Git: modifiche locali
-non committate e file non elencati non entrano nello ZIP.
+non committate e file fuori dalle convenzioni del manifest non entrano nello ZIP.
 
 La stessa versione e lo stesso commit producono gli stessi byte. Se la cartella
 di output esiste già, scegliere un'altra directory con `--output-dir` per il
@@ -104,11 +136,16 @@ confronta checksum, inventario e contenuti interni dello ZIP. I checksum verific
 la coerenza dei file, **non sono una firma dell'autore**.
 
 Estrarre lo ZIP applicativo e aprire `tool-inator-v<versione>/index.html`. Verificare
-homepage, collegamento al calcolatore e funzioni modificate nel browser previsto.
-I test Python coprono il packaging, non i calcoli o la compatibilità dei browser.
+homepage, collegamenti agli strumenti e funzioni modificate nel browser previsto.
+I test Python coprono il packaging, non le funzioni o la compatibilità dei browser.
 Il controllo dei collegamenti copre gli attributi HTML `href` e `src` locali;
 non analizza URL costruiti da JavaScript o riferimenti CSS. Il caricamento dei
 font usa Google Fonts, con caratteri di ripiego in assenza di rete.
+
+Il pattern usa un confronto sensibile alle maiuscole, uguale su ogni piattaforma,
+con [fnmatchcase](https://docs.python.org/3.12/library/fnmatch.html#fnmatch.fnmatchcase).
+La scoperta è limitata ai nomi in radice; gli asset vengono enumerati ricorsivamente
+dall'[albero Git](https://git-scm.com/docs/git-ls-tree) del candidato.
 
 ## 4. Creare il tag sul commit verificato — solo Davide
 

@@ -1,10 +1,7 @@
 # Tool-inator
 
-Tool-inator è una raccolta di strumenti web statici. Il primo strumento è Crono-inator, dedicato a date, orari e durate.
-Crono-inator si apre con un doppio clic: niente installazione e niente server. I calcoli
-avvengono nel browser; il caricamento dei font effettua richieste a Google Fonts.
-Funziona anche senza rete (in quel caso il browser usa
-i caratteri di sistema al posto di quelli scaricati da Google Fonts).
+Tool-inator è una raccolta di strumenti web statici. Al momento contiene **Crono-inator**, per date, orari e durate, e **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue.
+Entrambi si aprono direttamente nel browser: niente installazione e niente server. I calcoli e le elaborazioni avvengono localmente.
 
 ## Convenzione dei nomi
 
@@ -17,11 +14,11 @@ Raccolta statica in sviluppo, con homepage `index.html` che presenta gli strumen
 GitHub Pages quando cambia `main`, o su avvio manuale. Non sono presenti tag,
 release versionate al momento dell'introduzione della struttura di rilascio.
 Sono disponibili test automatici del packaging; mancano test funzionali automatici
-del calcolatore. Le funzioni elencate sotto sono
+degli strumenti. Le funzioni elencate sotto sono
 implementate nel file HTML; questo non equivale a una validazione completa su
 tutti i browser.
 
-## Cosa fa
+## Crono-inator
 
 Sette funzioni, una per scheda, raccolte dentro Crono-inator. La scheda attiva finisce nell'indirizzo
 (`...html#lavorativi`), così un link porta direttamente allo strumento giusto.
@@ -36,7 +33,11 @@ Sette funzioni, una per scheda, raccolte dentro Crono-inator. La scheda attiva f
 | **Timestamp Unix** | Da timestamp a data e viceversa, riconoscendo da solo secondi, millisecondi e microsecondi. |
 | **Info data** | Settimana ISO, giorno dell'anno, trimestre, giorni nel mese, anno bisestile, data della Pasqua, distanza da oggi, festività. |
 
-## Barre di avanzamento
+## Spelling-inator
+
+Spelling-inator trasforma il testo digitato in una sequenza di lettere e relative parole di riferimento, aggiornando i risultati in tempo reale. Supporta quattro modalità: alfabeto italiano, alfabeto telefonico spagnolo, alfabeto tradizionale francese e alfabeto NATO/ICAO. Gestisce anche numeri, simboli e lettere accentate, adatta le etichette dell'interfaccia alla lingua selezionata e permette di copiare il risultato in testo semplice.
+
+### Barre di avanzamento di Crono-inator
 
 In testa alla pagina, quanto è passato dell'anno in corso: percentuale a quattro
 decimali, tacche dei mesi nelle loro posizioni reali (gennaio è più largo di
@@ -49,7 +50,7 @@ giorni del cambio dell'ora tornano da soli: il primo trimestre 2024 dura
 
 ## Come si usa
 
-Scarica `Crono-inator.html` e aprilo nel browser. Tutto qui.
+Apri `Crono-inator.html` per date e orari oppure `Spelling-inator.html` per compitare un testo. Entrambi funzionano direttamente nel browser.
 
 Per i pacchetti versionati, quando pubblicati nella sezione **Releases**, scaricare
 `tool-inator-v<versione>.zip`, estrarlo e aprire `index.html` nella cartella estratta.
@@ -59,7 +60,13 @@ pubblicazione riservata a Davide; questa struttura non assegna la prima versione
 ## Dettagli di calcolo
 
 - **Fuso orario.** Tutti i calcoli usano il fuso del dispositivo, tranne nella
-  scheda Fusi orari. Il fuso in uso è scritto in fondo alla pagina.
+  scheda Fusi orari. Homepage e Crono-inator mostrano subito in alto il fuso
+  attuale, con sigla disponibile nel browser (es. `CET`/`CEST`), offset UTC
+  completo e identificativo del fuso (es. `Europe/Rome`). **Copia fuso** copia
+  questi dati per condividerli; se gli appunti non sono disponibili, seleziona
+  il testo per la copia manuale. L'indicazione segue l'ora legale e gli eventuali
+  cambi di fuso del dispositivo mentre la pagina è aperta. Per un meeting
+  futuro, usare la scheda Fusi orari con la data prevista: l'offset può cambiare.
 - **Calendario contro tempo trascorso.** Anni, mesi, settimane e giorni seguono
   il calendario: l'ora sull'orologio resta la stessa anche attraverso il cambio
   dell'ora legale. Ore, minuti e secondi sono tempo effettivamente trascorso.
@@ -93,8 +100,8 @@ non è disponibile una matrice automatizzata di compatibilità.
 
 ## Sviluppo, test e struttura
 
-Per usare localmente il Crono-inator non serve una build o installare pacchetti applicativi.
-Il codice rimane in `Crono-inator.html`, con CSS e JavaScript incorporati.
+Per usare localmente la raccolta non serve una build o installare pacchetti applicativi.
+Ogni strumento rimane in un file HTML autonomo, con CSS e JavaScript incorporati.
 La scelta del file singolo è documentata in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 Per avviare un server locale opzionale, dalla radice della repository con Python 3:
@@ -103,10 +110,10 @@ Per avviare un server locale opzionale, dalla radice della repository con Python
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Aprire <http://127.0.0.1:8000/Crono-inator.html>.
+Aprire <http://127.0.0.1:8000/index.html> e seguire i collegamenti agli strumenti.
 I requisiti opzionali, i casi di verifica manuale e i limiti dei controlli sono in
 [DEVELOPMENT.md](docs/DEVELOPMENT.md). La build Jekyll del workflow Pages è distinta
-dai test del Crono-inator: per ogni PR documentare i controlli realmente eseguiti.
+dai test delle funzioni: per ogni PR documentare i controlli realmente eseguiti.
 
 Per verificare lo strumento di packaging, con Git e Python 3.12 o successivo:
 
@@ -114,14 +121,18 @@ Per verificare lo strumento di packaging, con Git e Python 3.12 o successivo:
 python -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
-Il workflow **Release checks and package** esegue questi test sulle PR e su `main`.
+Il workflow **Release checks and package** esegue questi test sulle PR e su `main`
+e verifica la selezione dei file reali del commit. Gli strumenti sono scoperti
+automaticamente per suffisso e gli asset dalle directory pubbliche del manifest;
+aggiunte e rimozioni non richiedono elenchi nelle regole o nel workflow.
 Su avvio manuale prepara ZIP, note, metadati e checksum da un commit integrato;
 ha permessi di sola lettura sui contenuti e non pubblica release.
 
 | Percorso | Contenuto |
 | --- | --- |
-| `Crono-inator.html` | Applicazione statica. |
-| `index.html` | Homepage con collegamento al Crono-inator. |
+| `Crono-inator.html` | Calcolatore di date, orari e durate. |
+| `Spelling-inator.html` | Compitazione del testo con quattro alfabeti. |
+| `index.html` | Homepage con collegamenti agli strumenti disponibili. |
 | `docs/` | Architettura, sviluppo, roadmap, triage e adozione della baseline. |
 | `AGENTS.md` e `CLAUDE.md` | Istruzioni degli assistenti di sviluppo. |
 | `CONTRIBUTING.md` | Regole per utenti, branch, PR e collaborazione tra agenti. |
@@ -139,7 +150,7 @@ La repository adotta la baseline **InitRepo 0.1.0**, adattata a un'applicazione
 statica. Le specializzazioni sono in [INITREPO_ADOPTION.md](docs/INITREPO_ADOPTION.md).
 
 - [Regole per utenti e contributori](CONTRIBUTING.md)
-- [Regole per Codex, Claude, ChatGPT e altri agenti](AGENTS.md)
+- [Regole comuni per gli assistenti di sviluppo](AGENTS.md)
 - [Triage delle issue](docs/issue-triage.md)
 - [Roadmap e attività ancora da decidere](docs/ROADMAP.md)
 - [Policy di sicurezza](SECURITY.md)

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+from fnmatch import fnmatchcase
 import hashlib
 from html.parser import HTMLParser
 import io
@@ -56,6 +57,7 @@ def _path(value: str) -> str:
         path.is_absolute()
         or str(path) != value
         or ".." in path.parts
+        or any(part.startswith(".") for part in path.parts)
         or any(c in value for c in "\\:\r\n\0")
         or value in {".", ".."}
     ):
@@ -111,9 +113,8 @@ def _check_links(files: dict[str, bytes]) -> None:
                 raise ReleaseError(f"File HTML collegato ma non incluso: {name} -> {link}")
 
 
-def build_release(repo: Path, version: str, commit: str, output_dir: Path) -> Path:
-    """Package the exact commit; do not read payload or manifest from the worktree."""
-    version = _version(version)
+def collect_files(repo: Path, commit: str) -> tuple[str, dict[str, bytes]]:
+    """Discover the distribution from the exact Git tree, never the worktree."""
     if not COMMIT.fullmatch(commit):
         raise ReleaseError("Specificare la SHA completa del commit, non un branch o tag.")
     commit = _git(repo, "rev-parse", "--verify", commit + "^{commit}").decode().strip()
@@ -128,6 +129,14 @@ def build_release(repo: Path, version: str, commit: str, output_dir: Path) -> Pa
     selected = [_path(path) for path in required + optional]
     if len(set(selected)) != len(selected) or RESERVED.intersection(selected):
         raise ReleaseError("Percorsi duplicati o riservati nel manifest.")
+    pattern = manifest.get("tool_pattern")
+    if not isinstance(pattern, str) or not pattern or "/" in pattern:
+        raise ReleaseError("tool_pattern deve essere un pattern per i file in radice.")
+    _path(pattern)
+    directories = manifest.get("asset_directories", [])
+    if not isinstance(directories, list):
+        raise ReleaseError("asset_directories deve essere una lista di directory pubbliche.")
+    directories = [_path(directory) for directory in directories]
 
     tree = {}
     for entry in _git(repo, "ls-tree", "-r", "-z", "--full-tree", commit).split(b"\0"):
@@ -141,10 +150,32 @@ def build_release(repo: Path, version: str, commit: str, output_dir: Path) -> Pa
             raise ReleaseError(f"File mancante o non regolare nel commit: {path}")
         return _git(repo, "show", f"{commit}:{path}")
 
-    files = {path: read(path) for path in required}
-    files.update({path: read(path) for path in optional if path in tree})
+    # Match basenames only: fnmatchcase otherwise also matches across '/'.
+    discovered = {
+        path for path in tree
+        if ("/" not in path and fnmatchcase(path, pattern))
+        or any(path.startswith(directory + "/") for directory in directories)
+    }
+    if any(directory in tree for directory in directories):
+        raise ReleaseError("Una directory degli asset è un file, un symlink o un submodule.")
+    selected = set(required) | {path for path in optional if path in tree} | discovered
+    if RESERVED.intersection(selected):
+        raise ReleaseError("La selezione include percorsi riservati agli artefatti.")
+    files = {_path(path): read(path) for path in sorted(selected)}
     _check_links(files)
-    notes = read(f"releases/notes/{version}.md")
+    return package_name, files
+
+
+def build_release(repo: Path, version: str, commit: str, output_dir: Path) -> Path:
+    """Package the exact commit; do not read payload or manifest from the worktree."""
+    version = _version(version)
+    package_name, files = collect_files(repo, commit)
+    # Keep metadata tied to the resolved commit, including for annotated tag objects.
+    commit = _git(repo, "rev-parse", "--verify", commit + "^{commit}").decode().strip()
+    notes = _git(repo, "ls-tree", commit, "--", f"releases/notes/{version}.md")
+    if not notes.startswith((b"100644 blob ", b"100755 blob ")):
+        raise ReleaseError("Release notes mancanti o non regolari nel commit.")
+    notes = _git(repo, "show", f"{commit}:releases/notes/{version}.md")
     notes_text = notes.decode("utf-8")
     if (
         notes_text.splitlines()[0:1] != [f"# Tool-inator v{version}"]
@@ -285,6 +316,9 @@ def verify_release(directory: Path) -> dict:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    check = commands.add_parser("check", help="Verifica e mostra i file distribuibili del commit")
+    check.add_argument("--commit", required=True)
+    check.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])
     build = commands.add_parser("build", help="Prepara un pacchetto da un commit esatto")
     build.add_argument("--version", required=True)
     build.add_argument("--commit", required=True)
@@ -294,7 +328,11 @@ def main(argv: list[str] | None = None) -> int:
     verify.add_argument("directory", type=Path)
     args = parser.parse_args(argv)
     try:
-        if args.command == "build":
+        if args.command == "check":
+            package_name, files = collect_files(args.repo, args.commit)
+            print(f"OK: {package_name} — {args.commit}")
+            print("\n".join(files))
+        elif args.command == "build":
             directory = build_release(args.repo, args.version, args.commit, args.output_dir)
             verify_release(directory)
             print(directory.resolve())

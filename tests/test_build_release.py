@@ -31,7 +31,9 @@ class ReleaseTests(unittest.TestCase):
         self.manifest = {
             "schema_version": 1,
             "package_name": "tool-inator",
-            "files": ["index.html", "Test Date-inator.html"],
+            "files": ["index.html"],
+            "tool_pattern": "*-inator.html",
+            "asset_directories": ["assets"],
             "optional_files": ["LICENSE"],
         }
         self.write("releases/manifest.json", json.dumps(self.manifest))
@@ -89,6 +91,91 @@ class ReleaseTests(unittest.TestCase):
         first, second = self.build(output="first"), self.build(output="second")
         for name in ["tool-inator-v1.2.3.zip", "release.json", "RELEASE_NOTES.md", "SHA256SUMS"]:
             self.assertEqual((first / name).read_bytes(), (second / name).read_bytes())
+
+    def test_new_tools_are_discovered_without_manifest_changes(self):
+        before = (self.repo / "releases/manifest.json").read_bytes()
+        self.write("New-inator.html", '<a href="index.html">Home</a>')
+        self.write("Another-inator.html", "<p>Another tool</p>")
+        self.write("docs/Example-inator.html", "not a published tool")
+        self.write("preview.html", "not a published tool")
+        self.commit = self.save()
+        metadata = release.verify_release(self.build())
+        paths = {entry["path"] for entry in metadata["files"]}
+        self.assertTrue({"New-inator.html", "Another-inator.html"}.issubset(paths))
+        self.assertFalse({"docs/Example-inator.html", "preview.html"} & paths)
+        self.assertEqual((self.repo / "releases/manifest.json").read_bytes(), before)
+
+    def test_uncommitted_new_tools_and_assets_are_excluded(self):
+        self.write("Uncommitted-inator.html", "not committed")
+        self.write("assets/uncommitted.js", "not committed")
+        _, files = release.collect_files(self.repo, self.commit)
+        self.assertNotIn("Uncommitted-inator.html", files)
+        self.assertNotIn("assets/uncommitted.js", files)
+
+    def test_public_assets_are_discovered_recursively_from_the_commit(self):
+        self.write("Test Date-inator.html", '<link href="assets/theme.css" rel="stylesheet"><script src="assets/js/app.js"></script>')
+        self.write("assets/theme.css", "body { color: black; }")
+        self.write("assets/js/app.js", "console.log('synthetic');")
+        self.write("assets/images/icon.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>')
+        self.commit = self.save()
+        self.write("assets/theme.css", "uncommitted edit")
+        _, files = release.collect_files(self.repo, self.commit)
+        self.assertEqual(files["assets/theme.css"], b"body { color: black; }")
+        self.assertIn("assets/js/app.js", files)
+        self.assertIn("assets/images/icon.svg", files)
+        release.verify_release(self.build())
+
+    def test_deleted_tools_disappear_when_navigation_is_updated(self):
+        (self.repo / "Test Date-inator.html").unlink()
+        self.write("index.html", "<p>No tools published</p>")
+        self.commit = self.save()
+        _, files = release.collect_files(self.repo, self.commit)
+        self.assertEqual(set(files), {"index.html"})
+
+    def test_missing_public_asset_is_rejected(self):
+        self.write("Test Date-inator.html", '<script src="assets/missing.js"></script>')
+        self.commit = self.save()
+        with self.assertRaisesRegex(release.ReleaseError, "non incluso"):
+            self.build()
+
+    def test_invalid_discovery_configuration_is_rejected(self):
+        for change in [
+            {"tool_pattern": None}, {"tool_pattern": ""},
+            {"tool_pattern": "../*-inator.html"}, {"tool_pattern": "a\\b"},
+            {"asset_directories": "assets"}, {"asset_directories": ["../private"]},
+            {"asset_directories": [".github"]},
+        ]:
+            with self.subTest(change=change):
+                self.write("releases/manifest.json", json.dumps(dict(self.manifest, **change)))
+                self.commit = self.save()
+                with self.assertRaises(release.ReleaseError): self.build()
+
+    def test_hidden_files_in_public_assets_are_rejected(self):
+        self.write("assets/.env", "SYNTHETIC_TEST_VALUE=not-a-secret")
+        self.commit = self.save()
+        with self.assertRaises(release.ReleaseError): self.build()
+
+    def test_symlinked_public_asset_is_rejected(self):
+        blob = self.git("hash-object", "-w", "--stdin", input_data=b"../not-packaged.txt").decode().strip()
+        self.git("update-index", "--add", "--cacheinfo", f"120000,{blob},assets/link.txt")
+        self.git("commit", "--quiet", "-m", "asset symlink fixture")
+        self.commit = self.git("rev-parse", "HEAD").decode().strip()
+        with self.assertRaises(release.ReleaseError): self.build()
+
+    def test_asset_directory_cannot_be_a_symlink(self):
+        blob = self.git("hash-object", "-w", "--stdin", input_data=b"docs").decode().strip()
+        self.git("update-index", "--add", "--cacheinfo", f"120000,{blob},assets")
+        self.git("commit", "--quiet", "-m", "directory symlink fixture")
+        self.commit = self.git("rev-parse", "HEAD").decode().strip()
+        with self.assertRaisesRegex(release.ReleaseError, "directory degli asset"):
+            self.build()
+
+    def test_nonconforming_homepage_tool_is_rejected(self):
+        self.write("index.html", '<a href="Other.html">Other</a>')
+        self.write("Other.html", "<p>Not selected by the naming convention</p>")
+        self.commit = self.save()
+        with self.assertRaisesRegex(release.ReleaseError, "non incluso"):
+            self.build()
 
     def test_prerelease_and_build_metadata_are_supported(self):
         version = "1.2.3-rc.1+build.7"
@@ -204,6 +291,20 @@ class ReleaseTests(unittest.TestCase):
         invalid = subprocess.run(command + ["build", "--version", "../bad", "--commit", self.commit], capture_output=True, text=True)
         self.assertEqual(invalid.returncode, 2)
         self.assertIn("Errore release", invalid.stderr)
+
+    def test_check_validates_real_distribution_without_version_notes(self):
+        (self.repo / "releases/notes/1.2.3.md").unlink()
+        self.commit = self.save()
+        command = [sys.executable, str(SCRIPT), "check", "--repo", str(self.repo), "--commit", self.commit]
+        checked = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(checked.returncode, 0, checked.stderr)
+        self.assertIn("Test Date-inator.html", checked.stdout)
+        self.write("index.html", '<a href="missing.html">Broken</a>')
+        self.commit = self.save()
+        command[-1] = self.commit
+        broken = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(broken.returncode, 2)
+        self.assertIn("missing.html", broken.stderr)
 
 
 if __name__ == "__main__":

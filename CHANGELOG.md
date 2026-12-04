@@ -4,6 +4,13 @@
 
 ### Added
 
+- Aggiunto Spelling-inator, con alfabeti italiano, spagnolo, francese e NATO/ICAO.
+
+- Fuso locale attuale visibile subito nello stato della homepage e nella testata
+  di Crono-inator: sigla disponibile (CET/CEST/UTC, ecc.), offset UTC e
+  identificativo del fuso, aggiornati anche al cambio dell'ora legale.
+- Pulsante **Copia fuso** per condividere i dati, con selezione del testo se la
+  clipboard non è disponibile.
 - Baseline di inizializzazione adattata da InitRepo 0.1.0.
 - Regole distinte per utenti e AI, con merge riservato a Davide (`Dadevendra`).
 - Modelli di issue e PR, proprietario del codice, guida di sviluppo, architettura,
@@ -16,7 +23,21 @@
 
 ### Changed
 
+- Aggiornato Spelling-inator alla v2.2, con palette cromatica per lingua, lettere su tessere e animazione di comparsa.
+
 - README integrato con stato del progetto, avvio, limiti dei test e link di governance.
 - Documentazione allineata alla homepage e al workflow Pages già presenti su `main`.
+- Regole indipendenti dai singoli strumenti e dai prodotti AI, con rilevamento
+  del contesto dal commit e priorità basata su dipendenze e impatto.
+- Packaging dinamico degli HTML conformi alla convenzione e degli asset pubblici,
+  senza aggiornamenti manuali del catalogo nel manifest.
+- CI estesa alla verifica dei file distribuibili del candidato effettivo, anche
+  senza note di versione, tramite il comando `check`.
+
+### Fixed
+
+- Checkout del workflow Pages aggiornato da `actions/checkout@v4` a `v7.0.1`,
+  fissato al relativo commit, per supportare il formato Git SHA-256 della repository
+  ed evitare l'errore `couldn't find remote ref` prima della build Jekyll.
 
 Queste modifiche non assegnano una versione al prodotto e non pubblicano una release.

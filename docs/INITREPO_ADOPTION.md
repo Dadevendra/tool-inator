@@ -33,14 +33,14 @@ Questa adozione non modifica lo standard comune.
 
 ### E1 — Integrazione riservata al proprietario umano
 
-InitRepo assegna per default l'integrazione a ChatGPT. La richiesta specifica
-per Tool-inator riserva il merge a Davide (`Dadevendra`). Tutte le AI, incluso
-ChatGPT, terminano con l'handoff: niente merge, auto-merge o push diretto su `main`.
+La richiesta specifica del progetto riserva il merge a Davide (`Dadevendra`),
+in deroga alla baseline che lo assegna a un assistente. Tutti gli assistenti
+terminano con l'handoff: niente merge, auto-merge o push diretto su `main`.
 Questa regola vale fino a un cambiamento esplicito della policy del progetto.
 
 ### E2 — Entry point statico in radice
 
-Il calcolatore rimane un singolo HTML apribile localmente e la homepage esistente
+Ogni strumento rimane un singolo HTML apribile localmente e la homepage esistente
 rimane in `index.html`. Si conserva la struttura invece di introdurre `src/` o
 framework. Il workflow Jekyll di pubblicazione già presente viene conservato. Test,
 script e asset avranno directory dedicate quando esisterà contenuto reale.
@@ -50,7 +50,7 @@ script e asset avranno directory dedicate quando esisterà contenuto reale.
 Il bootstrap iniziale riguardava documentazione e governance, senza nuovi job di
 CI. La successiva struttura di release introduce un generatore reale e test
 dedicati al packaging, eseguiti dal workflow `release.yml`. Non introduce una
-suite funzionale del calcolatore. Il workflow Pages esistente viene descritto
+suite funzionale degli strumenti. Il workflow Pages esistente viene descritto
 senza dichiararlo equivalente a test applicativi. I required checks richiedono
 verifica e configurazione del proprietario.
 
@@ -58,7 +58,15 @@ verifica e configurazione del proprietario.
 
 Non risultano tag/release al momento della verifica. Si introduce una policy per
 future release e un changelog `Unreleased`; la versione della baseline non viene
-riutilizzata come versione del calcolatore. La licenza è una decisione del proprietario.
+riutilizzata come versione del prodotto. La licenza è una decisione del proprietario.
+
+### E5 — Regole indipendenti dal catalogo e dall'assistente
+
+Le policy non enumerano strumenti applicativi né prodotti AI. Il catalogo è
+ricavato dal commit candidato: HTML in radice conformi al suffisso previsto e
+asset nelle directory pubbliche del manifest. Aggiunte, rinomine e rimozioni
+non richiedono elenchi nelle regole o nei workflow. La coda considera dipendenze,
+impatto, priorità e anzianità, senza preferenze per il prodotto AI usato.
 
 ## Verifiche e adozione finale
 

@@ -68,6 +68,9 @@ h1{font-family:var(--f-display);font-weight:700;font-size:clamp(1.65rem,5vw,2.15
 .clock .t{font-size:1.4rem;font-weight:600;letter-spacing:.01em;line-height:1.15}
 .clock .d{color:var(--muted);font-size:.72rem;white-space:nowrap}
 .icon-btn{display:inline-flex;align-items:center;gap:7px;font-size:.84rem;font-weight:600;padding:9px 12px}
+.timezone{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;width:100%;color:var(--muted);font-size:.82rem}
+.timezone-value{color:var(--fg);font-family:var(--f-mono);overflow-wrap:anywhere}
+.timezone button{font-size:.78rem;padding:5px 10px;white-space:normal}
 @media (max-width:620px){
   .hgroup{width:100%}
   .clock{flex:1 1 auto;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
@@ -246,6 +249,10 @@ footer{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:space-between;co
         <span class="t" id="clkTime">--:--:--</span>
         <span class="d" id="clkDate">&nbsp;</span>
       </div>
+    </div>
+    <div class="timezone" aria-label="Fuso orario attuale del dispositivo">
+      <span>Fuso attuale: <strong class="timezone-value" id="localTimezone" role="status">Rilevamento…</strong></span>
+      <button type="button" data-copy="localTimezone" data-copy-label="Copia fuso" aria-live="polite">Copia fuso</button>
     </div>
   </header>
 
@@ -565,10 +572,32 @@ const $ = id => document.getElementById(id);
 const pad = (n,l=2) => String(Math.trunc(Math.abs(n))).padStart(l,'0');
 const DAY = 86400000;
 const nf = (n, d=0) => n.toLocaleString('it-IT',{minimumFractionDigits:0, maximumFractionDigits:d});
-const myTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+const myTz = localTimezoneInfo(new Date()).zone || 'UTC';
 $('myTz').textContent = myTz;
 
 /* ---------- helpers ---------- */
+// Keep this helper in sync with index.html; both pages work as standalone files.
+function localTimezoneInfo(now){
+  const minutes = -now.getTimezoneOffset();
+  const abs = Math.abs(minutes);
+  const offset = `UTC${minutes < 0 ? '-' : '+'}${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(abs % 60).padStart(2, '0')}`;
+  let zone = '', abbreviation = '';
+  try{
+    zone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    // en-GB exposes CET/CEST; en-US also exposes North American abbreviations.
+    for(const locale of ['en-GB', 'en-US']){
+      const part = new Intl.DateTimeFormat(locale, {timeZoneName:'short'}).formatToParts(now).find(p => p.type === 'timeZoneName');
+      if(part && /^[A-Z]{2,6}$/.test(part.value)){ abbreviation = part.value; break; }
+    }
+  }catch(e){ /* The numeric offset remains available if Intl cannot supply a name. */ }
+  return {zone, label:[...new Set([abbreviation, offset, zone].filter(Boolean))].join(' · ')};
+}
+function updateTimezone(now = new Date()){
+  const info = localTimezoneInfo(now);
+  if($('localTimezone').textContent !== info.label) $('localTimezone').textContent = info.label;
+  const footerZone = info.zone || info.label;
+  if($('myTz').textContent !== footerZone) $('myTz').textContent = footerZone;
+}
 function toInput(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
 function toDateInput(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
 function parseParts(v){ const m = (v||'').match(/^(\d{4,})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?/); if(!m) return null; return {y:+m[1],mo:+m[2],d:+m[3],h:+(m[4]||0),mi:+(m[5]||0),s:+(m[6]||0)}; }
@@ -604,13 +633,13 @@ function holidays(y){ // mappa "mese-giorno" -> nome
 function holidayName(d){ return holidays(d.getFullYear())[`${d.getMonth()}-${d.getDate()}`] || null; }
 
 async function copyText(text, btn){
-  const old = btn.textContent;
+  const old = btn.dataset.copyLabel || btn.textContent;
   try{ await navigator.clipboard.writeText(text); btn.textContent='Copiato'; btn.classList.add('ok'); }
-  catch(e){ const r=document.createRange(); r.selectNodeContents($(btn.dataset.copy)); const s=getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent='Selezionato, premi Ctrl+C'; }
+  catch(e){ const r=document.createRange(); r.selectNodeContents($(btn.dataset.copy)); const s=getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent=btn.dataset.copy==='localTimezone'?'Testo selezionato: copia manualmente':'Selezionato, premi Ctrl+C'; }
   setTimeout(()=>{ btn.textContent=old; btn.classList.remove('ok'); },1800);
 }
 document.addEventListener('click', e=>{
-  const b = e.target.closest('[data-copy]'); if(b){ copyText($(b.dataset.copy).textContent, b); return; }
+  const b = e.target.closest('[data-copy]'); if(b){ if(b.dataset.copy==='localTimezone') updateTimezone(); copyText($(b.dataset.copy).textContent, b); return; }
   const n = e.target.closest('[data-now]'); if(n){ $(n.dataset.now).value = toInput(new Date()); $(n.dataset.now).dispatchEvent(new Event('input',{bubbles:true})); }
 });
 
@@ -682,11 +711,14 @@ function yearBar(now){
 /* ---------- orologio ---------- */
 function tick(){
   const n = new Date();
+  updateTimezone(n);
   $('clkTime').textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
   $('clkDate').textContent = `${fmtLong(n)} · sett. ${isoWeek(n).week} · ${Math.floor(n/1000)}`;
   yearBar(n);
 }
 tick(); setInterval(tick, 1000);
+addEventListener('focus', () => updateTimezone());
+document.addEventListener('visibilitychange', () => { if(!document.hidden) updateTimezone(); });
 
 /* ---------- schede ---------- */
 const views = ['calcolo','differenza','lavorativi','durate','fusi','timestamp','info'];

@@ -1,8 +1,6 @@
 # Sviluppo e avvio locale di Tool-inator
 
-Utility web per calcolare date, orari e durate. La raccolta segue la convenzione di assegnare a ogni strumento un nome che termina con `-inator`. Attualmente il progetto contiene
-**Crono-inator**, realizzato in un unico file HTML con CSS e
-JavaScript incorporati. La homepage `index.html` raccoglie il collegamento al tool.
+Utility web per calcolare date, orari e durate. La raccolta segue la convenzione di assegnare a ogni strumento un nome che termina con `-inator`. Attualmente il progetto contiene **Crono-inator** e **Spelling-inator**, ciascuno realizzato in un file HTML con CSS e JavaScript incorporati. La homepage `index.html` raccoglie i collegamenti a entrambi.
 
 ## Funzioni disponibili
 
@@ -16,10 +14,13 @@ JavaScript incorporati. La homepage `index.html` raccoglie il collegamento al to
 | Timestamp Unix | Convertire timestamp in date e date locali in secondi o millisecondi Unix. |
 | Info data | Consultare settimana ISO, giorno dell'anno, trimestre, anno bisestile e altre informazioni. |
 
+## Spelling-inator
+
+Spelling-inator compita il testo in tempo reale usando quattro modalità, italiano, spagnolo, francese e NATO/ICAO. Supporta numeri, simboli e caratteri accentati, traduce le etichette dell'interfaccia in base alla modalità selezionata e copia i risultati in testo semplice.
+
 ## Avvio
 
-Aprire `Crono-inator.html` in un browser con JavaScript abilitato.
-Non sono necessari installazione di pacchetti, compilazione o backend.
+Aprire `Crono-inator.html` oppure `Spelling-inator.html` in un browser con JavaScript abilitato. Non sono necessari installazione di pacchetti, compilazione o backend.
 
 Per lo sviluppo è possibile usare un server HTTP locale. Dalla cartella della
 repository, con Python 3 disponibile:
@@ -36,7 +37,7 @@ py -3 -m http.server 8000 --bind 127.0.0.1
 
 Aprire quindi:
 
-<http://127.0.0.1:8000/Crono-inator.html>
+<http://127.0.0.1:8000/index.html> e seguire i collegamenti agli strumenti.
 
 Il server serve soltanto i file statici. Interromperlo con `Ctrl+C`.
 Python è opzionale per usare l'applicazione; serve anche agli strumenti di
@@ -47,10 +48,11 @@ packaging descritti sotto.
 | File | Contenuto |
 | --- | --- |
 | `Crono-inator.html` | Interfaccia, stili e logica del calcolatore. |
+| `Spelling-inator.html` | Interfaccia, stili e logica della compitazione. |
 | `index.html` | Homepage della raccolta di strumenti. |
 | `.github/workflows/jekyll-gh-pages.yml` | Workflow esistente di build e deploy Pages. |
 | `.github/workflows/release.yml` | Check del packaging e preparazione manuale degli artefatti. |
-| `releases/` | Manifest dei file, modello delle note e guida al rilascio. |
+| `releases/` | Convenzioni di selezione automatica, modello delle note e guida al rilascio. |
 | `tools/build_release.py` e `tests/` | Generazione/verifica dei pacchetti e test dedicati. |
 | `docs/DEVELOPMENT.md` | Questa guida di avvio, struttura e verifiche. |
 | `AGENTS.md` | Istruzioni condivise per lavorare sulla repository con gli assistenti di sviluppo. |
@@ -69,6 +71,11 @@ packaging descritti sotto.
 
 ## Dettagli da considerare nello sviluppo
 
+- Homepage e Crono-inator mostrano in alto il fuso locale attuale con sigla
+  disponibile, offset UTC (inclusi minuti) e identificativo, più **Copia fuso**.
+  Il dato dipende dal dispositivo e dall'istante corrente, senza geolocalizzazione
+  o richieste di rete. L'helper `localTimezoneInfo` è incorporato in entrambe le
+  pagine per mantenerle autonome: aggiornarlo in modo coerente.
 - I calcoli vengono eseguiti nel browser. Salvo nella scheda Fusi orari, usano il
   fuso orario del dispositivo.
 - I giorni di calendario e le ore effettivamente trascorse hanno significati
@@ -89,22 +96,52 @@ python -m unittest discover -s tests -p 'test_*.py' -v
 
 Non occorrono pacchetti aggiuntivi. I test usano repository Git temporanee e
 verificano selezione dei file committati, riproducibilità, input non validi,
-note/versione, checksum e inventario ZIP. Il workflow **Release checks and package**
-li esegue sulle PR e su push a `main`; la preparazione degli artefatti è manuale.
+note/versione, checksum e inventario ZIP. Coprono anche aggiunte e rimozioni di
+strumenti senza modifiche al manifest, asset annidati, file non committati e
+selezioni non valide. Il workflow **Release checks and package** li esegue sulle
+PR e su push a `main`, poi esegue `check` sui file reali della SHA candidata;
+la preparazione degli artefatti è manuale.
 Vedere la [guida alle release](../releases/README.md) per generare e verificare
 un pacchetto. Il generatore controlla i riferimenti HTML locali `href` e `src`,
 non i riferimenti CSS o gli URL costruiti dinamicamente da JavaScript.
+
+Per controllare e mostrare i file selezionati dal commit corrente, senza note
+di versione, in una shell POSIX:
+
+```sh
+python tools/build_release.py check --commit "$(git rev-parse HEAD)"
+```
+
+Il rilevamento considera gli HTML in radice conformi a `tool_pattern` e tutti
+gli asset sotto `asset_directories` nel manifest. Aggiungere i nuovi strumenti
+alla homepage e conservare gli asset nelle directory pubbliche; non creare
+inventari di strumenti nelle regole o nei workflow. I file non committati non
+sono inclusi: per verificare una modifica occorre prima un commit sul branch.
 
 Non sono presenti test funzionali automatici del calcolatore o un linter.
 Il workflow Jekyll costruisce e pubblica il sito su push a `main` o avvio manuale;
 non esegue test funzionali e non è attivato dalle PR.
 Per modifiche all'applicazione, aprire la pagina e verificare:
 
-1. Navigazione tra tutte le sette schede e assenza di errori nella console.
-2. Le funzioni coinvolte dalla modifica, includendo campi vuoti e valori non validi.
-3. I casi pertinenti di fine mese, anni bisestili e cambio dell'ora legale, se si
+1. Homepage, collegamenti e navigazione di tutti gli strumenti coinvolti, senza errori nella console.
+2. Modalità previste dallo strumento, caratteri speciali, input vuoto, copia dei risultati e persistenza, se presenti.
+3. Le funzioni coinvolte dalla modifica, includendo campi vuoti e valori non validi.
+4. I casi pertinenti di fine mese, anni bisestili e cambio dell'ora legale, se si
    modificano i calcoli temporali.
-4. Leggibilità su schermo desktop e su una finestra stretta, se si modifica l'interfaccia.
+5. Leggibilità su schermo desktop e su una finestra stretta, se si modifica l'interfaccia.
+
+Per il fuso attuale, controllare entrambe le pagine e la copia da tastiera:
+`Europe/Rome` in inverno/estate (`CET`, `UTC+01:00` / `CEST`, `UTC+02:00`),
+`UTC`, un offset negativo e fusi con minuti come `Asia/Kolkata` (`UTC+05:30`)
+e `Asia/Kathmandu` (`UTC+05:45`). Verificare anche il cambio dell'ora con pagina
+aperta, il ritorno alla pagina, il ripiego con clipboard negata e l'apertura
+diretta da file. La sigla può dipendere dai dati di localizzazione del browser:
+offset e identificativo restano il riferimento da condividere.
+
+Riferimenti delle API:
+[Intl.DateTimeFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat),
+[formatToParts](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/formatToParts)
+e [getTimezoneOffset](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getTimezoneOffset).
 
 Nella PR indicare i controlli eseguiti, i risultati e ciò che resta da verificare.
 
@@ -114,6 +151,27 @@ Per una modifica solo documentale eseguire almeno `git diff --check` e controlla
 i link relativi. La validazione sintattica del JavaScript, quando eseguita con
 Node.js sul contenuto degli script incorporati, non sostituisce un test nel browser.
 
+## Checkout del workflow Pages
+
+La repository usa il formato Git **SHA-256**. Il workflow Pages usa
+`actions/checkout` **v7.0.1**, fissato al commit della release, che include il
+[supporto SHA-256](https://github.com/actions/checkout/blob/v7.0.1/CHANGELOG.md).
+Su un clone locale il formato si verifica con `git rev-parse --show-object-format`.
+
+Il 4 dicembre 2026 il [workflow personalizzato](https://github.com/Dadevendra/tool-inator/actions/runs/47387471146)
+si fermava al checkout con `couldn't find remote ref`: la precedente `v4`
+inizializzava Git senza selezionare SHA-256. Setup Pages, build e deploy non
+venivano eseguiti. Nello stesso momento il [workflow gestito da Pages](https://github.com/Dadevendra/tool-inator/actions/runs/47387470087)
+pubblicava lo stesso commit usando checkout `v7.0.1` e rilevando il formato SHA-256.
+Questo risultato supporta la diagnosi; non valida una successiva modifica del workflow.
+
+Se compaiono entrambi i workflow, il proprietario deve verificare la sorgente in
+**Settings > Pages > Build and deployment** e scegliere una sola modalità di
+pubblicazione, [da branch o tramite GitHub Actions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+L'aggiornamento del checkout non cambia queste impostazioni. Il collaudo del
+workflow modificato resta da effettuare dopo l'integrazione autorizzata su `main`;
+non avviare deploy manuali per verificare una PR senza incarico del proprietario.
+
 ## Contributi e merge
 
 Le regole per gli utenti sono in [CONTRIBUTING.md](../CONTRIBUTING.md); quelle
@@ -121,8 +179,8 @@ specifiche per gli assistenti sono in [AGENTS.md](../AGENTS.md), importate anche
 `CLAUDE.md`.
 
 Ogni attività ha un referente umano, un branch dedicato e una sola sessione che
-scrive su quel branch. Esempi: `fix/user/matiz311/nome-attivita`,
-`chore/codex/matiz311/nome-attivita` e `docs/claude/matiz311/nome-attivita`.
+scrive su quel branch. Il formato è `<tipo>/<esecutore>/<referente>/<attivita>`;
+l'esecutore identifica l'autore o la sessione effettiva senza un elenco chiuso.
 Il merge verso `main` è riservato a Davide (`Dadevendra`).
 
 Gli assistenti devono fermarsi alla preparazione della PR: niente push diretto su

@@ -51,6 +51,11 @@ jobs:
       - name: Verify packaging and validation
         run: python -m unittest discover -s tests -p 'test_*.py' -v
 
+      - name: Validate committed distribution
+        env:
+          RELEASE_COMMIT: ${{ inputs.commit || github.sha }}
+        run: python tools/build_release.py check --commit "$RELEASE_COMMIT"
+
       - name: Require an integrated source commit
         if: github.event_name == 'workflow_dispatch'
         shell: bash

@@ -2,19 +2,18 @@
 
 ## Scopo e confini
 
-Il progetto contiene Crono-inator, uno strumento statico per date, orari e durate. L'utente apre
-`Crono-inator.html` direttamente nel browser o tramite un server HTTP che serve i file.
-Il server locale non elabora i calcoli.
-La homepage `index.html` rimanda a Crono-inator tramite un collegamento relativo.
+Il progetto contiene due strumenti statici, Crono-inator per date, orari e durate e Spelling-inator per compitare testi. L'utente apre `Crono-inator.html` o `Spelling-inator.html` direttamente nel browser o tramite un server HTTP che serve i file. Il server locale non elabora i calcoli. La homepage `index.html` rimanda a entrambi tramite collegamenti relativi.
 
 ## Componenti e flusso
 
 | Componente | Responsabilità |
 | --- | --- |
-| HTML | Input, risultati, sette schede e barre di avanzamento temporale. |
-| `index.html` | Homepage statica e navigazione verso il tool. |
-| CSS incorporato | Layout responsive, temi e presentazione. |
-| JavaScript incorporato | Calcoli, festività, conversioni, navigazione tramite hash, orologio e barre live. |
+| `Crono-inator.html` | Input, risultati, sette schede e barre di avanzamento temporale. |
+| `Spelling-inator.html` | Input testuale, selezione di quattro alfabeti, risultati e copia. |
+| `index.html` | Homepage, navigazione verso gli strumenti e indicazione/copia del fuso locale attuale. |
+| CSS incorporato | Layout responsive e presentazione dei due strumenti. |
+| JavaScript di Crono-inator | Calcoli, festività, conversioni, navigazione tramite hash, orologio e barre live. |
+| JavaScript di Spelling-inator | Conversione del testo in lettere compitate, localizzazione delle etichette e copia negli appunti. |
 | API del browser | `Date`, `Intl`, DOM, clipboard e preferenza del tema. |
 | Google Fonts | Caricamento dei font; sono presenti caratteri di ripiego. |
 
@@ -23,11 +22,19 @@ intervalli di calendario e il tempo effettivamente trascorso sono trattati in
 modo distinto. Le schede usano il fuso del dispositivo, salvo la conversione
 esplicita tra fusi orari.
 
+Homepage e Crono-inator rilevano il fuso tramite `Intl.DateTimeFormat` e l'offset
+tramite `Date.getTimezoneOffset()` sull'istante corrente. Mostrano la sigla
+fornita dal browser, quando disponibile, insieme a offset UTC e identificativo
+del fuso. In assenza di una sigla usano l'offset senza inventare abbreviazioni.
+L'indicazione si aggiorna ogni secondo e al ritorno sulla pagina; non è il fuso
+di un meeting futuro. Il piccolo helper è incorporato in entrambe le pagine per
+conservarne l'uso autonomo senza file JavaScript esterni; va mantenuto allineato.
+La copia usa la clipboard con selezione manuale come ripiego.
+
 ## Persistenza e interfacce
 
-La preferenza del tema è conservata in `localStorage` con chiave
-`calcdate-theme`. Non c'è un database o un'API applicativa remota. L'hash dell'URL
-identifica la scheda; il percorso `Crono-inator.html` è l'entry point da preservare.
+La preferenza del tema di Crono-inator è conservata in `localStorage` con chiave `calcdate-theme`; Spelling-inator conserva la modalità linguistica con chiave `spell-mode`. Non c'è un database o un'API applicativa remota. L'hash dell'URL
+identifica la scheda di Crono-inator; `Crono-inator.html` e `Spelling-inator.html` sono i due entry point da preservare.
 
 ## Scelta del file singolo
 
@@ -57,10 +64,15 @@ il rollback. Le release versionate seguono [VERSIONING_POLICY.md](../VERSIONING_
 `tools/build_release.py` legge manifest, note e file applicativi da un commit Git
 esplicito. Genera uno ZIP portabile, `release.json`, `RELEASE_NOTES.md` e
 `SHA256SUMS`; non trasforma l'HTML e non aggiunge dipendenze all'applicazione.
-L'elenco dei file distribuibili è in `releases/manifest.json`, senza glob.
+`releases/manifest.json` contiene i file comuni obbligatori, il pattern per
+scoprire gli strumenti in radice e le directory pubbliche degli asset, enumerate
+ricorsivamente. Il catalogo è ricavato dall'albero del commit: il manifest non
+elenca i singoli strumenti. Il comando `check` mostra la selezione e valida i
+collegamenti HTML locali senza richiedere una versione o note di rilascio.
 
 I test in `tests/` riguardano il generatore e il verificatore. Il workflow
-`release.yml` li esegue sulle PR e su `main`; su avvio manuale prepara gli
+`release.yml` li esegue sulle PR e su `main`, insieme a `check` sul contenuto
+effettivo del candidato; su avvio manuale prepara gli
 artefatti di un commit integrato. Ha permessi di sola lettura sui contenuti e
 non interviene nel workflow Pages. Tag e pubblicazione rimangono a Davide:
 [procedura operativa](../releases/README.md).

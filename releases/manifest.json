@@ -2,8 +2,11 @@
   "schema_version": 1,
   "package_name": "tool-inator",
   "files": [
-    "index.html",
-    "Crono-inator.html"
+    "index.html"
+  ],
+  "tool_pattern": "*-inator.html",
+  "asset_directories": [
+    "assets"
   ],
   "optional_files": [
     "LICENSE",
