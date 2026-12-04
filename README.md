@@ -1,15 +1,17 @@
 # Tool-inator
 
 Tool-inator è una raccolta di strumenti web statici. Il primo strumento è Date-inator, dedicato a date, orari e durate.
-Si apre con un doppio clic: niente installazione e niente server. I calcoli
+Date-inator si apre con un doppio clic: niente installazione e niente server. I calcoli
 avvengono nel browser; il caricamento dei font effettua richieste a Google Fonts.
 Funziona anche senza rete (in quel caso il browser usa
 i caratteri di sistema al posto di quelli scaricati da Google Fonts).
 
-## Convenzione dei nomi\n\nOgni strumento pubblicato nella raccolta deve avere un nome che termina con `-inator`. Il suffisso è obbligatorio e fa parte dell'identità del tool: non usare nomi generici come nome principale. Una breve descrizione può spiegare la funzione, ma il nome mostrato nella homepage, il titolo della pagina e il nome del file devono mantenere la denominazione `-inator`. Le schede interne a uno strumento sono funzionalità e possono avere etichette descrittive normali.\n\n## Stato del progetto
+## Convenzione dei nomi
 
-Applicazione statica in sviluppo, con homepage `index.html` che rimanda al
-Date-inator. È presente un workflow Jekyll per costruire e pubblicare il sito su
+Ogni strumento pubblicato nella raccolta deve avere un nome che termina con `-inator`. Il suffisso è obbligatorio e fa parte dell'identità del tool: non usare nomi generici come nome principale. Una breve descrizione può spiegare la funzione, ma il nome mostrato nella homepage, il titolo della pagina e il nome del file devono mantenere la denominazione `-inator`. Le schede interne a uno strumento sono funzionalità e possono avere etichette descrittive normali.\n\n## Stato del progetto
+
+Raccolta statica in sviluppo, con homepage `index.html` che presenta gli strumenti disponibili.
+È presente un workflow Jekyll per costruire e pubblicare il sito su
 GitHub Pages quando cambia `main`, o su avvio manuale. Non sono presenti tag,
 release versionate o una suite di test automatica. Le funzioni elencate sotto sono
 implementate nel file HTML; questo non equivale a una validazione completa su
