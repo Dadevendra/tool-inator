@@ -4,6 +4,10 @@
 
 ### Added
 
+- Modalità regionali sardo, modenese e siciliano in Spelling-inator, con parole
+  di riferimento documentate e ripiego NATO per le lettere non definite.
+- Selettore compatto Altro per francese e lingue regionali, etichette localizzate e convenzioni documentate fuori dalla GUI.
+
 - Aggiunto Spelling-inator, con alfabeti italiano, spagnolo, francese e NATO/ICAO.
 
 - Fuso locale attuale visibile subito nello stato della homepage e nella testata
@@ -26,6 +30,9 @@
 
 ### Changed
 
+- Selettore degli alfabeti di Spelling-inator su più righe per schermi stretti,
+  con navigazione da tastiera tramite frecce, Home ed End.
+
 - Aggiornato Spelling-inator alla v2.2, con palette cromatica per lingua, lettere su tessere e animazione di comparsa.
 
 - README integrato con stato del progetto, avvio, limiti dei test e link di governance.
@@ -38,6 +45,9 @@
   senza note di versione, tramite il comando `check`.
 
 ### Fixed
+
+- Accenti Unicode decomposti normalizzati prima della compitazione e ripiego
+  all'italiano quando la preferenza linguistica salvata non è valida.
 
 - Checkout del workflow Pages aggiornato da `actions/checkout@v4` a `v7.0.1`,
   fissato al relativo commit, per supportare il formato Git SHA-256 della repository
