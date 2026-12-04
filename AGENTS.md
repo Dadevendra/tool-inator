@@ -66,7 +66,7 @@ specializzata in `docs/INITREPO_ADOPTION.md`.
   semplice modifica al calcolatore.
 - Mantenere in italiano i testi dell'interfaccia e aggiornare la documentazione
   pertinente quando cambiano avvio, struttura o funzioni documentate.
-- Non rinominare il file HTML senza aggiornare tutti i riferimenti.
+- Quando si rinomina un file HTML, aggiornare tutti i riferimenti nel codice, nella homepage e nella documentazione.
 - Non inserire credenziali, token, dati personali o configurazioni riservate nei commit.
 
 ## Calcoli e verifiche
