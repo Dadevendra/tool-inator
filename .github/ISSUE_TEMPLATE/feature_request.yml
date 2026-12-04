@@ -1,0 +1,31 @@
+name: Proposta di funzionalità
+description: Proporre una funzione o un miglioramento con ambito definito
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema o necessità
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Risultato atteso
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Approccio proposto
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Criteri di accettazione
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Vincoli, rischi e dipendenze

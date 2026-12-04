@@ -1,9 +1,19 @@
 # Calcolatore date e orari
 
 Strumento in un solo file HTML per fare i conti con date, orari e durate.
-Si apre con un doppio clic: niente installazione, niente server, nessun dato
-che esce dal computer. Funziona anche senza rete (in quel caso il browser usa
+Si apre con un doppio clic: niente installazione e niente server. I calcoli
+avvengono nel browser; il caricamento dei font effettua richieste a Google Fonts.
+Funziona anche senza rete (in quel caso il browser usa
 i caratteri di sistema al posto di quelli scaricati da Google Fonts).
+
+## Stato del progetto
+
+Applicazione statica in sviluppo, con homepage `index.html` che rimanda al
+calcolatore. È presente un workflow Jekyll per costruire e pubblicare il sito su
+GitHub Pages quando cambia `main`, o su avvio manuale. Non sono presenti tag,
+release versionate o una suite di test automatica. Le funzioni elencate sotto sono
+implementate nel file HTML; questo non equivale a una validazione completa su
+tutti i browser.
 
 ## Cosa fa
 
@@ -66,3 +76,52 @@ visibile e le animazioni si fermano con `prefers-reduced-motion`.
 
 Un browser aggiornato: Chrome, Edge, Firefox o Safari. Servono `Intl`,
 `color-mix()` e le proprietà personalizzate CSS.
+
+La compatibilità prevista richiede una verifica manuale sul browser interessato;
+non è disponibile una matrice automatizzata di compatibilità.
+
+## Sviluppo, test e struttura
+
+Per usare localmente il calcolatore non serve una build o installare pacchetti applicativi.
+Il codice rimane in `Calcolatore Date e Orari.html`, con CSS e JavaScript incorporati.
+La scelta del file singolo è documentata in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+Per avviare un server locale opzionale, dalla radice della repository con Python 3:
+
+```sh
+python -m http.server 8000 --bind 127.0.0.1
+```
+
+Aprire <http://127.0.0.1:8000/Calcolatore%20Date%20e%20Orari.html>.
+I requisiti opzionali, i casi di verifica manuale e i limiti dei controlli sono in
+[DEVELOPMENT.md](docs/DEVELOPMENT.md). La build Jekyll del workflow Pages è distinta
+dai test del calcolatore: per ogni PR documentare i controlli realmente eseguiti.
+
+| Percorso | Contenuto |
+| --- | --- |
+| `Calcolatore Date e Orari.html` | Applicazione statica. |
+| `index.html` | Homepage con collegamento al calcolatore. |
+| `docs/` | Architettura, sviluppo, roadmap, triage e adozione della baseline. |
+| `AGENTS.md` e `CLAUDE.md` | Istruzioni degli assistenti di sviluppo. |
+| `CONTRIBUTING.md` | Regole per utenti, branch, PR e collaborazione tra agenti. |
+| `.github/` | Proprietari del codice e modelli di issue e PR. |
+| `.github/workflows/jekyll-gh-pages.yml` | Build e deploy GitHub Pages già presenti su `main`. |
+| `SECURITY.md` | Segnalazioni sensibili e gestione dei segreti. |
+| `CHANGELOG.md` e `VERSIONING_POLICY.md` | Modifiche e regole per eventuali release. |
+
+## Collaborazione e governance
+
+La repository adotta la baseline **InitRepo 0.1.0**, adattata a un'applicazione
+statica. Le specializzazioni sono in [INITREPO_ADOPTION.md](docs/INITREPO_ADOPTION.md).
+
+- [Regole per utenti e contributori](CONTRIBUTING.md)
+- [Regole per Codex, Claude, ChatGPT e altri agenti](AGENTS.md)
+- [Triage delle issue](docs/issue-triage.md)
+- [Roadmap e attività ancora da decidere](docs/ROADMAP.md)
+- [Policy di sicurezza](SECURITY.md)
+- [Versioning e release](VERSIONING_POLICY.md)
+
+Ogni attività ha un referente umano e un branch isolato. Il merge su `main` è
+riservato a Davide (`Dadevendra`), anche per il lavoro prodotto da AI. Le istruzioni
+versionate non attivano le protezioni GitHub: la configurazione dei ruleset spetta
+al proprietario. La licenza d'uso è ancora da definire dal proprietario.
