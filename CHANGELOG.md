@@ -17,4 +17,10 @@
 - README integrato con stato del progetto, avvio, limiti dei test e link di governance.
 - Documentazione allineata alla homepage e al workflow Pages già presenti su `main`.
 
+### Fixed
+
+- Checkout del workflow Pages aggiornato da `actions/checkout@v4` a `v7.0.1`,
+  fissato al relativo commit, per supportare il formato Git SHA-256 della repository
+  ed evitare l'errore `couldn't find remote ref` prima della build Jekyll.
+
 Queste modifiche non assegnano una versione al prodotto e non pubblicano una release.
