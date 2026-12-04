@@ -3,109 +3,204 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark light">
-  <meta name="description" content="Tool-inator, una raccolta di piccoli strumenti web pratici.">
-  <title>Tool-inator</title>
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#090d19">
+  <meta name="description" content="Tool-inator, il laboratorio di piccoli strumenti per risolvere problemi quotidiani.">
+  <title>Tool-inator · Il laboratorio degli -inator</title>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #0b1020;
-      --panel: #121a2d;
-      --panel-hover: #18233b;
-      --line: #273550;
-      --text: #edf2ff;
-      --muted: #9aa8c2;
-      --accent: #9bb5ff;
-      --accent-strong: #6388f5;
-      --green: #73d6b0;
+      --bg: #090d19;
+      --panel: rgba(18, 27, 48, .82);
+      --panel-strong: #141f37;
+      --line: rgba(151, 177, 235, .17);
+      --text: #f2f5ff;
+      --muted: #9aa8c5;
+      --blue: #9bb8ff;
+      --cyan: #66e4dc;
+      --violet: #ad91ff;
+      --green: #81e3b6;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       min-height: 100vh;
+      overflow-x: hidden;
       background:
-        radial-gradient(ellipse at 85% 0%, rgba(77, 111, 211, .20), transparent 38rem),
-        radial-gradient(ellipse at 0% 55%, rgba(39, 151, 145, .10), transparent 34rem),
+        radial-gradient(ellipse at 74% 12%, rgba(80, 105, 207, .22), transparent 34rem),
+        radial-gradient(ellipse at 7% 58%, rgba(48, 191, 181, .11), transparent 31rem),
         var(--bg);
       color: var(--text);
-      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+      font: 16px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     }
-    .shell { width: min(1080px, calc(100% - 40px)); margin: 0 auto; padding: 64px 0 48px; }
-    header { display: flex; align-items: center; gap: 16px; margin-bottom: 64px; }
-    .mark {
-      display: grid; place-items: center; width: 52px; height: 52px; flex: 0 0 52px;
-      border: 1px solid rgba(155,181,255,.4); border-radius: 16px;
-      background: linear-gradient(145deg, #263d78, #172440);
-      color: #fff; font-size: 26px; font-weight: 800;
-      box-shadow: 0 12px 32px rgba(0,0,0,.22);
+    body::before {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none; content: "";
+      background-image: linear-gradient(rgba(147,170,220,.035) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(147,170,220,.035) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, black, transparent 88%);
     }
-    .brand { font-size: 18px; font-weight: 750; letter-spacing: -.03em; }
-    .brand span { color: var(--accent); }
-    .eyebrow { color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
-    h1 { max-width: 720px; margin: 0; font-size: clamp(42px, 7vw, 72px); line-height: .99; letter-spacing: -.065em; }
-    h1 span { color: var(--accent); }
-    .intro { max-width: 590px; margin: 22px 0 0; color: var(--muted); font-size: 18px; }
-    .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 58px 0 18px; }
-    h2 { margin: 0; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
-    .count { color: var(--muted); font: 12px ui-monospace, monospace; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
-    .tool {
-      display: flex; flex-direction: column; min-height: 210px; padding: 23px;
-      border: 1px solid var(--line); border-radius: 18px; background: rgba(18,26,45,.88);
-      color: inherit; text-decoration: none; transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    a { color: inherit; }
+    .shell { width: min(1160px, calc(100% - 44px)); margin: 0 auto; padding: 28px 0 42px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; font-size: 17px; font-weight: 850; letter-spacing: -.045em; }
+    .brand-mark {
+      display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px;
+      border: 1px solid rgba(155,184,255,.48);
+      background: linear-gradient(145deg, #354f96, #182644 72%);
+      box-shadow: 0 0 30px rgba(111,145,255,.17), inset 0 1px rgba(255,255,255,.2);
+      color: white; font-size: 22px;
     }
-    .tool:hover { transform: translateY(-3px); border-color: #5974b6; background: var(--panel-hover); }
-    .tool:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
-    .tool-top { display: flex; justify-content: space-between; align-items: center; }
-    .tool-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: #202f50; font-size: 21px; }
-    .tag { color: var(--green); font-size: 10px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
-    h3 { margin: 25px 0 7px; font-size: 21px; letter-spacing: -.035em; }
-    .desc { margin: 0; color: var(--muted); font-size: 14px; }
-    .open { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 24px; color: var(--accent); font-size: 13px; font-weight: 700; }
-    footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 70px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
-    @media (max-width: 600px) {
-      .shell { padding-top: 32px; }
-      header { margin-bottom: 54px; }
-      .intro { font-size: 16px; }
+    .brand-name span { color: var(--blue); }
+    .status { display: inline-flex; align-items: center; gap: 9px; color: var(--muted); font: 11px ui-monospace, SFMono-Regular, monospace; letter-spacing: .12em; text-transform: uppercase; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 13px var(--green); }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(310px, .92fr); align-items: center; gap: 48px; padding: 92px 0 76px; }
+    .eyebrow { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; color: var(--cyan); font: 750 11px ui-monospace, monospace; letter-spacing: .17em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+    h1 { max-width: 720px; margin: 0; font-size: clamp(48px, 7.6vw, 88px); line-height: .96; letter-spacing: -.075em; font-weight: 850; }
+    h1 .gradient { color: transparent; background: linear-gradient(100deg, #b8caff 3%, #78e8df 54%, #b59aff 100%); background-clip: text; -webkit-background-clip: text; }
+    .lead { max-width: 560px; margin: 25px 0 0; color: var(--muted); font-size: clamp(16px, 1.8vw, 19px); }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 32px; }
+    .button { display: inline-flex; justify-content: center; align-items: center; gap: 12px; min-height: 49px; padding: 0 20px; border: 1px solid rgba(175,197,255,.45); border-radius: 12px; background: linear-gradient(110deg, #a9c1ff, #76dcd9); color: #0a1325; text-decoration: none; font-size: 14px; font-weight: 850; box-shadow: 0 9px 35px rgba(105,151,255,.18); transition: transform .18s ease, box-shadow .18s ease; }
+    .button:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(105,151,255,.28); }
+    .button .arrow { font-size: 18px; line-height: 1; }
+    .microcopy { color: #7786a5; font-size: 12px; }
+    .schematic { position: relative; display: grid; place-items: center; min-height: 340px; isolation: isolate; }
+    .orbit { position: absolute; width: min(100%, 340px); aspect-ratio: 1; border: 1px solid rgba(147,177,255,.17); border-radius: 50%; transform: rotate(-24deg) scaleY(.72); }
+    .orbit::before, .orbit::after { position: absolute; content: ""; border: 1px solid rgba(102,228,220,.17); border-radius: 50%; }
+    .orbit::before { inset: 24px -24px; transform: rotate(58deg); }
+    .orbit::after { inset: -18px 34px; transform: rotate(-48deg); }
+    .core { position: relative; display: grid; place-items: center; width: 172px; aspect-ratio: 1; border-radius: 42px; border: 1px solid rgba(176,197,255,.42); background: linear-gradient(145deg, rgba(49,72,132,.92), rgba(17,29,55,.96)); box-shadow: 0 0 0 12px rgba(128,157,255,.035), 0 0 80px rgba(92,133,255,.22), inset 0 1px rgba(255,255,255,.22); transform: rotate(-8deg); }
+    .core-symbol { color: #e6efff; font-size: 66px; font-weight: 300; line-height: 1; text-shadow: 0 0 28px rgba(161,202,255,.65); transform: rotate(8deg); }
+    .schematic-label { position: absolute; padding: 8px 11px; border: 1px solid var(--line); border-radius: 8px; background: rgba(11,17,32,.8); color: #aab9d8; font: 10px ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; backdrop-filter: blur(12px); }
+    .label-a { top: 24px; right: 0; }
+    .label-b { bottom: 36px; left: 0; color: var(--cyan); }
+    .label-c { right: 12px; bottom: 12px; color: var(--violet); }
+    .spark { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 14px 3px rgba(102,228,220,.4); }
+    .spark.one { top: 45px; left: 18%; } .spark.two { right: 12%; top: 46%; background: var(--violet); box-shadow: 0 0 14px 3px rgba(173,145,255,.4); } .spark.three { bottom: 48px; left: 29%; }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin: 4px 0 20px; }
+    .section-kicker { color: var(--cyan); font: 750 10px ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; }
+    h2 { margin: 7px 0 0; font-size: clamp(24px, 3.5vw, 34px); letter-spacing: -.055em; }
+    .section-note { color: var(--muted); font-size: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+    .tool-card { position: relative; display: flex; flex-direction: column; min-height: 265px; padding: 25px; overflow: hidden; border: 1px solid rgba(155,184,255,.23); border-radius: 19px; background: linear-gradient(145deg, rgba(23,36,64,.94), rgba(14,22,41,.94)); text-decoration: none; transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+    .tool-card::after { position: absolute; content: ""; width: 210px; height: 210px; right: -80px; top: -105px; border-radius: 50%; border: 1px solid rgba(120,232,223,.2); box-shadow: 0 0 0 18px rgba(120,232,223,.025), 0 0 0 38px rgba(120,232,223,.02); pointer-events: none; }
+    .tool-card:hover { transform: translateY(-5px); border-color: rgba(120,232,223,.58); box-shadow: 0 20px 55px rgba(0,0,0,.24), 0 0 35px rgba(102,228,220,.07); }
+    .tool-card:focus-visible, .button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .tool-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; border: 1px solid rgba(145,178,255,.3); background: linear-gradient(145deg, rgba(66,94,161,.45), rgba(28,45,79,.65)); color: #dce8ff; font-size: 25px; }
+    .online { display: inline-flex; align-items: center; gap: 7px; color: var(--green); font: 10px ui-monospace, monospace; letter-spacing: .12em; }
+    .online::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+    .category { margin: 24px 0 7px; color: var(--cyan); font: 750 10px ui-monospace, monospace; letter-spacing: .15em; text-transform: uppercase; }
+    h3 { margin: 0; font-size: 27px; letter-spacing: -.055em; }
+    .description { max-width: 470px; margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+    .features { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 19px; }
+    .features span { padding: 5px 9px; border: 1px solid rgba(151,177,235,.16); border-radius: 7px; color: #aab9d8; background: rgba(8,14,27,.28); font-size: 10px; }
+    .card-action { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 24px; color: var(--blue); font-size: 13px; font-weight: 800; }
+    .card-action span:last-child { font-size: 20px; transition: transform .2s ease; }
+    .tool-card:hover .card-action span:last-child { transform: translate(3px, -3px); }
+    .manifesto { display: flex; justify-content: space-between; align-items: center; gap: 22px; margin-top: 56px; padding: 23px 25px; border: 1px solid var(--line); border-radius: 16px; background: rgba(15,23,42,.58); }
+    .manifesto strong { display: block; font-size: 16px; letter-spacing: -.025em; }
+    .manifesto p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .manifesto-mark { color: var(--violet); font: 800 12px ui-monospace, monospace; letter-spacing: .12em; white-space: nowrap; }
+    footer { display: flex; justify-content: space-between; gap: 14px; margin-top: 46px; padding-top: 17px; border-top: 1px solid var(--line); color: #7483a2; font-size: 11px; }
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; gap: 18px; padding: 74px 0 54px; }
+      .schematic { min-height: 260px; }
+      .orbit { width: 260px; }
+      .core { width: 132px; border-radius: 34px; }
+      .core-symbol { font-size: 54px; }
+      .section-head { align-items: start; flex-direction: column; }
+      .section-note { margin-top: -10px; }
+    }
+    @media (max-width: 520px) {
+      .shell { width: min(100% - 30px, 1160px); padding-top: 18px; }
+      .status { font-size: 9px; }
+      .hero { padding-top: 66px; }
+      .schematic { min-height: 220px; }
+      .orbit { width: 220px; }
+      .core { width: 112px; border-radius: 29px; }
+      .core-symbol { font-size: 46px; }
+      .label-a { top: 4px; } .label-b { bottom: 16px; } .label-c { bottom: 0; }
+      .tool-card { min-height: 250px; padding: 21px; }
+      .manifesto { align-items: start; flex-direction: column; }
       footer { flex-direction: column; }
     }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
   </style>
 </head>
 <body>
   <main class="shell">
-    <header>
-      <div class="mark" aria-hidden="true">T</div>
-      <div class="brand">TOOL<span>-INATOR</span></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Tool-inator, homepage">
+        <span class="brand-mark" aria-hidden="true">T</span>
+        <span class="brand-name">TOOL<span>-INATOR</span></span>
+      </a>
+      <div class="status"><span class="status-dot" aria-hidden="true"></span> Laboratorio operativo</div>
     </header>
 
-    <section aria-labelledby="main-title">
-      <div class="eyebrow">Piccoli strumenti, zero complicazioni</div>
-      <h1 id="main-title">Un tool per ogni <span>piccolo problema.</span></h1>
-      <p class="intro">Una raccolta di strumenti web essenziali, pensati per risolvere velocemente operazioni quotidiane. Apri, usa e torna al tuo lavoro.</p>
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <div class="eyebrow">Benvenuto nel laboratorio</div>
+        <h1 id="hero-title">Qui nascono<br><span class="gradient">gli -inator.</span></h1>
+        <p class="lead">Piccoli problemi quotidiani? Ci vuole un'invenzione. Tool-inator raccoglie strumenti pratici, veloci e pronti all'uso. Niente installazioni, niente complicazioni. Solo soluzioni con un nome decisamente esagerato.</p>
+        <div class="hero-actions">
+          <a class="button" href="#tools">Entra nel laboratorio <span class="arrow" aria-hidden="true">↘</span></a>
+          <span class="microcopy">Un problema alla volta. Un -inator alla volta.</span>
+        </div>
+      </div>
+
+      <div class="schematic" aria-hidden="true">
+        <div class="orbit"></div>
+        <div class="core"><span class="core-symbol">T</span></div>
+        <span class="schematic-label label-a">Invention system · 001</span>
+        <span class="schematic-label label-b">Creativity: unlimited</span>
+        <span class="schematic-label label-c">Status: operational</span>
+        <i class="spark one"></i><i class="spark two"></i><i class="spark three"></i>
+      </div>
     </section>
 
-    <section aria-labelledby="tools-title">
+    <section id="tools" aria-labelledby="tools-title">
       <div class="section-head">
-        <h2 id="tools-title">Strumenti disponibili</h2>
-        <span class="count">01 TOOL</span>
+        <div>
+          <div class="section-kicker">Archivio invenzioni</div>
+          <h2 id="tools-title">Scegli il tuo -inator.</h2>
+        </div>
+        <span class="section-note">01 invenzione attualmente disponibile</span>
       </div>
+
       <div class="grid">
-        <a class="tool" href="./Calcolatore%20Date%20e%20Orari.html">
-          <div class="tool-top">
+        <a class="tool-card" href="./Date-inator.html">
+          <div class="card-top">
             <span class="tool-icon" aria-hidden="true">◷</span>
-            <span class="tag">Date &amp; orari</span>
+            <span class="online">ONLINE</span>
           </div>
-          <h3>Calcolatore date e orari</h3>
-          <p class="desc">Calcola intervalli, somma durate, conta giorni lavorativi, converti timestamp e consulta fusi orari.</p>
-          <span class="open">Apri strumento <span aria-hidden="true">↗</span></span>
+          <div class="category">Tempo · Calendario · Precisione</div>
+          <h3>Date-inator</h3>
+          <p class="description">Il tempo non aspetta nessuno. Tu almeno puoi calcolarlo: intervalli, giorni lavorativi, durate, fusi orari e timestamp, tutto in un unico strumento.</p>
+          <div class="features">
+            <span>7 funzioni</span><span>Festività italiane</span><span>Fusi orari</span><span>Timestamp Unix</span>
+          </div>
+          <div class="card-action"><span>Attiva l'invenzione</span><span aria-hidden="true">↗</span></div>
         </a>
       </div>
     </section>
 
+    <aside class="manifesto">
+      <div>
+        <strong>Il prossimo -inator potrebbe risolvere proprio quel problema.</strong>
+        <p>Il laboratorio è in continua espansione. Ogni nuova invenzione avrà il suo nome, la sua scheda e un solo compito: semplificarti la vita.</p>
+      </div>
+      <span class="manifesto-mark">TOOL-INATOR / LAB</span>
+    </aside>
+
     <footer>
-      <span>Tool-inator · Una raccolta in continua evoluzione</span>
-      <span>HTML · CSS · JavaScript</span>
+      <span>Tool-inator · Il laboratorio degli -inator</span>
+      <span>Fatto di HTML, CSS, JavaScript e un pizzico di follia inventiva.</span>
     </footer>
   </main>
 </body>
