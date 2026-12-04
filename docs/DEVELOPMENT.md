@@ -1,7 +1,7 @@
 # Sviluppo e avvio locale di Tool-inator
 
-Utility web per calcolare date, orari e durate. Attualmente il progetto contiene
-il **Calcolatore date e orari**, realizzato in un unico file HTML con CSS e
+Utility web per calcolare date, orari e durate. La raccolta segue la convenzione di assegnare a ogni strumento un nome che termina con `-inator`. Attualmente il progetto contiene
+**Crono-inator**, realizzato in un unico file HTML con CSS e
 JavaScript incorporati. La homepage `index.html` raccoglie il collegamento al tool.
 
 ## Funzioni disponibili
@@ -18,7 +18,7 @@ JavaScript incorporati. La homepage `index.html` raccoglie il collegamento al to
 
 ## Avvio
 
-Aprire `Calcolatore Date e Orari.html` in un browser con JavaScript abilitato.
+Aprire `Crono-inator.html` in un browser con JavaScript abilitato.
 Non sono necessari installazione di pacchetti, compilazione o backend.
 
 Per lo sviluppo è possibile usare un server HTTP locale. Dalla cartella della
@@ -36,7 +36,7 @@ py -3 -m http.server 8000 --bind 127.0.0.1
 
 Aprire quindi:
 
-<http://127.0.0.1:8000/Calcolatore%20Date%20e%20Orari.html>
+<http://127.0.0.1:8000/Crono-inator.html>
 
 Il server serve soltanto i file statici. Interromperlo con `Ctrl+C`.
 Python è opzionale e serve soltanto per questa modalità di avvio.
@@ -45,7 +45,7 @@ Python è opzionale e serve soltanto per questa modalità di avvio.
 
 | File | Contenuto |
 | --- | --- |
-| `Calcolatore Date e Orari.html` | Interfaccia, stili e logica del calcolatore. |
+| `Crono-inator.html` | Interfaccia, stili e logica del calcolatore. |
 | `index.html` | Homepage della raccolta di strumenti. |
 | `.github/workflows/jekyll-gh-pages.yml` | Workflow esistente di build e deploy Pages. |
 | `docs/DEVELOPMENT.md` | Questa guida di avvio, struttura e verifiche. |

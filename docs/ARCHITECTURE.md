@@ -2,10 +2,10 @@
 
 ## Scopo e confini
 
-Il progetto contiene un calcolatore statico di date, orari e durate. L'utente apre
-`Calcolatore Date e Orari.html` direttamente nel browser o tramite un server
-HTTP che serve i file. Il server locale non elabora i calcoli.
-La homepage `index.html` rimanda al calcolatore tramite un collegamento relativo.
+Il progetto contiene Crono-inator, uno strumento statico per date, orari e durate. L'utente apre
+`Crono-inator.html` direttamente nel browser o tramite un server HTTP che serve i file.
+Il server locale non elabora i calcoli.
+La homepage `index.html` rimanda a Crono-inator tramite un collegamento relativo.
 
 ## Componenti e flusso
 
@@ -27,7 +27,7 @@ esplicita tra fusi orari.
 
 La preferenza del tema è conservata in `localStorage` con chiave
 `calcdate-theme`. Non c'è un database o un'API applicativa remota. L'hash dell'URL
-identifica la scheda; il percorso del file HTML è l'entry point da preservare.
+identifica la scheda; il percorso `Crono-inator.html` è l'entry point da preservare.
 
 ## Scelta del file singolo
 
