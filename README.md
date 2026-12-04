@@ -1,15 +1,15 @@
-# Calcolatore date e orari
+# Tool-inator
 
-Strumento in un solo file HTML per fare i conti con date, orari e durate.
+Tool-inator è una raccolta di strumenti web statici. Il primo strumento è Date-inator, dedicato a date, orari e durate.
 Si apre con un doppio clic: niente installazione e niente server. I calcoli
 avvengono nel browser; il caricamento dei font effettua richieste a Google Fonts.
 Funziona anche senza rete (in quel caso il browser usa
 i caratteri di sistema al posto di quelli scaricati da Google Fonts).
 
-## Stato del progetto
+## Convenzione dei nomi\n\nOgni strumento pubblicato nella raccolta deve avere un nome che termina con `-inator`. Il suffisso è obbligatorio e fa parte dell'identità del tool: non usare nomi generici come nome principale. Una breve descrizione può spiegare la funzione, ma il nome mostrato nella homepage, il titolo della pagina e il nome del file devono mantenere la denominazione `-inator`. Le schede interne a uno strumento sono funzionalità e possono avere etichette descrittive normali.\n\n## Stato del progetto
 
 Applicazione statica in sviluppo, con homepage `index.html` che rimanda al
-calcolatore. È presente un workflow Jekyll per costruire e pubblicare il sito su
+Date-inator. È presente un workflow Jekyll per costruire e pubblicare il sito su
 GitHub Pages quando cambia `main`, o su avvio manuale. Non sono presenti tag,
 release versionate o una suite di test automatica. Le funzioni elencate sotto sono
 implementate nel file HTML; questo non equivale a una validazione completa su
@@ -17,7 +17,7 @@ tutti i browser.
 
 ## Cosa fa
 
-Sette strumenti, uno per scheda. La scheda attiva finisce nell'indirizzo
+Sette funzioni, una per scheda, raccolte dentro Date-inator. La scheda attiva finisce nell'indirizzo
 (`...html#lavorativi`), così un link porta direttamente allo strumento giusto.
 
 | Scheda | A cosa serve |
@@ -43,7 +43,7 @@ giorni del cambio dell'ora tornano da soli: il primo trimestre 2024 dura
 
 ## Come si usa
 
-Scarica `Calcolatore Date e Orari.html` e aprilo nel browser. Tutto qui.
+Scarica `Date-inator.html` e aprilo nel browser. Tutto qui.
 
 ## Dettagli di calcolo
 
@@ -82,8 +82,8 @@ non è disponibile una matrice automatizzata di compatibilità.
 
 ## Sviluppo, test e struttura
 
-Per usare localmente il calcolatore non serve una build o installare pacchetti applicativi.
-Il codice rimane in `Calcolatore Date e Orari.html`, con CSS e JavaScript incorporati.
+Per usare localmente il Date-inator non serve una build o installare pacchetti applicativi.
+Il codice rimane in `Date-inator.html`, con CSS e JavaScript incorporati.
 La scelta del file singolo è documentata in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 Per avviare un server locale opzionale, dalla radice della repository con Python 3:
@@ -92,15 +92,15 @@ Per avviare un server locale opzionale, dalla radice della repository con Python
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Aprire <http://127.0.0.1:8000/Calcolatore%20Date%20e%20Orari.html>.
+Aprire <http://127.0.0.1:8000/Date-inator.html>.
 I requisiti opzionali, i casi di verifica manuale e i limiti dei controlli sono in
 [DEVELOPMENT.md](docs/DEVELOPMENT.md). La build Jekyll del workflow Pages è distinta
-dai test del calcolatore: per ogni PR documentare i controlli realmente eseguiti.
+dai test del Date-inator: per ogni PR documentare i controlli realmente eseguiti.
 
 | Percorso | Contenuto |
 | --- | --- |
-| `Calcolatore Date e Orari.html` | Applicazione statica. |
-| `index.html` | Homepage con collegamento al calcolatore. |
+| `Date-inator.html` | Applicazione statica. |
+| `index.html` | Homepage con collegamento al Date-inator. |
 | `docs/` | Architettura, sviluppo, roadmap, triage e adozione della baseline. |
 | `AGENTS.md` e `CLAUDE.md` | Istruzioni degli assistenti di sviluppo. |
 | `CONTRIBUTING.md` | Regole per utenti, branch, PR e collaborazione tra agenti. |
