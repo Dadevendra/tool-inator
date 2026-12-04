@@ -1,0 +1,116 @@
+"""Optional UI regression checks. Install the pinned tools in requirements-browser.txt."""
+import functools
+import http.server
+import json
+import threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def assert_width(page):
+    sizes = page.evaluate('''() => ({viewport: innerWidth, width: document.documentElement.scrollWidth,
+      overflow: [...document.querySelectorAll('body *')].map(e => ({tag:e.tagName, cls:e.className,
+        left:e.getBoundingClientRect().left, right:e.getBoundingClientRect().right,
+        width:e.getBoundingClientRect().width, scroll:e.scrollWidth, client:e.clientWidth})).filter(e => e.width && (e.right > innerWidth + 1 || e.scroll > e.client + 1)).slice(0, 20)})''')
+    assert sizes['width'] <= sizes['viewport'], json.dumps(sizes)
+
+
+def main():
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f'http://127.0.0.1:{server.server_port}'
+    try:
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page(viewport={'width': 1365, 'height': 900})
+            errors = []
+            page.on('pageerror', lambda error: errors.append(str(error)))
+            # External fonts and favicons are irrelevant to these local checks.
+            page.route('**/*', lambda route: route.continue_() if route.request.url.startswith((base, 'file:')) else route.abort())
+            page.goto(f'{base}/index.html')
+            expect(page.locator('#toolCount')).to_contain_text('02')
+            spelling = page.locator('.tool-card', has_text='Spelling-inator')
+            spelling.click()
+            expect(page).to_have_url(f'{base}/index.html#tool=Spelling-inator.html')
+            spell = page.frame_locator('iframe[title="Spelling-inator"]')
+            spell.locator('#testo').fill('Matteo 123')
+            expect(spell.locator('#out')).to_contain_text('Milano', ignore_case=True)
+            page.get_by_role('link', name='Tool-inator, homepage').press('Enter')
+            expect(spelling).to_be_focused()
+            spelling.click()
+            expect(spell.locator('#testo')).to_have_value('Matteo 123')
+            page.get_by_role('link', name='Tool-inator, homepage').click()
+            page.locator('.tool-card', has_text='Crono-inator').click()
+            crono = page.frame_locator('iframe[title="Crono-inator"]')
+            crono.get_by_role('link', name='Fusi orari', exact=True).click()
+            expect(page).to_have_url(f'{base}/index.html#tool=Crono-inator.html&view=fusi')
+            expect(crono.locator('#v-fusi')).to_be_visible()
+            page.go_back()
+            expect(crono.locator('#v-calcolo')).to_be_visible()
+            page.go_forward()
+            expect(crono.locator('#v-fusi')).to_be_visible()
+            page.reload()
+            expect(page.frame_locator('iframe[title="Crono-inator"]').locator('#v-fusi')).to_be_visible()
+            page.get_by_role('link', name='Tool-inator, homepage').click()
+            page.goto(f'{base}/index.html#tool=../../outside.html')
+            expect(page.locator('#homeView')).to_be_visible()
+            expect(page.locator('#toolView')).to_be_hidden()
+            expect(page.locator('iframe[src*="outside"]')).to_have_count(0)
+            for width in [375, 320]:
+                page.set_viewport_size({'width': width, 'height': 812})
+                page.locator('#requests').scroll_into_view_if_needed()
+                assert_width(page)
+                page.locator('.tool-card', has_text='Spelling-inator').click()
+                assert_width(page)
+                page.get_by_role('link', name='Tool-inator, homepage').click()
+            expect(page.locator('#requests [data-request-form]')).to_be_hidden()
+            page.locator('#requests summary').click()
+            expect(page.get_by_role('button', name='Invia richiesta')).to_be_disabled()
+            expect(page.locator('.request-form [role=status]')).to_contain_text('Invio in attivazione')
+            for file in ['Crono-inator.html', 'Spelling-inator.html', 'Request-inator.html']:
+                page.goto(f'{base}/{file}')
+                expect(page.locator('[data-lab-home]')).to_be_visible()
+                page.locator('[data-lab-home]').click()
+                expect(page).to_have_url(__import__('re').compile(r'/index\.html#(tools|requests)$'))
+            page.goto((ROOT / 'index.html').as_uri())
+            page.locator('.tool-card', has_text='Crono-inator').click()
+            page.frame_locator('iframe[title="Crono-inator"]').get_by_role('link', name='Somma ore', exact=True).click()
+            expect(page.frame_locator('iframe[title="Crono-inator"]').locator('#v-durate')).to_be_visible()
+            page.get_by_role('link', name='Tool-inator, homepage').click()
+
+            # Exercise the real form with an explicitly fake captcha/provider.
+            submitted = []
+            page.route('**/assets/request-inator-config.js', lambda route: route.fulfill(
+                content_type='application/javascript', body='window.REQUEST_INATOR_CONFIG={endpoint:"https://intake.example/requests",turnstileSiteKey:"test-only"};'))
+            page.route('https://challenges.cloudflare.com/**', lambda route: route.fulfill(
+                content_type='application/javascript', body='window.turnstile={render:(node,options)=>{options.callback("test-only-token");return 1},reset:()=>{}};window.requestInatorCaptchaReady();'))
+            def receive(route):
+                if route.request.method == 'OPTIONS':
+                    route.fulfill(status=204, headers={'Access-Control-Allow-Origin': base,
+                        'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type'})
+                    return
+                submitted.append(route.request.post_data_json)
+                route.fulfill(status=201, content_type='application/json', headers={'Access-Control-Allow-Origin': base},
+                              body=json.dumps({'issueUrl': 'https://github.com/Dadevendra/tool-inator/issues/999'}))
+            page.route('https://intake.example/requests', receive)
+            page.goto(f'{base}/index.html#requests')
+            page.locator('#requests summary').click()
+            page.get_by_label('Cosa vorresti aggiungere o migliorare?').fill('Voglio confrontare due risultati nello stesso momento.')
+            page.locator('input[name=consent]').check()
+            page.get_by_role('button', name='Invia richiesta').click()
+            expect(page.locator('.request-form [role=status]')).to_contain_text('Richiesta ricevuta')
+            assert len(submitted) == 1 and submitted[0]['consent'] is True
+            expect(page.get_by_role('link', name='Segui la richiesta su GitHub')).to_have_attribute('href', 'https://github.com/Dadevendra/tool-inator/issues/999')
+            assert not errors, errors
+            print(f'PASS: Chromium {browser.version}; navigation, history, retained state, keyboard, mobile, standalone, file://, request form; no JS exceptions.')
+            browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+if __name__ == '__main__':
+    main()

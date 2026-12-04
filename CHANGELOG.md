@@ -4,6 +4,13 @@
 
 ### Added
 
+- Request-inator in fondo alla homepage, chiuso inizialmente, con una domanda libera, consenso e pagina autonoma.
+- Servizio dedicato predisposto per invii senza account GitHub: Turnstile,
+  validazione, quote persistenti, idempotenza, token GitHub App limitato a Issues e un'issue
+  per richiesta con analisi iniziale di priorità, fattibilità ed evidenze.
+  Attivazione e deploy del servizio da completare dal proprietario.
+- Test del servizio e CI per navigazione, cronologia, stato conservato e modulo.
+
 - Aggiunto Spelling-inator, con alfabeti italiano, spagnolo, francese e NATO/ICAO.
 
 - Fuso locale attuale visibile subito nello stato della homepage e nella testata
@@ -25,6 +32,11 @@
   senza integrarle su `main`. Le PR da fork sono escluse.
 
 ### Changed
+
+- Strumenti caricati nell'index con ritorno tramite logo, senza toolbar duplicata, URL condivisibili e Indietro/Avanti;
+  gli iframe conservano gli input fino alla ricarica. Catalogo derivato dai link.
+- Link Home nei documenti autonomi; asset pubblici condivisi inclusi automaticamente
+  nei pacchetti, da conservare accanto agli HTML.
 
 - Aggiornato Spelling-inator alla v2.2, con palette cromatica per lingua, lettere su tessere e animazione di comparsa.
 

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Request-inator</title>
+  <link rel="stylesheet" href="./assets/request-form.css">
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: #090d19; color: #f2f5ff; font: 16px/1.6 system-ui, sans-serif; }
+    main { max-width: 850px; margin: 0 auto; padding: 25px 20px; }
+    a { color: #8be0e1; }
+    a:focus-visible { outline: 3px solid #66e4dc; outline-offset: 3px; }
+    h1 { margin-bottom: 10px; letter-spacing: -.04em; }
+    p { color: #aab9d8; }
+  </style>
+  <script src="./assets/request-inator-config.js"></script>
+  <script src="./assets/request-form.js" defer></script>
+  <script src="./assets/tool-navigation.js" defer></script>
+</head>
+<body>
+  <main>
+    <a data-lab-home href="./index.html#requests">← Home</a>
+    <h1>Request-inator</h1>
+    <p>Una nuova idea o un problema da risolvere? Invia la richiesta senza account GitHub. Verrà aperta un'issue pubblica, da valutare prima dello sviluppo.</p>
+    <div data-request-form></div>
+    <noscript>Abilita JavaScript per compilare e inviare la richiesta.</noscript>
+  </main>
+</body>
+</html>

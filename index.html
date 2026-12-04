@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#090d19">
   <meta name="description" content="Tool-inator, il laboratorio di piccoli strumenti per risolvere problemi quotidiani.">
   <title>Tool-inator · Il laboratorio degli -inator</title>
+  <link rel="stylesheet" href="./assets/request-form.css">
   <style>
     :root {
       color-scheme: dark;
@@ -22,6 +23,7 @@
       --green: #81e3b6;
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
@@ -72,7 +74,7 @@
     .button:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(105,151,255,.28); }
     .button .arrow { font-size: 18px; line-height: 1; }
     .microcopy { color: #7786a5; font-size: 12px; }
-    .schematic { position: relative; display: grid; place-items: center; min-height: 340px; isolation: isolate; }
+    .schematic { position: relative; display: grid; place-items: center; min-height: 340px; isolation: isolate; overflow: clip; }
     .orbit { position: absolute; width: min(100%, 340px); aspect-ratio: 1; border: 1px solid rgba(147,177,255,.17); border-radius: 50%; transform: rotate(-24deg) scaleY(.72); }
     .orbit::before, .orbit::after { position: absolute; content: ""; border: 1px solid rgba(102,228,220,.17); border-radius: 50%; }
     .orbit::before { inset: 24px -24px; transform: rotate(58deg); }
@@ -111,6 +113,16 @@
     .manifesto p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
     .manifesto-mark { color: var(--violet); font: 800 12px ui-monospace, monospace; letter-spacing: .12em; white-space: nowrap; }
     footer { display: flex; justify-content: space-between; gap: 14px; margin-top: 46px; padding-top: 17px; border-top: 1px solid var(--line); color: #7483a2; font-size: 11px; }
+    .tool-view { margin-top: 28px; }
+    .tool-view { min-width: 0; }
+    .tool-view:focus { outline: none; }
+    .tool-frame { display: block; width: 100%; height: 600px; border: 0; background: transparent; }
+    .request-section summary { cursor: pointer; font-size: 1.15rem; font-weight: 750; }
+    .request-section summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+    .request-section[open] summary { margin-bottom: 12px; }
+    .request-section:not([open]) { padding-block: 16px; }
+    .request-section { margin-top: 48px; padding: clamp(18px, 4vw, 30px); border: 1px solid var(--line); border-radius: 19px; background: var(--panel); }
+    .request-section > p { color: var(--muted); }
     @media (max-width: 760px) {
       .topbar { align-items: flex-start; flex-direction: column; }
       .status-group { align-items: flex-start; }
@@ -145,7 +157,7 @@
 <body>
   <main class="shell">
     <header class="topbar">
-      <a class="brand" href="#" aria-label="Tool-inator, homepage">
+      <a class="brand" href="#home" aria-label="Tool-inator, homepage">
         <span class="brand-mark" aria-hidden="true">T</span>
         <span class="brand-name">TOOL<span>-INATOR</span></span>
       </a>
@@ -159,6 +171,7 @@
       </div>
     </header>
 
+    <div id="homeView">
     <section class="hero" aria-labelledby="hero-title">
       <div>
         <div class="eyebrow">Benvenuto nel laboratorio</div>
@@ -186,11 +199,11 @@
           <div class="section-kicker">Archivio invenzioni</div>
           <h2 id="tools-title">Scegli il tuo -inator.</h2>
         </div>
-        <span class="section-note">02 invenzioni attualmente disponibili</span>
+        <span class="section-note" id="toolCount">Strumenti pronti all'uso</span>
       </div>
 
       <div class="grid">
-        <a class="tool-card" href="./Crono-inator.html">
+        <a class="tool-card" data-tool href="./Crono-inator.html">
           <div class="card-top">
             <span class="tool-icon" aria-hidden="true">◷</span>
             <span class="online">ONLINE</span>
@@ -203,7 +216,7 @@
           </div>
           <div class="card-action"><span>Attiva l'invenzione</span><span aria-hidden="true">↗</span></div>
         </a>
-        <a class="tool-card" href="./Spelling-inator.html">
+        <a class="tool-card" data-tool href="./Spelling-inator.html">
           <div class="card-top">
             <span class="tool-icon" aria-hidden="true">Aa</span>
             <span class="online">ONLINE</span>
@@ -226,6 +239,18 @@
       </div>
       <span class="manifesto-mark">TOOL-INATOR / LAB</span>
     </aside>
+
+    <details class="request-section" id="requests">
+      <summary>Request-inator · Proponi un'idea</summary>
+      <div data-request-form></div>
+      <noscript>Abilita JavaScript per compilare e inviare la richiesta. <a href="./Request-inator.html">Pagina autonoma</a></noscript>
+    </details>
+    </div>
+
+    <section class="tool-view" id="toolView" aria-label="Strumento attivo" tabindex="-1" hidden>
+      <p id="toolLoading" role="status">Caricamento dello strumento…</p>
+      <div id="toolFrames"></div>
+    </section>
 
     <footer>
       <span>Tool-inator · Il laboratorio degli -inator</span>
@@ -278,5 +303,8 @@
     document.addEventListener('visibilitychange', () => { if(!document.hidden) updateTimezone(); });
   })();
   </script>
+  <script src="./assets/request-inator-config.js"></script>
+  <script src="./assets/request-form.js" defer></script>
+  <script src="./assets/laboratory.js" defer></script>
 </body>
 </html>
