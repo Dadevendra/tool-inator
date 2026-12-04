@@ -1,7 +1,7 @@
 # Tool-inator
 
-Tool-inator è una raccolta di strumenti web statici. Il primo strumento è Date-inator, dedicato a date, orari e durate.
-Date-inator si apre con un doppio clic: niente installazione e niente server. I calcoli
+Tool-inator è una raccolta di strumenti web statici. Il primo strumento è Crono-inator, dedicato a date, orari e durate.
+Crono-inator si apre con un doppio clic: niente installazione e niente server. I calcoli
 avvengono nel browser; il caricamento dei font effettua richieste a Google Fonts.
 Funziona anche senza rete (in quel caso il browser usa
 i caratteri di sistema al posto di quelli scaricati da Google Fonts).
@@ -21,7 +21,7 @@ tutti i browser.
 
 ## Cosa fa
 
-Sette funzioni, una per scheda, raccolte dentro Date-inator. La scheda attiva finisce nell'indirizzo
+Sette funzioni, una per scheda, raccolte dentro Crono-inator. La scheda attiva finisce nell'indirizzo
 (`...html#lavorativi`), così un link porta direttamente allo strumento giusto.
 
 | Scheda | A cosa serve |
@@ -47,7 +47,7 @@ giorni del cambio dell'ora tornano da soli: il primo trimestre 2024 dura
 
 ## Come si usa
 
-Scarica `Date-inator.html` e aprilo nel browser. Tutto qui.
+Scarica `Crono-inator.html` e aprilo nel browser. Tutto qui.
 
 ## Dettagli di calcolo
 
@@ -86,8 +86,8 @@ non è disponibile una matrice automatizzata di compatibilità.
 
 ## Sviluppo, test e struttura
 
-Per usare localmente il Date-inator non serve una build o installare pacchetti applicativi.
-Il codice rimane in `Date-inator.html`, con CSS e JavaScript incorporati.
+Per usare localmente il Crono-inator non serve una build o installare pacchetti applicativi.
+Il codice rimane in `Crono-inator.html`, con CSS e JavaScript incorporati.
 La scelta del file singolo è documentata in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 Per avviare un server locale opzionale, dalla radice della repository con Python 3:
@@ -96,15 +96,15 @@ Per avviare un server locale opzionale, dalla radice della repository con Python
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Aprire <http://127.0.0.1:8000/Date-inator.html>.
+Aprire <http://127.0.0.1:8000/Crono-inator.html>.
 I requisiti opzionali, i casi di verifica manuale e i limiti dei controlli sono in
 [DEVELOPMENT.md](docs/DEVELOPMENT.md). La build Jekyll del workflow Pages è distinta
-dai test del Date-inator: per ogni PR documentare i controlli realmente eseguiti.
+dai test del Crono-inator: per ogni PR documentare i controlli realmente eseguiti.
 
 | Percorso | Contenuto |
 | --- | --- |
-| `Date-inator.html` | Applicazione statica. |
-| `index.html` | Homepage con collegamento al Date-inator. |
+| `Crono-inator.html` | Applicazione statica. |
+| `index.html` | Homepage con collegamento al Crono-inator. |
 | `docs/` | Architettura, sviluppo, roadmap, triage e adozione della baseline. |
 | `AGENTS.md` e `CLAUDE.md` | Istruzioni degli assistenti di sviluppo. |
 | `CONTRIBUTING.md` | Regole per utenti, branch, PR e collaborazione tra agenti. |
