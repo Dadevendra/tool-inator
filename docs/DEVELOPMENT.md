@@ -95,6 +95,27 @@ Per una modifica solo documentale eseguire almeno `git diff --check` e controlla
 i link relativi. La validazione sintattica del JavaScript, quando eseguita con
 Node.js sul contenuto degli script incorporati, non sostituisce un test nel browser.
 
+## Checkout del workflow Pages
+
+La repository usa il formato Git **SHA-256**. Il workflow Pages usa
+`actions/checkout` **v7.0.1**, fissato al commit della release, che include il
+[supporto SHA-256](https://github.com/actions/checkout/blob/v7.0.1/CHANGELOG.md).
+Su un clone locale il formato si verifica con `git rev-parse --show-object-format`.
+
+Il 4 dicembre 2026 il [workflow personalizzato](https://github.com/Dadevendra/tool-inator/actions/runs/47387471146)
+si fermava al checkout con `couldn't find remote ref`: la precedente `v4`
+inizializzava Git senza selezionare SHA-256. Setup Pages, build e deploy non
+venivano eseguiti. Nello stesso momento il [workflow gestito da Pages](https://github.com/Dadevendra/tool-inator/actions/runs/47387470087)
+pubblicava lo stesso commit usando checkout `v7.0.1` e rilevando il formato SHA-256.
+Questo risultato supporta la diagnosi; non valida una successiva modifica del workflow.
+
+Se compaiono entrambi i workflow, il proprietario deve verificare la sorgente in
+**Settings > Pages > Build and deployment** e scegliere una sola modalità di
+pubblicazione, [da branch o tramite GitHub Actions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+L'aggiornamento del checkout non cambia queste impostazioni. Il collaudo del
+workflow modificato resta da effettuare dopo l'integrazione autorizzata su `main`;
+non avviare deploy manuali per verificare una PR senza incarico del proprietario.
+
 ## Contributi e merge
 
 Le regole per gli utenti sono in [CONTRIBUTING.md](../CONTRIBUTING.md); quelle
