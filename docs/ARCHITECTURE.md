@@ -3,9 +3,9 @@
 ## Scopo e confini
 
 La homepage `index.html` contiene gli strumenti in iframe caricati al primo uso,
-con Home e cronologia del browser. Il catalogo è ricavato dai suoi link `data-tool`.
+con ritorno tramite il logo e cronologia del browser. Il catalogo è ricavato dai suoi link `data-tool`.
 Crono-inator e Spelling-inator restano documenti apribili direttamente; Request-inator
-condivide il modulo con la sezione in fondo alla homepage. I calcoli sono locali.
+condivide il modulo compatto con la sezione espandibile in fondo alla homepage. I calcoli sono locali.
 Solo l'invio delle richieste richiede il nuovo servizio separato, predisposto e
 disabilitato fino alla configurazione del proprietario.
 
@@ -18,7 +18,7 @@ disabilitato fino alla configurazione del proprietario.
 | `index.html` | Homepage, contenitore degli strumenti e indicazione/copia del fuso locale attuale. |
 | `assets/laboratory.js` e `tool-navigation.js` | Frame conservati, Home, routing, schede interne e messaggi verificati per finestra/origine. |
 | `assets/request-form.*` e `Request-inator.html` | Modulo pubblico condiviso e relativo entry point autonomo. |
-| `server/request-inator/` | Worker, quote/idempotenza persistenti, triage e creazione PR; nessun deploy automatico. |
+| `server/request-inator/` | Worker, quote/idempotenza persistenti, triage e creazione issue; nessun deploy automatico. |
 | CSS incorporato | Layout responsive e presentazione dei due strumenti. |
 | JavaScript di Crono-inator | Calcoli, festività, conversioni, navigazione tramite hash, orologio e barre live. |
 | JavaScript di Spelling-inator | Conversione del testo in lettere compitate, localizzazione delle etichette e copia negli appunti. |
@@ -47,7 +47,7 @@ o chiusura della pagina. Gli entry point diretti restano disponibili.
 
 Request-inator invia via HTTPS a un Worker Cloudflare con Turnstile; un Durable
 Object SQLite conserva quote, hash operativi e idempotenza, mentre testo della
-richiesta e analisi sono pubblicati nella PR GitHub. Le credenziali restano sul
+richiesta e analisi sono pubblicati in un'issue GitHub. Le credenziali restano sul
 server. Non sono richiesti account o e-mail del visitatore. Componenti, limiti e
 attivazione sono in [REQUEST_INATOR.md](REQUEST_INATOR.md); la decisione è in
 [ADR 0001](adr/0001-navigation-and-public-intake.md).

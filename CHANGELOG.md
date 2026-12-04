@@ -4,9 +4,9 @@
 
 ### Added
 
-- Request-inator in fondo alla homepage, con modulo condiviso e pagina autonoma.
+- Request-inator in fondo alla homepage, chiuso inizialmente, con una domanda libera, consenso e pagina autonoma.
 - Servizio dedicato predisposto per invii senza account GitHub: Turnstile,
-  validazione, quote persistenti, idempotenza, token GitHub App e una PR in bozza
+  validazione, quote persistenti, idempotenza, token GitHub App limitato a Issues e un'issue
   per richiesta con analisi iniziale di priorità, fattibilità ed evidenze.
   Attivazione e deploy del servizio da completare dal proprietario.
 - Test del servizio e CI per navigazione, cronologia, stato conservato e modulo.
@@ -33,7 +33,7 @@
 
 ### Changed
 
-- Strumenti caricati nell'index con Home, URL condivisibili e Indietro/Avanti;
+- Strumenti caricati nell'index con ritorno tramite logo, senza toolbar duplicata, URL condivisibili e Indietro/Avanti;
   gli iframe conservano gli input fino alla ricarica. Catalogo derivato dai link.
 - Link Home nei documenti autonomi; asset pubblici condivisi inclusi automaticamente
   nei pacchetti, da conservare accanto agli HTML.

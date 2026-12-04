@@ -57,7 +57,7 @@ giorni del cambio dell'ora tornano da soli: il primo trimestre 2024 dura
 ## Come si usa
 
 Apri `index.html` e seleziona uno strumento: si carica all'interno della raccolta.
-**← Home** torna al catalogo mantenendo gli input; i comandi Indietro/Avanti del
+Il logo **Tool-inator** torna al catalogo mantenendo gli input; i comandi Indietro/Avanti del
 browser funzionano anche fra le schede interne. Puoi condividere l'URL dell'index
 con lo strumento e la scheda selezionati. Un reload ricrea gli input iniziali.
 I file HTML degli strumenti restano apribili direttamente, con un link Home.
@@ -70,11 +70,7 @@ pubblicazione riservata a Davide; questa struttura non assegna la prima versione
 
 ## Request-inator
 
-Il modulo in fondo alla homepage raccoglie problema, risultato atteso, criteri
-di verifica, impatto ed eventuali evidenze. Il nome è facoltativo e non serve
-un account o un'e-mail. Ogni richiesta accettata produce una PR in bozza con
-analisi iniziale di priorità, fattibilità ed evidenze. L'identità resta
-autodichiarata; lo sviluppo e il merge richiedono la valutazione del proprietario.
+Il modulo in fondo alla homepage si apre solo su richiesta e raccoglie un testo libero con consenso alla pubblicazione. Non serve un account o un'e-mail. Ogni richiesta accettata produce un'issue con priorità provvisoria, fattibilità ed evidenze da valutare. L'identità resta anonima; lo sviluppo e l'eventuale PR richiedono una decisione del proprietario.
 
 **Il servizio di ricezione deve essere configurato e attivato prima dell'uso.**
 Fino ad allora il modulo mostra “Invio in attivazione”. È predisposto un servizio
@@ -161,7 +157,7 @@ ha permessi di sola lettura sui contenuti e non pubblica release.
 | `Request-inator.html` | Modulo richieste, disponibile anche in fondo alla homepage. |
 | `index.html` | Homepage, contenitore degli strumenti e navigazione senza cambio pagina. |
 | `assets/` | Navigazione, modulo, stili e sola configurazione pubblica della ricezione. |
-| `server/request-inator/` | Servizio dedicato per richieste senza account e PR in bozza. |
+| `server/request-inator/` | Servizio dedicato per richieste senza account e apertura di issue. |
 | `docs/` | Architettura, sviluppo, roadmap, triage e adozione della baseline. |
 | `AGENTS.md` e `CLAUDE.md` | Istruzioni degli assistenti di sviluppo. |
 | `CONTRIBUTING.md` | Regole per utenti, branch, PR e collaborazione tra agenti. |

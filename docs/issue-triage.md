@@ -13,8 +13,8 @@ Indicare come ipotesi tutto ciò che non è stato confermato.
 ## Richieste pubbliche
 
 Il modulo pubblico usa il servizio descritto in [REQUEST_INATOR.md](REQUEST_INATOR.md).
-Ogni richiesta accettata genera una PR in bozza con un documento di triage, senza
-richiedere un account al visitatore. I dati del richiedente non sono autenticati;
+Ogni richiesta accettata genera un'issue con testo libero e triage preliminare, senza
+richiedere un account al visitatore. Il richiedente è anonimo;
 la presenza di un riferimento non ne verifica l'attendibilità. Le priorità del
 servizio sono proposte da confermare e nessuna richiesta avvia lo sviluppo.
 

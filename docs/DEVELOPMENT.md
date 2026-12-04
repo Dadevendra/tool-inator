@@ -1,6 +1,6 @@
 # Sviluppo e avvio locale di Tool-inator
 
-Utility web per calcolare date, orari e durate. La raccolta segue la convenzione di assegnare a ogni strumento un nome che termina con `-inator`. Attualmente il progetto contiene **Crono-inator** e **Spelling-inator**, ciascuno realizzato in un file HTML con CSS e JavaScript incorporati. La homepage `index.html` contiene gli strumenti selezionati in iframe e ospita in fondo il modulo Request-inator. Navigazione e modulo condividono gli asset in `assets/`.
+Utility web per calcolare date, orari e durate. La raccolta segue la convenzione di assegnare a ogni strumento un nome che termina con `-inator`. Attualmente il progetto contiene **Crono-inator** e **Spelling-inator**, ciascuno realizzato in un file HTML con CSS e JavaScript incorporati. La homepage `index.html` contiene gli strumenti selezionati in iframe e ospita in fondo il modulo Request-inator, inizialmente chiuso. Navigazione e modulo condividono gli asset in `assets/`.
 
 ## Funzioni disponibili
 
@@ -136,7 +136,7 @@ Il workflow Jekyll costruisce e pubblica il sito su push a `main` o avvio manual
 non esegue test funzionali e non è attivato dalle PR.
 Per modifiche all'applicazione, aprire la pagina e verificare:
 
-1. Homepage, strumenti contenuti nell'index, Home da tastiera, Indietro/Avanti,
+1. Homepage, strumenti contenuti nell'index, ritorno al catalogo tramite logo da tastiera, Indietro/Avanti,
    schede interne, deep link e riapertura con input conservati, senza eccezioni JS.
    Provare anche gli HTML diretti e `file://`; un nuovo strumento pubblicato deve
    includere gli asset condivisi di navigazione e il link Home.
