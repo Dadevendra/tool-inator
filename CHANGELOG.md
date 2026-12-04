@@ -16,6 +16,10 @@
 - Modelli di issue e PR, proprietario del codice, guida di sviluppo, architettura,
   roadmap e triage.
 - Policy di sicurezza e di versioning, convenzioni di editor e file esclusi da Git.
+- Struttura di release con manifest, modello delle note e istruzioni operative.
+- Generatore e verificatore di ZIP, metadati e checksum da un commit Git esatto.
+- Test del packaging e workflow di check/preparazione con permessi `contents: read`,
+  senza creazione di tag o pubblicazione automatica delle release.
 
 ### Changed
 
@@ -23,6 +27,12 @@
 
 - README integrato con stato del progetto, avvio, limiti dei test e link di governance.
 - Documentazione allineata alla homepage e al workflow Pages già presenti su `main`.
+- Regole indipendenti dai singoli strumenti e dai prodotti AI, con rilevamento
+  del contesto dal commit e priorità basata su dipendenze e impatto.
+- Packaging dinamico degli HTML conformi alla convenzione e degli asset pubblici,
+  senza aggiornamenti manuali del catalogo nel manifest.
+- CI estesa alla verifica dei file distribuibili del candidato effettivo, anche
+  senza note di versione, tramite il comando `check`.
 
 ### Fixed
 

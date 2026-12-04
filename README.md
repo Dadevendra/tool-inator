@@ -12,7 +12,9 @@ Ogni strumento pubblicato nella raccolta deve avere un nome che termina con `-in
 Raccolta statica in sviluppo, con homepage `index.html` che presenta gli strumenti disponibili.
 È presente un workflow Jekyll per costruire e pubblicare il sito su
 GitHub Pages quando cambia `main`, o su avvio manuale. Non sono presenti tag,
-release versionate o una suite di test automatica. Le funzioni elencate sotto sono
+release versionate al momento dell'introduzione della struttura di rilascio.
+Sono disponibili test automatici del packaging; mancano test funzionali automatici
+degli strumenti. Le funzioni elencate sotto sono
 implementate nel file HTML; questo non equivale a una validazione completa su
 tutti i browser.
 
@@ -49,6 +51,11 @@ giorni del cambio dell'ora tornano da soli: il primo trimestre 2024 dura
 ## Come si usa
 
 Apri `Crono-inator.html` per date e orari oppure `Spelling-inator.html` per compitare un testo. Entrambi funzionano direttamente nel browser.
+
+Per i pacchetti versionati, quando pubblicati nella sezione **Releases**, scaricare
+`tool-inator-v<versione>.zip`, estrarlo e aprire `index.html` nella cartella estratta.
+La [guida alle release](releases/README.md) descrive preparazione, verifica e
+pubblicazione riservata a Davide; questa struttura non assegna la prima versione.
 
 ## Dettagli di calcolo
 
@@ -93,8 +100,8 @@ non è disponibile una matrice automatizzata di compatibilità.
 
 ## Sviluppo, test e struttura
 
-Per usare localmente il Crono-inator non serve una build o installare pacchetti applicativi.
-Il codice rimane in `Crono-inator.html`, con CSS e JavaScript incorporati.
+Per usare localmente la raccolta non serve una build o installare pacchetti applicativi.
+Ogni strumento rimane in un file HTML autonomo, con CSS e JavaScript incorporati.
 La scelta del file singolo è documentata in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 Per avviare un server locale opzionale, dalla radice della repository con Python 3:
@@ -103,10 +110,23 @@ Per avviare un server locale opzionale, dalla radice della repository con Python
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Aprire <http://127.0.0.1:8000/Crono-inator.html>.
+Aprire <http://127.0.0.1:8000/index.html> e seguire i collegamenti agli strumenti.
 I requisiti opzionali, i casi di verifica manuale e i limiti dei controlli sono in
 [DEVELOPMENT.md](docs/DEVELOPMENT.md). La build Jekyll del workflow Pages è distinta
-dai test del Crono-inator: per ogni PR documentare i controlli realmente eseguiti.
+dai test delle funzioni: per ogni PR documentare i controlli realmente eseguiti.
+
+Per verificare lo strumento di packaging, con Git e Python 3.12 o successivo:
+
+```sh
+python -m unittest discover -s tests -p 'test_*.py' -v
+```
+
+Il workflow **Release checks and package** esegue questi test sulle PR e su `main`
+e verifica la selezione dei file reali del commit. Gli strumenti sono scoperti
+automaticamente per suffisso e gli asset dalle directory pubbliche del manifest;
+aggiunte e rimozioni non richiedono elenchi nelle regole o nel workflow.
+Su avvio manuale prepara ZIP, note, metadati e checksum da un commit integrato;
+ha permessi di sola lettura sui contenuti e non pubblica release.
 
 | Percorso | Contenuto |
 | --- | --- |
@@ -118,6 +138,9 @@ dai test del Crono-inator: per ogni PR documentare i controlli realmente eseguit
 | `CONTRIBUTING.md` | Regole per utenti, branch, PR e collaborazione tra agenti. |
 | `.github/` | Proprietari del codice e modelli di issue e PR. |
 | `.github/workflows/jekyll-gh-pages.yml` | Build e deploy GitHub Pages già presenti su `main`. |
+| `.github/workflows/release.yml` | Test del packaging e preparazione manuale degli artefatti. |
+| `releases/` | Manifest, modello delle note e procedura di rilascio. |
+| `tools/` e `tests/` | Generatore/verificatore del pacchetto e relativi test. |
 | `SECURITY.md` | Segnalazioni sensibili e gestione dei segreti. |
 | `CHANGELOG.md` e `VERSIONING_POLICY.md` | Modifiche e regole per eventuali release. |
 
@@ -127,7 +150,7 @@ La repository adotta la baseline **InitRepo 0.1.0**, adattata a un'applicazione
 statica. Le specializzazioni sono in [INITREPO_ADOPTION.md](docs/INITREPO_ADOPTION.md).
 
 - [Regole per utenti e contributori](CONTRIBUTING.md)
-- [Regole per Codex, Claude, ChatGPT e altri agenti](AGENTS.md)
+- [Regole comuni per gli assistenti di sviluppo](AGENTS.md)
 - [Triage delle issue](docs/issue-triage.md)
 - [Roadmap e attività ancora da decidere](docs/ROADMAP.md)
 - [Policy di sicurezza](SECURITY.md)

@@ -58,3 +58,21 @@ Non ci sono test automatici applicativi. Le verifiche manuali e i limiti dei
 controlli statici sono descritti in [DEVELOPMENT.md](DEVELOPMENT.md). L'integrazione
 su `main` può attivare il deploy esistente: il proprietario ne valuta l'effetto e
 il rollback. Le release versionate seguono [VERSIONING_POLICY.md](../VERSIONING_POLICY.md).
+
+## Pacchetti scaricabili
+
+`tools/build_release.py` legge manifest, note e file applicativi da un commit Git
+esplicito. Genera uno ZIP portabile, `release.json`, `RELEASE_NOTES.md` e
+`SHA256SUMS`; non trasforma l'HTML e non aggiunge dipendenze all'applicazione.
+`releases/manifest.json` contiene i file comuni obbligatori, il pattern per
+scoprire gli strumenti in radice e le directory pubbliche degli asset, enumerate
+ricorsivamente. Il catalogo è ricavato dall'albero del commit: il manifest non
+elenca i singoli strumenti. Il comando `check` mostra la selezione e valida i
+collegamenti HTML locali senza richiedere una versione o note di rilascio.
+
+I test in `tests/` riguardano il generatore e il verificatore. Il workflow
+`release.yml` li esegue sulle PR e su `main`, insieme a `check` sul contenuto
+effettivo del candidato; su avvio manuale prepara gli
+artefatti di un commit integrato. Ha permessi di sola lettura sui contenuti e
+non interviene nel workflow Pages. Tag e pubblicazione rimangono a Davide:
+[procedura operativa](../releases/README.md).

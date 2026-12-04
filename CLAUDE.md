@@ -1,4 +1,4 @@
-# Istruzioni per Claude Code
+# Istruzioni condivise
 
 Le istruzioni condivise del progetto sono importate da:
 

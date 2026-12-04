@@ -11,7 +11,7 @@ documentate in [INITREPO_ADOPTION.md](docs/INITREPO_ADOPTION.md).
 | Proprietario: Davide (`Dadevendra`) | Decide gli accessi, configura le protezioni, revisiona le proposte e conclude l'integrazione. | Esegue il merge tramite PR. |
 | Collaboratori autorizzati, incluso `matiz311` | Sviluppano sui propri branch, descrivono e verificano le modifiche, rispondono alla review. | Aprono PR; non fanno push diretto o merge. |
 | Referente umano dell'attività | Assegna l'obiettivo, coordina persone e agenti coinvolti e segue la PR fino alla decisione del proprietario. | L'incarico a un'AI non trasferisce il diritto di merge. |
-| Assistenti AI, inclusi Codex e Claude | Eseguono l'incarico, documentano le verifiche e preparano la PR seguendo `AGENTS.md`. | Non fanno merge, push diretto o auto-merge. |
+| Assistenti AI autorizzati | Eseguono l'incarico, documentano le verifiche e preparano la PR seguendo `AGENTS.md`. | Non fanno merge, push diretto o auto-merge. |
 
 Ogni persona usa il proprio account. L'AI lavora con l'accesso già autorizzato per
 il suo incarico: non deve ricevere le credenziali del proprietario. Le review
@@ -39,11 +39,11 @@ file sotto `.github/`, usare il medesimo flusso di revisione.
 | Esecutore | Formato | Esempio |
 | --- | --- | --- |
 | Persona | `<tipo>/user/<login>/<attivita>` | `fix/user/matiz311/correzione-durate` |
-| Codex | `<tipo>/codex/<referente>/<attivita>` | `chore/codex/matiz311/init-tool-inator` |
-| Claude | `<tipo>/claude/<referente>/<attivita>` | `docs/claude/matiz311/guida` |
-| Altra AI | `<tipo>/<strumento>/<referente>/<attivita>` | `test/altro/matiz311/verifica-fusi` |
+| Assistente o automazione | `<tipo>/<esecutore>/<referente>/<attivita>` | `chore/sessione-01/matiz311/preparazione-release` |
 
 I tipi previsti sono `feat`, `fix`, `docs`, `chore`, `refactor`, `test` e `hotfix`.
+L'identificativo dell'esecutore descrive l'autore o la sessione reale, senza una
+lista di prodotti ammessi. I branch esistenti conservano il proprio nome.
 Usare commit focalizzati; sono consigliati messaggi Conventional Commits come
 `docs: document collaboration rules` o `fix: handle an empty date`.
 
@@ -85,6 +85,15 @@ Non pubblicare segnalazioni sensibili nelle issue: seguire [SECURITY.md](SECURIT
 
 Merge e pubblicazione sono decisioni separate. Per classificare una modifica o
 preparare una release leggere [VERSIONING_POLICY.md](VERSIONING_POLICY.md).
+Le regole comuni non elencano gli strumenti applicativi: il catalogo effettivo
+si ricava dai file tracciati del candidato e dalla homepage. Nuovi strumenti e
+asset seguono le convenzioni di `AGENTS.md` e la selezione automatica del manifest.
+Le stesse regole si applicano a tutti gli assistenti, senza precedenze per prodotto.
+
+La procedura con manifest, note, pacchetti e checksum è in
+[releases/README.md](releases/README.md). Il check **Release checks** copre il
+packaging; può essere configurato come required check dal proprietario dopo
+averne verificato il primo run. La presenza del workflow non attiva quel vincolo.
 Le AI non pubblicano release o deploy autonomamente. L'ordine di integrazione è
 valutato da Davide secondo `AGENTS.md`, considerando dipendenze e conflitti.
 

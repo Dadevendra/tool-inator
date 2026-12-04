@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "package_name": "tool-inator",
+  "files": [
+    "index.html"
+  ],
+  "tool_pattern": "*-inator.html",
+  "asset_directories": [
+    "assets"
+  ],
+  "optional_files": [
+    "LICENSE",
+    "LICENSE.md",
+    "LICENSE.txt"
+  ]
+}

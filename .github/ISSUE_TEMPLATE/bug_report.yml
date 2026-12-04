@@ -1,5 +1,5 @@
 name: Segnalazione bug
-description: Descrivere un difetto riproducibile del calcolatore
+description: Descrivere un difetto riproducibile di uno strumento o della raccolta
 title: "[Bug] "
 labels: ["bug"]
 body:

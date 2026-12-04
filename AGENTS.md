@@ -3,29 +3,42 @@
 Queste istruzioni si applicano a tutta la repository. Baseline: InitRepo 0.1.0,
 specializzata in `docs/INITREPO_ADOPTION.md`.
 
-## Progetto
+## Progetto e rilevamento del contesto
 
 - Leggere `README.md`, `CONTRIBUTING.md` e la documentazione pertinente prima di
-  intervenire. Per l'applicazione consultare `docs/ARCHITECTURE.md` e
-  `docs/DEVELOPMENT.md`; per versioni e release leggere `VERSIONING_POLICY.md`.
-- Gli strumenti attuali sono **Crono-inator** (`Crono-inator.html`), un'applicazione statica con sette funzioni a schede, e **Spelling-inator** (`Spelling-inator.html`), uno strumento statico per compitare testi con quattro alfabeti. Entrambi hanno CSS e JavaScript incorporati.
-- Non ci sono backend o test automatici applicativi per Crono-inator o Spelling-inator. La homepage è
-  `index.html`; il workflow `.github/workflows/jekyll-gh-pages.yml` costruisce e
-  pubblica il sito su GitHub Pages su push a `main` o avvio manuale.
-  Non avviare deploy o workflow manuali senza incarico del proprietario.
+  intervenire. Per struttura e verifiche consultare `docs/ARCHITECTURE.md` e
+  `docs/DEVELOPMENT.md`; per versioni e release leggere `VERSIONING_POLICY.md`
+  e `releases/README.md`.
+- Ricavare gli strumenti effettivamente presenti dai file tracciati del commit
+  in esame e dai collegamenti della homepage `index.html`. Le regole non devono
+  contenere inventari, nomi, conteggi o funzionalità di singoli strumenti.
+  Le descrizioni del prodotto appartengono al README e alla documentazione tecnica.
+- Ogni strumento pubblicato ha nome e file HTML con suffisso `-inator` ed è
+  utilizzabile nel browser. Preservare la struttura esistente e l'uso da file
+  locale; controllare nel codice le dipendenze e le modalità di persistenza reali.
+- Per il packaging, leggere `releases/manifest.json`: i file comuni sono
+  espliciti, gli strumenti sono scoperti per convenzione e gli asset dalle
+  directory pubbliche. Non aggiungere elenchi di singoli strumenti al manifest,
+  ai workflow o alle istruzioni. Il rilevamento deve usare il commit candidato,
+  mai file locali non committati.
+- Ricavare test, comandi e trigger dai file presenti in `tests/`, `tools/` e
+  `.github/workflows/`. Non presumere che controlli del packaging o di build
+  siano test funzionali dell'applicazione. Non avviare deploy o workflow manuali
+  senza incarico del proprietario.
 - Per avviare un server locale: `python -m http.server 8000 --bind 127.0.0.1`.
-  Dalla radice della repository, aprire il percorso indicato in `docs/DEVELOPMENT.md`.
+  Aprire la homepage e seguire i collegamenti agli strumenti interessati.
 
 ## Flusso Git
 
-- Usare un branch dedicato nel formato `<tipo>/<esecutore>/<referente>/<attivita>`,
-  per esempio `chore/codex/matiz311/init-tool-inator` o
-  `docs/claude/matiz311/guida`. I tipi sono definiti in `CONTRIBUTING.md`.
+- Usare un branch dedicato nel formato `<tipo>/<esecutore>/<referente>/<attivita>`.
+  L'esecutore identifica la sessione o l'autore effettivo, senza un elenco chiuso
+  di prodotti AI ammessi. I tipi sono definiti in `CONTRIBUTING.md`.
 - Non fare commit o push direttamente su `main` o su altri branch protetti.
 - Non eseguire merge di pull request e non abilitare l'auto-merge. Il merge è
-  riservato al proprietario della repository, Davide (`Dadevendra`).
-- Il divieto vale per tutte le AI, incluso ChatGPT. È un'eccezione esplicita al
-  default InitRepo che assegna l'integrazione a ChatGPT: qui il ruolo resta a Davide.
+  riservato al proprietario umano della repository, Davide (`Dadevendra`).
+  Il limite si applica a ogni assistente, indipendentemente dal prodotto usato.
+- Per risolvere conflitti, integrare la base aggiornata nel branch della PR,
+  preservando i contributi già presenti; questo non autorizza il merge verso `main`.
 - Non usare force push e non modificare permessi o protezioni per aggirare un blocco.
 - Credenziali e capacità tecniche non autorizzano modifiche a secret, ambienti,
   deploy o release. Non usare fork, token o workflow per aggirare un gate.
@@ -35,7 +48,7 @@ specializzata in `docs/INITREPO_ADOPTION.md`.
 ## Identità, incarico e lavoro tra agenti
 
 - Ogni attività deve avere un referente umano identificabile. Indicare nella PR
-  il referente e gli strumenti AI effettivamente coinvolti.
+  il referente e gli assistenti effettivamente coinvolti.
 - Lavorare nell'ambito della richiesta del referente. Non ampliare autonomamente
   accessi, destinatari, obiettivi o autorizzazioni.
 - Prima di iniziare, controllare stato Git, branch e PR aperte per riconoscere
@@ -59,26 +72,37 @@ specializzata in `docs/INITREPO_ADOPTION.md`.
 ## Modifiche
 
 - Mantenere le modifiche circoscritte alla richiesta e rispettare lo stile esistente.
-- **Convenzione obbligatoria dei nomi:** ogni nuovo strumento pubblicato in Tool-inator deve avere un nome che termina esattamente con `-inator` (per esempio `Crono-inator`). Il suffisso deve comparire nel nome visibile in homepage, nel titolo della pagina e nel nome del file HTML. Una descrizione funzionale può accompagnare il nome, ma non sostituirlo. Le schede interne di un singolo strumento sono funzionalità, non strumenti autonomi, e possono mantenere etichette descrittive.
-- Conservare Crono-inator a file singolo e la homepage esistente finché non
-  viene richiesta una riorganizzazione.
+- Ogni nuovo strumento pubblicato deve avere un nome che termina esattamente con
+  `-inator`. Usare lo stesso nome in homepage, titolo della pagina e file HTML.
+  Le schede interne sono funzionalità e possono avere etichette descrittive.
+- Conservare ogni strumento come HTML autonomo e la homepage esistente finché
+  non viene richiesta una riorganizzazione.
 - Non introdurre framework, dipendenze, build, servizi esterni o deployment per una
-  semplice modifica al calcolatore.
-- Mantenere in italiano i testi dell'interfaccia e aggiornare la documentazione
-  pertinente quando cambiano avvio, struttura o funzioni documentate.
-- Quando si rinomina un file HTML, aggiornare tutti i riferimenti nel codice, nella homepage e nella documentazione.
+  semplice modifica a uno strumento statico.
+- Mantenere in italiano i testi dell'interfaccia, salvo modalità linguistiche
+  previste dal prodotto, e aggiornare la documentazione pertinente.
+- Aggiungere i nuovi strumenti alla navigazione della homepage e gli asset nelle
+  directory pubbliche indicate dal manifest. Nomi, rinomine e rimozioni devono
+  essere recepiti dal rilevamento automatico, senza aggiornare liste nelle regole.
+- Quando si rinomina o rimuove un file, aggiornare i riferimenti nel codice,
+  nella homepage e nella documentazione.
 - Non inserire credenziali, token, dati personali o configurazioni riservate nei commit.
 
-## Calcoli e verifiche
+## Verifiche proporzionate alla modifica
 
-- Distinguere date di calendario e tempo trascorso. Prestare attenzione a fine
-  mese, anni bisestili, fusi orari e cambi dell'ora legale.
-- Prima di cambiare il calendario delle festività, verificare fonti ufficiali.
+- Individuare i casi pertinenti al comportamento modificato; per date e orari
+  distinguere calendario e tempo trascorso, includendo i cambi dell'ora legale.
+  Prima di cambiare dati normativi o calendari, verificare fonti ufficiali.
 - Per modifiche funzionali, verificare nel browser i casi coinvolti, gli input
-  non validi, la navigazione a schede e gli errori in console. Per modifiche alla
-  UI, controllare anche una finestra stretta e la navigazione da tastiera.
+  non validi, la navigazione e gli errori in console. Per modifiche alla UI,
+  controllare anche una finestra stretta e la navigazione da tastiera.
 - Per sole modifiche documentali o di configurazione, controllare riferimenti e
   diff senza aggiungere una suite di test non richiesta.
+- Per modifiche al packaging eseguire
+  `python -m unittest discover -s tests -p 'test_*.py' -v` e il comando `check`
+  documentato in `releases/README.md` sulla SHA completa del candidato.
+- Le note di versione devono essere completate e committate; non scegliere
+  autonomamente la prima versione, creare tag o pubblicare release.
 - Nella consegna indicare cosa è cambiato e quali verifiche sono state eseguite;
   dichiarare esplicitamente le verifiche non effettuate.
 - Quando esiste una CI, i risultati devono appartenere all'esatto candidato.
@@ -86,9 +110,9 @@ specializzata in `docs/INITREPO_ADOPTION.md`.
 
 ## Coda e revisione finale
 
-Davide gestisce la coda e verifica diff, comportamento, errori, sicurezza,
-compatibilità, test e HEAD SHA. L'ordine di riferimento InitRepo è: origine
-ChatGPT prima di Claude, altri contributori secondo decisione del proprietario;
-poi critical, high, normal, low; infine richiesta/PR più vecchia nel gruppo.
-Dipendenze e conflitti semantici possono cambiare l'ordine: motivare l'eccezione
-e verificare il candidato combinato quando due proposte interagiscono.
+Il proprietario gestisce la coda e verifica diff, comportamento, errori, sicurezza,
+compatibilità, test e HEAD SHA. Valutare prima dipendenze e conflitti, poi impatto
+e priorità motivata (critical, high, normal, low), infine l'anzianità della richiesta
+a parità di condizioni. Il prodotto o assistente usato non assegna precedenze.
+Motivare eventuali eccezioni e verificare il candidato combinato quando due
+proposte interagiscono.

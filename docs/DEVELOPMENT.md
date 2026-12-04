@@ -37,10 +37,11 @@ py -3 -m http.server 8000 --bind 127.0.0.1
 
 Aprire quindi:
 
-<http://127.0.0.1:8000/Crono-inator.html> oppure <http://127.0.0.1:8000/Spelling-inator.html>
+<http://127.0.0.1:8000/index.html> e seguire i collegamenti agli strumenti.
 
 Il server serve soltanto i file statici. Interromperlo con `Ctrl+C`.
-Python è opzionale e serve soltanto per questa modalità di avvio.
+Python è opzionale per usare l'applicazione; serve anche agli strumenti di
+packaging descritti sotto.
 
 ## Struttura
 
@@ -50,6 +51,9 @@ Python è opzionale e serve soltanto per questa modalità di avvio.
 | `Spelling-inator.html` | Interfaccia, stili e logica della compitazione. |
 | `index.html` | Homepage della raccolta di strumenti. |
 | `.github/workflows/jekyll-gh-pages.yml` | Workflow esistente di build e deploy Pages. |
+| `.github/workflows/release.yml` | Check del packaging e preparazione manuale degli artefatti. |
+| `releases/` | Convenzioni di selezione automatica, modello delle note e guida al rilascio. |
+| `tools/build_release.py` e `tests/` | Generazione/verifica dei pacchetti e test dedicati. |
 | `docs/DEVELOPMENT.md` | Questa guida di avvio, struttura e verifiche. |
 | `AGENTS.md` | Istruzioni condivise per lavorare sulla repository con gli assistenti di sviluppo. |
 | `CLAUDE.md` | Import delle istruzioni condivise per Claude Code. |
@@ -83,13 +87,44 @@ Python è opzionale e serve soltanto per questa modalità di avvio.
 
 ## Verifiche prima di una pull request
 
-Al momento la repository non contiene una suite di test automatica o un linter.
-Il workflow Jekyll costruisce e pubblica il sito su push a `main` o avvio manuale;
-non esegue test funzionali e non è attivato dalle PR. Non è stato eseguito da
-questo bootstrap. Per modifiche all'applicazione, aprire la pagina e verificare:
+I test automatici verificano il packaging, non il calcolatore. Per eseguirli,
+con Git e Python 3.12 o successivo, dalla radice della repository:
 
-1. Per Crono-inator, navigazione tra tutte le sette schede e assenza di errori nella console.
-2. Per Spelling-inator, verificare i quattro alfabeti, numeri, simboli, lettere accentate, input vuoto e copia dei risultati.
+```sh
+python -m unittest discover -s tests -p 'test_*.py' -v
+```
+
+Non occorrono pacchetti aggiuntivi. I test usano repository Git temporanee e
+verificano selezione dei file committati, riproducibilità, input non validi,
+note/versione, checksum e inventario ZIP. Coprono anche aggiunte e rimozioni di
+strumenti senza modifiche al manifest, asset annidati, file non committati e
+selezioni non valide. Il workflow **Release checks and package** li esegue sulle
+PR e su push a `main`, poi esegue `check` sui file reali della SHA candidata;
+la preparazione degli artefatti è manuale.
+Vedere la [guida alle release](../releases/README.md) per generare e verificare
+un pacchetto. Il generatore controlla i riferimenti HTML locali `href` e `src`,
+non i riferimenti CSS o gli URL costruiti dinamicamente da JavaScript.
+
+Per controllare e mostrare i file selezionati dal commit corrente, senza note
+di versione, in una shell POSIX:
+
+```sh
+python tools/build_release.py check --commit "$(git rev-parse HEAD)"
+```
+
+Il rilevamento considera gli HTML in radice conformi a `tool_pattern` e tutti
+gli asset sotto `asset_directories` nel manifest. Aggiungere i nuovi strumenti
+alla homepage e conservare gli asset nelle directory pubbliche; non creare
+inventari di strumenti nelle regole o nei workflow. I file non committati non
+sono inclusi: per verificare una modifica occorre prima un commit sul branch.
+
+Non sono presenti test funzionali automatici del calcolatore o un linter.
+Il workflow Jekyll costruisce e pubblica il sito su push a `main` o avvio manuale;
+non esegue test funzionali e non è attivato dalle PR.
+Per modifiche all'applicazione, aprire la pagina e verificare:
+
+1. Homepage, collegamenti e navigazione di tutti gli strumenti coinvolti, senza errori nella console.
+2. Modalità previste dallo strumento, caratteri speciali, input vuoto, copia dei risultati e persistenza, se presenti.
 3. Le funzioni coinvolte dalla modifica, includendo campi vuoti e valori non validi.
 4. I casi pertinenti di fine mese, anni bisestili e cambio dell'ora legale, se si
    modificano i calcoli temporali.
@@ -144,8 +179,8 @@ specifiche per gli assistenti sono in [AGENTS.md](../AGENTS.md), importate anche
 `CLAUDE.md`.
 
 Ogni attività ha un referente umano, un branch dedicato e una sola sessione che
-scrive su quel branch. Esempi: `fix/user/matiz311/nome-attivita`,
-`chore/codex/matiz311/nome-attivita` e `docs/claude/matiz311/nome-attivita`.
+scrive su quel branch. Il formato è `<tipo>/<esecutore>/<referente>/<attivita>`;
+l'esecutore identifica l'autore o la sessione effettiva senza un elenco chiuso.
 Il merge verso `main` è riservato a Davide (`Dadevendra`).
 
 Gli assistenti devono fermarsi alla preparazione della PR: niente push diretto su
