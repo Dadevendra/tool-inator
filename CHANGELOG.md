@@ -14,6 +14,8 @@
 
 ### Changed
 
+- Aggiornato Spelling-inator alla v2.2, con palette cromatica per lingua, lettere su tessere e animazione di comparsa.
+
 - README integrato con stato del progetto, avvio, limiti dei test e link di governance.
 - Documentazione allineata alla homepage e al workflow Pages già presenti su `main`.
 
