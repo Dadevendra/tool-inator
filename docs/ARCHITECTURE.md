@@ -8,10 +8,12 @@ Il progetto contiene due strumenti statici, Crono-inator per date, orari e durat
 
 | Componente | Responsabilità |
 | --- | --- |
-| HTML | Input, risultati, sette schede e barre di avanzamento temporale. |
+| `Crono-inator.html` | Input, risultati, sette schede e barre di avanzamento temporale. |
+| `Spelling-inator.html` | Input testuale, selezione di quattro alfabeti, risultati e copia. |
 | `index.html` | Homepage statica e navigazione verso il tool. |
-| CSS incorporato | Layout responsive, temi e presentazione. |
-| JavaScript incorporato | Calcoli, festività, conversioni, navigazione tramite hash, orologio e barre live. |
+| CSS incorporato | Layout responsive e presentazione dei due strumenti. |
+| JavaScript di Crono-inator | Calcoli, festività, conversioni, navigazione tramite hash, orologio e barre live. |
+| JavaScript di Spelling-inator | Conversione del testo in lettere compitate, localizzazione delle etichette e copia negli appunti. |
 | API del browser | `Date`, `Intl`, DOM, clipboard e preferenza del tema. |
 | Google Fonts | Caricamento dei font; sono presenti caratteri di ripiego. |
 
