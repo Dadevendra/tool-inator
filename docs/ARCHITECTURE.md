@@ -10,7 +10,7 @@ Il progetto contiene due strumenti statici, Crono-inator per date, orari e durat
 | --- | --- |
 | `Crono-inator.html` | Input, risultati, sette schede e barre di avanzamento temporale. |
 | `Spelling-inator.html` | Input testuale, selezione di quattro alfabeti, risultati e copia. |
-| `index.html` | Homepage statica e navigazione verso il tool. |
+| `index.html` | Homepage, navigazione verso gli strumenti e indicazione/copia del fuso locale attuale. |
 | CSS incorporato | Layout responsive e presentazione dei due strumenti. |
 | JavaScript di Crono-inator | Calcoli, festività, conversioni, navigazione tramite hash, orologio e barre live. |
 | JavaScript di Spelling-inator | Conversione del testo in lettere compitate, localizzazione delle etichette e copia negli appunti. |
@@ -21,6 +21,15 @@ Gli eventi degli input avviano i calcoli nel browser e aggiornano il DOM. Gli
 intervalli di calendario e il tempo effettivamente trascorso sono trattati in
 modo distinto. Le schede usano il fuso del dispositivo, salvo la conversione
 esplicita tra fusi orari.
+
+Homepage e Crono-inator rilevano il fuso tramite `Intl.DateTimeFormat` e l'offset
+tramite `Date.getTimezoneOffset()` sull'istante corrente. Mostrano la sigla
+fornita dal browser, quando disponibile, insieme a offset UTC e identificativo
+del fuso. In assenza di una sigla usano l'offset senza inventare abbreviazioni.
+L'indicazione si aggiorna ogni secondo e al ritorno sulla pagina; non è il fuso
+di un meeting futuro. Il piccolo helper è incorporato in entrambe le pagine per
+conservarne l'uso autonomo senza file JavaScript esterni; va mantenuto allineato.
+La copia usa la clipboard con selezione manuale come ripiego.
 
 ## Persistenza e interfacce
 

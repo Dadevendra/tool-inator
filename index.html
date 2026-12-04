@@ -43,7 +43,7 @@
     }
     a { color: inherit; }
     .shell { width: min(1160px, calc(100% - 44px)); margin: 0 auto; padding: 28px 0 42px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; }
     .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; font-size: 17px; font-weight: 850; letter-spacing: -.045em; }
     .brand-mark {
       display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px;
@@ -55,6 +55,12 @@
     .brand-name span { color: var(--blue); }
     .status { display: inline-flex; align-items: center; gap: 9px; color: var(--muted); font: 11px ui-monospace, SFMono-Regular, monospace; letter-spacing: .12em; text-transform: uppercase; }
     .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 13px var(--green); }
+    .status-group { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; min-width: 0; max-width: 100%; }
+    .timezone { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 10px; color: var(--muted); font: 11px/1.5 ui-monospace, SFMono-Regular, monospace; }
+    .timezone-value { color: var(--cyan); overflow-wrap: anywhere; }
+    .timezone-copy { cursor: pointer; border: 1px solid var(--line); border-radius: 7px; padding: 5px 9px; background: var(--panel); color: var(--text); font: inherit; }
+    .timezone-copy:hover { border-color: var(--cyan); }
+    .timezone-copy:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
     .hero { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(310px, .92fr); align-items: center; gap: 48px; padding: 92px 0 76px; }
     .eyebrow { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; color: var(--cyan); font: 750 11px ui-monospace, monospace; letter-spacing: .17em; text-transform: uppercase; }
     .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
@@ -106,6 +112,9 @@
     .manifesto-mark { color: var(--violet); font: 800 12px ui-monospace, monospace; letter-spacing: .12em; white-space: nowrap; }
     footer { display: flex; justify-content: space-between; gap: 14px; margin-top: 46px; padding-top: 17px; border-top: 1px solid var(--line); color: #7483a2; font-size: 11px; }
     @media (max-width: 760px) {
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .status-group { align-items: flex-start; }
+      .timezone { justify-content: flex-start; }
       .hero { grid-template-columns: 1fr; gap: 18px; padding: 74px 0 54px; }
       .schematic { min-height: 260px; }
       .orbit { width: 260px; }
@@ -140,7 +149,14 @@
         <span class="brand-mark" aria-hidden="true">T</span>
         <span class="brand-name">TOOL<span>-INATOR</span></span>
       </a>
-      <div class="status"><span class="status-dot" aria-hidden="true"></span> Laboratorio operativo</div>
+      <div class="status-group">
+        <div class="status"><span class="status-dot" aria-hidden="true"></span> Laboratorio operativo</div>
+        <div class="timezone" aria-label="Fuso orario attuale del dispositivo">
+          <span>Fuso attuale: <strong class="timezone-value" id="localTimezone" role="status">Rilevamento…</strong></span>
+          <button type="button" class="timezone-copy" id="copyTimezone" aria-live="polite">Copia fuso</button>
+        </div>
+        <noscript>Abilita JavaScript per rilevare il fuso orario del dispositivo.</noscript>
+      </div>
     </header>
 
     <section class="hero" aria-labelledby="hero-title">
@@ -216,5 +232,51 @@
       <span>Fatto di HTML, CSS, JavaScript e un pizzico di follia inventiva.</span>
     </footer>
   </main>
+  <script>
+  (function(){
+    // Keep this helper in sync with Crono-inator.html; both pages work as standalone files.
+    function localTimezoneInfo(now){
+      const minutes = -now.getTimezoneOffset();
+      const abs = Math.abs(minutes);
+      const offset = `UTC${minutes < 0 ? '-' : '+'}${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(abs % 60).padStart(2, '0')}`;
+      let zone = '', abbreviation = '';
+      try{
+        zone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        // en-GB exposes CET/CEST; en-US also exposes North American abbreviations.
+        for(const locale of ['en-GB', 'en-US']){
+          const part = new Intl.DateTimeFormat(locale, {timeZoneName:'short'}).formatToParts(now).find(p => p.type === 'timeZoneName');
+          if(part && /^[A-Z]{2,6}$/.test(part.value)){ abbreviation = part.value; break; }
+        }
+      }catch(e){ /* The numeric offset remains available if Intl cannot supply a name. */ }
+      return {zone, label:[...new Set([abbreviation, offset, zone].filter(Boolean))].join(' · ')};
+    }
+    const value = document.getElementById('localTimezone');
+    const copy = document.getElementById('copyTimezone');
+    function updateTimezone(){
+      const info = localTimezoneInfo(new Date());
+      if(value.textContent !== info.label) value.textContent = info.label;
+    }
+    let copyReset;
+    copy.addEventListener('click', async () => {
+      updateTimezone();
+      clearTimeout(copyReset);
+      try{
+        await navigator.clipboard.writeText(value.textContent);
+        copy.textContent = 'Copiato';
+      }catch(e){
+        const range = document.createRange();
+        range.selectNodeContents(value);
+        const selection = getSelection();
+        selection.removeAllRanges(); selection.addRange(range);
+        copy.textContent = 'Testo selezionato: copia manualmente';
+      }
+      copyReset = setTimeout(() => { copy.textContent = 'Copia fuso'; }, 2500);
+    });
+    updateTimezone();
+    setInterval(updateTimezone, 1000);
+    addEventListener('focus', updateTimezone);
+    document.addEventListener('visibilitychange', () => { if(!document.hidden) updateTimezone(); });
+  })();
+  </script>
 </body>
 </html>
