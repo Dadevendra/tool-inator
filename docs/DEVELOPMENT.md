@@ -1,6 +1,6 @@
 # Sviluppo e avvio locale di Tool-inator
 
-Utility web per calcolare date, orari e durate. Attualmente il progetto contiene
+Utility web per calcolare date, orari e durate. La raccolta segue la convenzione di assegnare a ogni strumento un nome che termina con `-inator`. Attualmente il progetto contiene
 **Date-inator**, realizzato in un unico file HTML con CSS e
 JavaScript incorporati. La homepage `index.html` raccoglie il collegamento al tool.
 
@@ -36,7 +36,7 @@ py -3 -m http.server 8000 --bind 127.0.0.1
 
 Aprire quindi:
 
-<http://127.0.0.1:8000/Calcolatore%20Date%20e%20Orari.html>
+<http://127.0.0.1:8000/Date-inator.html>
 
 Il server serve soltanto i file statici. Interromperlo con `Ctrl+C`.
 Python è opzionale e serve soltanto per questa modalità di avvio.
