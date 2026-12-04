@@ -9,7 +9,7 @@ specializzata in `docs/INITREPO_ADOPTION.md`.
   intervenire. Per l'applicazione consultare `docs/ARCHITECTURE.md` e
   `docs/DEVELOPMENT.md`; per versioni e release leggere `VERSIONING_POLICY.md`.
 - Gli strumenti attuali sono **Crono-inator** (`Crono-inator.html`), un'applicazione statica con sette funzioni a schede, e **Spelling-inator** (`Spelling-inator.html`), uno strumento statico per compitare testi con quattro alfabeti. Entrambi hanno CSS e JavaScript incorporati.
-- Non ci sono backend o test automatici di Crono-inator. La homepage è
+- Non ci sono backend o test automatici applicativi per Crono-inator o Spelling-inator. La homepage è
   `index.html`; il workflow `.github/workflows/jekyll-gh-pages.yml` costruisce e
   pubblica il sito su GitHub Pages su push a `main` o avvio manuale.
   Non avviare deploy o workflow manuali senza incarico del proprietario.
