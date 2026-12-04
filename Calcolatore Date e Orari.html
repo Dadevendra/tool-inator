@@ -1,0 +1,715 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Calcolatore Date e Orari</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: strumento a schede, intestazione con orologio live, ogni scheda = input a sinistra, risultato a destra (impilati su telefono) */
+:root{
+  --bg:#F3F5F8; --surface:#FFFFFF; --sunk:#EAEEF4; --fg:#18202C; --muted:#5A6577; --line:#D9DFE8;
+  --accent:#2B55C9; --accent-fg:#FFFFFF; --accent-soft:#E3EAFB; --good:#1D7A52; --warn:#B4541A;
+  --f-display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11151C; --surface:#181E28; --sunk:#0D1117; --fg:#E5E9F0; --muted:#97A2B4; --line:#283140;
+  --accent:#86A3FF; --accent-fg:#0D1530; --accent-soft:#1D2A4A; --good:#5FCB97; --warn:#F0A06A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11151C; --surface:#181E28; --sunk:#0D1117; --fg:#E5E9F0; --muted:#97A2B4; --line:#283140;
+  --accent:#86A3FF; --accent-fg:#0D1530; --accent-soft:#1D2A4A; --good:#5FCB97; --warn:#F0A06A; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px;display:flex;flex-direction:column;gap:20px}
+
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+h1{font-family:var(--f-display);font-weight:700;font-size:1.9rem;letter-spacing:-.01em;margin:0;line-height:1.1;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;font-size:.95rem}
+.clock{font-family:var(--f-mono);text-align:right;display:flex;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums}
+.clock .t{font-size:1.5rem;font-weight:600;letter-spacing:.02em}
+.clock .d{color:var(--muted);font-size:.82rem}
+
+nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;border-bottom:1px solid var(--line);padding-bottom:0}
+nav.tabs a{flex:0 0 auto;text-decoration:none;color:var(--muted);font-family:var(--f-display);font-weight:600;font-size:.98rem;padding:9px 14px;border-radius:8px 8px 0 0;border:1px solid transparent;border-bottom:none;margin-bottom:-1px}
+nav.tabs a:hover{color:var(--fg)}
+nav.tabs a[aria-current="page"]{color:var(--fg);background:var(--surface);border-color:var(--line)}
+nav.tabs a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+section.tool{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:760px){section.tool{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel h2{font-family:var(--f-display);font-size:1.15rem;font-weight:600;margin:0}
+.panel p.hint{margin:0;color:var(--muted);font-size:.88rem}
+.result{background:var(--accent-soft);border-color:transparent}
+
+label.lbl, .lbl{display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;margin-bottom:5px}
+.field{display:flex;flex-direction:column;min-width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row > .field{flex:1 1 160px}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--sunk);border:1px solid var(--line);border-radius:7px;padding:8px 10px;width:100%;min-width:0}
+input[type=number]{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+input[type=datetime-local],input[type=date]{font-family:var(--f-mono)}
+textarea{font-family:var(--f-mono);resize:vertical;min-height:140px}
+.units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:460px){.units{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:8px 12px;font-weight:500;white-space:nowrap}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--sunk)}
+.seg button{border:none;border-radius:0;background:transparent;padding:8px 16px;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font-size:.82rem;padding:4px 10px;border-radius:999px;font-family:var(--f-mono)}
+
+.big{font-family:var(--f-mono);font-size:1.55rem;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.big-sub{font-size:1rem;color:var(--fg);text-transform:capitalize}
+dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 16px;margin:0}
+dl.kv dt{color:var(--muted);font-size:.88rem}
+dl.kv dd{margin:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+.sep{border:none;border-top:1px solid var(--line);margin:0}
+.result .sep{border-top-color:color-mix(in srgb,var(--accent) 25%,transparent)}
+.copyline{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.pill{display:inline-block;font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--surface);color:var(--muted);border:1px solid var(--line)}
+.pill.neg{color:var(--warn)} .pill.pos{color:var(--good)}
+.parsed{font-family:var(--f-mono);font-size:.85rem;color:var(--muted);min-height:1.3em}
+.parsed.err{color:var(--warn)}
+.note{font-size:.82rem;color:var(--muted);margin:0}
+.check{display:flex;gap:8px;align-items:center;font-size:.92rem}
+.check input{width:auto}
+table.zones{width:100%;border-collapse:collapse;font-size:.9rem}
+table.zones td{padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--accent) 18%,transparent)}
+table.zones td:last-child{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+table.zones tr:last-child td{border-bottom:none}
+.holidays{font-size:.85rem;color:var(--muted);margin:0;padding-left:18px}
+footer{color:var(--muted);font-size:.8rem}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Calcolatore date e orari</h1>
+      <p class="sub">Aggiungi o togli tempo, misura intervalli, conta giorni lavorativi, converti fusi e timestamp.</p>
+    </div>
+    <div class="clock" aria-live="off">
+      <span class="t" id="clkTime">--:--:--</span>
+      <span class="d" id="clkDate">&nbsp;</span>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="Strumenti">
+    <a href="#calcolo">Aggiungi / togli</a>
+    <a href="#differenza">Differenza</a>
+    <a href="#lavorativi">Giorni lavorativi</a>
+    <a href="#durate">Somma ore</a>
+    <a href="#fusi">Fusi orari</a>
+    <a href="#timestamp">Timestamp Unix</a>
+    <a href="#info">Info data</a>
+  </nav>
+
+  <!-- 1. AGGIUNGI / TOGLI -->
+  <section class="tool" id="v-calcolo" data-view>
+    <div class="panel">
+      <div class="field">
+        <label class="lbl" for="cStart">Data e ora di partenza</label>
+        <div class="row">
+          <input type="datetime-local" step="1" id="cStart" style="flex:1 1 220px">
+          <button type="button" id="cNow">Adesso</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="lbl" for="cExpr">Scrivi cosa fare</label>
+        <input type="text" id="cExpr" placeholder="es. togli 7 giorni e 22 ore" autocomplete="off" value="togli 7 giorni e 22 ore">
+        <div class="parsed" id="cParsed"></div>
+        <div class="chips" style="margin-top:6px">
+          <button type="button" data-expr="togli 7 giorni e 22 ore">−7g 22h</button>
+          <button type="button" data-expr="aggiungi 90 giorni">+90g</button>
+          <button type="button" data-expr="aggiungi 6 mesi">+6 mesi</button>
+          <button type="button" data-expr="togli 1 anno">−1 anno</button>
+          <button type="button" data-expr="aggiungi 2 settimane">+2 sett</button>
+          <button type="button" data-expr="aggiungi 36 ore">+36h</button>
+        </div>
+      </div>
+
+      <hr class="sep">
+
+      <div class="row" style="justify-content:space-between">
+        <div class="seg" role="group" aria-label="Operazione">
+          <button type="button" id="cMinus" aria-pressed="true">− Togli</button>
+          <button type="button" id="cPlus" aria-pressed="false">+ Aggiungi</button>
+        </div>
+        <button type="button" id="cReset">Azzera</button>
+      </div>
+      <div class="units">
+        <div class="field"><label class="lbl" for="u_y">Anni</label><input type="number" id="u_y" min="0" step="1" value="0"></div>
+        <div class="field"><label class="lbl" for="u_mo">Mesi</label><input type="number" id="u_mo" min="0" step="1" value="0"></div>
+        <div class="field"><label class="lbl" for="u_w">Settimane</label><input type="number" id="u_w" min="0" step="any" value="0"></div>
+        <div class="field"><label class="lbl" for="u_d">Giorni</label><input type="number" id="u_d" min="0" step="any" value="7"></div>
+        <div class="field"><label class="lbl" for="u_h">Ore</label><input type="number" id="u_h" min="0" step="any" value="22"></div>
+        <div class="field"><label class="lbl" for="u_mi">Minuti</label><input type="number" id="u_mi" min="0" step="any" value="0"></div>
+        <div class="field"><label class="lbl" for="u_s">Secondi</label><input type="number" id="u_s" min="0" step="any" value="0"></div>
+      </div>
+      <p class="note">Anni, mesi, settimane e giorni seguono il calendario (l'ora sull'orologio resta la stessa anche col cambio dell'ora legale). Ore, minuti e secondi sono tempo effettivamente trascorso. Il 31 gennaio + 1 mese dà l'ultimo giorno di febbraio.</p>
+    </div>
+
+    <div class="panel result" aria-live="polite">
+      <span class="lbl">Risultato</span>
+      <div>
+        <div class="big" id="cRes">—</div>
+        <div class="big-sub" id="cResLong"></div>
+      </div>
+      <div class="copyline">
+        <span class="pill" id="cOpPill"></span>
+        <button type="button" data-copy="cRes">Copia</button>
+      </div>
+      <hr class="sep">
+      <dl class="kv">
+        <dt>Partenza</dt><dd id="cFrom">—</dd>
+        <dt>Spostamento totale</dt><dd id="cTotal">—</dd>
+        <dt>Settimana ISO</dt><dd id="cWeek">—</dd>
+        <dt>ISO 8601</dt><dd id="cIso">—</dd>
+        <dt>Timestamp Unix</dt><dd id="cUnix">—</dd>
+      </dl>
+      <button type="button" id="cUseAsStart">Usa il risultato come nuova partenza</button>
+    </div>
+  </section>
+
+  <!-- 2. DIFFERENZA -->
+  <section class="tool" id="v-differenza" data-view hidden>
+    <div class="panel">
+      <p class="hint">Quanto tempo passa tra due momenti.</p>
+      <div class="field">
+        <label class="lbl" for="dA">Da</label>
+        <div class="row"><input type="datetime-local" step="1" id="dA" style="flex:1 1 220px"><button type="button" data-now="dA">Adesso</button></div>
+      </div>
+      <div class="field">
+        <label class="lbl" for="dB">A</label>
+        <div class="row"><input type="datetime-local" step="1" id="dB" style="flex:1 1 220px"><button type="button" data-now="dB">Adesso</button></div>
+      </div>
+      <div class="row"><button type="button" id="dSwap">Scambia le date</button></div>
+    </div>
+    <div class="panel result" aria-live="polite">
+      <span class="lbl">Intervallo</span>
+      <div class="big" id="dRes">—</div>
+      <div class="copyline"><span class="pill" id="dDir"></span><button type="button" data-copy="dRes">Copia</button></div>
+      <hr class="sep">
+      <dl class="kv">
+        <dt>Giorni + ore</dt><dd id="dDH">—</dd>
+        <dt>Settimane + giorni</dt><dd id="dWD">—</dd>
+        <dt>Giorni totali</dt><dd id="dDays">—</dd>
+        <dt>Ore totali</dt><dd id="dHours">—</dd>
+        <dt>Minuti totali</dt><dd id="dMin">—</dd>
+        <dt>Secondi totali</dt><dd id="dSec">—</dd>
+        <dt>Giorni di calendario</dt><dd id="dCal">—</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 3. GIORNI LAVORATIVI -->
+  <section class="tool" id="v-lavorativi" data-view hidden>
+    <div class="panel">
+      <div class="seg" role="group" aria-label="Modalità">
+        <button type="button" id="wModeCount" aria-pressed="true">Conta tra due date</button>
+        <button type="button" id="wModeAdd" aria-pressed="false">Aggiungi N giorni</button>
+      </div>
+      <div class="row">
+        <div class="field"><label class="lbl" for="wA">Data iniziale</label><input type="date" id="wA"></div>
+        <div class="field" id="wBWrap"><label class="lbl" for="wB">Data finale</label><input type="date" id="wB"></div>
+        <div class="field" id="wNWrap" hidden><label class="lbl" for="wN">Giorni lavorativi (anche negativi)</label><input type="number" id="wN" step="1" value="10"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label class="check"><input type="checkbox" id="wSat" checked> Escludi il sabato</label>
+        <label class="check"><input type="checkbox" id="wSun" checked> Escludi la domenica</label>
+        <label class="check"><input type="checkbox" id="wHol" checked> Escludi le festività nazionali italiane</label>
+        <label class="check" id="wIncWrap"><input type="checkbox" id="wInc" checked> Conta anche il giorno iniziale</label>
+      </div>
+      <div class="field">
+        <label class="lbl" for="wExtra">Altre chiusure (gg/mm o gg/mm/aaaa, separate da virgola)</label>
+        <input type="text" id="wExtra" placeholder="es. 31/01 (San Geminiano), 24/12, 14/08/2027" autocomplete="off">
+      </div>
+      <p class="note">Festività incluse: Capodanno, Epifania, Pasquetta, 25 aprile, 1 maggio, 2 giugno, Ferragosto, 4 ottobre (San Francesco, dal 2026), Ognissanti, Immacolata, Natale, Santo Stefano. Il santo patrono va aggiunto a mano.</p>
+    </div>
+    <div class="panel result" aria-live="polite">
+      <span class="lbl" id="wResLbl">Giorni lavorativi</span>
+      <div class="big" id="wRes">—</div>
+      <div class="big-sub" id="wResSub"></div>
+      <hr class="sep">
+      <dl class="kv">
+        <dt>Giorni di calendario</dt><dd id="wCal">—</dd>
+        <dt>Weekend esclusi</dt><dd id="wWe">—</dd>
+        <dt>Festività escluse</dt><dd id="wHolN">—</dd>
+      </dl>
+      <ul class="holidays" id="wHolList"></ul>
+    </div>
+  </section>
+
+  <!-- 4. SOMMA ORE -->
+  <section class="tool" id="v-durate" data-view hidden>
+    <div class="panel">
+      <div class="field">
+        <label class="lbl" for="sList">Una durata per riga</label>
+        <textarea id="sList" spellcheck="false">7:45
+8:10
++3h 30m
+-1:15
+2,5h</textarea>
+      </div>
+      <p class="note">Formati accettati: <code>7:45</code>, <code>7:45:30</code>, <code>3h 30m</code>, <code>90m</code>, <code>2,5h</code>, <code>2.5</code> (ore decimali). Metti <code>-</code> davanti per sottrarre.</p>
+      <hr class="sep">
+      <div class="row">
+        <div class="field"><label class="lbl" for="sDec">Ore decimali → hh:mm</label><input type="text" id="sDec" value="7,75" inputmode="decimal"></div>
+        <div class="field"><label class="lbl">Risultato</label><div class="big" style="font-size:1.2rem;padding:6px 0" id="sDecRes">—</div></div>
+      </div>
+      <div class="row">
+        <div class="field"><label class="lbl" for="sHm">hh:mm → ore decimali</label><input type="text" id="sHm" value="7:45"></div>
+        <div class="field"><label class="lbl">Risultato</label><div class="big" style="font-size:1.2rem;padding:6px 0" id="sHmRes">—</div></div>
+      </div>
+    </div>
+    <div class="panel result" aria-live="polite">
+      <span class="lbl">Totale</span>
+      <div class="big" id="sRes">—</div>
+      <div class="copyline"><span class="pill" id="sCount"></span><button type="button" data-copy="sRes">Copia</button></div>
+      <hr class="sep">
+      <dl class="kv">
+        <dt>Ore decimali</dt><dd id="sHours">—</dd>
+        <dt>Minuti</dt><dd id="sMins">—</dd>
+        <dt>Giorni + ore</dt><dd id="sDays">—</dd>
+      </dl>
+      <div class="parsed err" id="sErr"></div>
+    </div>
+  </section>
+
+  <!-- 5. FUSI ORARI -->
+  <section class="tool" id="v-fusi" data-view hidden>
+    <div class="panel">
+      <div class="field">
+        <label class="lbl" for="zDt">Data e ora</label>
+        <div class="row"><input type="datetime-local" step="1" id="zDt" style="flex:1 1 220px"><button type="button" data-now="zDt">Adesso</button></div>
+      </div>
+      <div class="row">
+        <div class="field"><label class="lbl" for="zFrom">Nel fuso</label><select id="zFrom"></select></div>
+        <div class="field"><label class="lbl" for="zTo">Converti in</label><select id="zTo"></select></div>
+      </div>
+      <div class="row"><button type="button" id="zSwap">Scambia i fusi</button></div>
+    </div>
+    <div class="panel result" aria-live="polite">
+      <span class="lbl" id="zResLbl">Ora convertita</span>
+      <div>
+        <div class="big" id="zRes">—</div>
+        <div class="big-sub" id="zResLong"></div>
+      </div>
+      <div class="copyline"><span class="pill" id="zDiff"></span><button type="button" data-copy="zRes">Copia</button></div>
+      <hr class="sep">
+      <span class="lbl">Lo stesso istante nel mondo</span>
+      <table class="zones"><tbody id="zTable"></tbody></table>
+    </div>
+  </section>
+
+  <!-- 6. TIMESTAMP -->
+  <section class="tool" id="v-timestamp" data-view hidden>
+    <div class="panel">
+      <div class="field">
+        <label class="lbl" for="tIn">Timestamp Unix (secondi o millisecondi)</label>
+        <div class="row"><input type="text" id="tIn" inputmode="numeric" style="flex:1 1 220px;font-family:var(--f-mono)"><button type="button" id="tNow">Adesso</button></div>
+        <div class="parsed" id="tKind"></div>
+      </div>
+      <hr class="sep">
+      <div class="field">
+        <label class="lbl" for="tDt">Data e ora locali → timestamp</label>
+        <div class="row"><input type="datetime-local" step="1" id="tDt" style="flex:1 1 220px"><button type="button" data-now="tDt">Adesso</button></div>
+      </div>
+      <dl class="kv">
+        <dt>Secondi</dt><dd id="tOutS">—</dd>
+        <dt>Millisecondi</dt><dd id="tOutMs">—</dd>
+      </dl>
+    </div>
+    <div class="panel result" aria-live="polite">
+      <span class="lbl">Data del timestamp</span>
+      <div>
+        <div class="big" id="tRes">—</div>
+        <div class="big-sub" id="tResLong"></div>
+      </div>
+      <hr class="sep">
+      <dl class="kv">
+        <dt>UTC</dt><dd id="tUtc">—</dd>
+        <dt>ISO 8601</dt><dd id="tIso">—</dd>
+        <dt>Rispetto ad adesso</dt><dd id="tRel">—</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 7. INFO DATA -->
+  <section class="tool" id="v-info" data-view hidden>
+    <div class="panel">
+      <div class="field">
+        <label class="lbl" for="iD">Data</label>
+        <div class="row"><input type="date" id="iD" style="flex:1 1 200px"><button type="button" id="iNow">Oggi</button></div>
+      </div>
+      <p class="note">Settimana secondo ISO 8601: inizia di lunedì, la settimana 1 è quella che contiene il primo giovedì dell'anno.</p>
+    </div>
+    <div class="panel result" aria-live="polite">
+      <span class="lbl">Giorno</span>
+      <div class="big big-sub" style="font-size:1.4rem" id="iRes">—</div>
+      <hr class="sep">
+      <dl class="kv">
+        <dt>Settimana ISO</dt><dd id="iWeek">—</dd>
+        <dt>Giorno dell'anno</dt><dd id="iDoy">—</dd>
+        <dt>Giorni rimanenti nell'anno</dt><dd id="iLeft">—</dd>
+        <dt>Trimestre</dt><dd id="iQ">—</dd>
+        <dt>Giorni nel mese</dt><dd id="iDim">—</dd>
+        <dt>Anno bisestile</dt><dd id="iLeap">—</dd>
+        <dt>Pasqua di quell'anno</dt><dd id="iEaster">—</dd>
+        <dt>Distanza da oggi</dt><dd id="iFromToday">—</dd>
+        <dt>Festività</dt><dd id="iHol">—</dd>
+      </dl>
+    </div>
+  </section>
+
+  <footer>Tutti i calcoli usano il fuso orario del tuo dispositivo (<span id="myTz"></span>), salvo nella scheda Fusi orari.</footer>
+</div>
+
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+const pad = (n,l=2) => String(Math.trunc(Math.abs(n))).padStart(l,'0');
+const DAY = 86400000;
+const nf = (n, d=0) => n.toLocaleString('it-IT',{minimumFractionDigits:0, maximumFractionDigits:d});
+const myTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+$('myTz').textContent = myTz;
+
+/* ---------- helpers ---------- */
+function toInput(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
+function toDateInput(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function parseParts(v){ const m = (v||'').match(/^(\d{4,})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?/); if(!m) return null; return {y:+m[1],mo:+m[2],d:+m[3],h:+(m[4]||0),mi:+(m[5]||0),s:+(m[6]||0)}; }
+function mkDate(y,mo,d,h=0,mi=0,s=0){ const r = new Date(2000,0,1,h,mi,s); r.setFullYear(y,mo,d); return r; }
+function parseLocal(v){ const p = parseParts(v); return p ? mkDate(p.y,p.mo-1,p.d,p.h,p.mi,p.s) : null; }
+const fmtShort = d => `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+const fmtDateShort = d => `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
+const fmtLong = d => d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const fmtLongDT = d => fmtLong(d) + ', ' + `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+function isoLocal(d){ const off = -d.getTimezoneOffset(); const s = off>=0?'+':'-'; return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${s}${pad(Math.abs(off)/60)}:${pad(Math.abs(off)%60)}`; }
+function daysInMonth(y,m){ return new Date(y,m+1,0).getDate(); }
+function addMonths(date, n){ const r = new Date(date); const day = r.getDate(); r.setDate(1); r.setMonth(r.getMonth()+n); r.setDate(Math.min(day, daysInMonth(r.getFullYear(), r.getMonth()))); return r; }
+function addDays(date, n){ const r = new Date(date); r.setDate(r.getDate()+n); return r; }
+function isoWeek(d){ const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const dn = (t.getUTCDay()+6)%7; t.setUTCDate(t.getUTCDate()-dn+3); const wy = t.getUTCFullYear(); const f = new Date(Date.UTC(wy,0,4)); return {week: 1+Math.round(((t-f)/DAY - 3 + ((f.getUTCDay()+6)%7))/7), year: wy}; }
+function calDays(a,b){ return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate()) - Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/DAY); }
+function plural(n, s, p){ return `${nf(n,2)} ${Math.abs(n)===1?s:p}`; }
+function durText(ms){ // giorni h m s
+  const neg = ms<0; ms = Math.abs(ms);
+  const d = Math.floor(ms/DAY), h = Math.floor(ms%DAY/3600000), m = Math.floor(ms%3600000/60000), s = Math.round(ms%60000/1000);
+  const parts=[]; if(d) parts.push(plural(d,'giorno','giorni')); if(h) parts.push(plural(h,'ora','ore')); if(m) parts.push(plural(m,'minuto','minuti')); if(s) parts.push(plural(s,'secondo','secondi'));
+  return (neg?'−':'') + (parts.join(', ') || '0');
+}
+function easter(y){ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1; return mkDate(y,mo-1,da); }
+const holCache = {};
+function holidays(y){ // returns map "m-d" -> name
+  if(holCache[y]) return holCache[y];
+  const H = {'0-1':'Capodanno','0-6':'Epifania','3-25':'Festa della Liberazione','4-1':'Festa dei Lavoratori','5-2':'Festa della Repubblica','7-15':'Ferragosto','10-1':'Ognissanti','11-8':'Immacolata','11-25':'Natale','11-26':'Santo Stefano'};
+  if(y>=2026) H['9-4']='San Francesco d\'Assisi';
+  const e = easter(y); H[`${e.getMonth()}-${e.getDate()}`]='Pasqua'; const em = addDays(e,1); H[`${em.getMonth()}-${em.getDate()}`]='Lunedì dell\'Angelo';
+  return holCache[y]=H;
+}
+function holidayName(d){ return holidays(d.getFullYear())[`${d.getMonth()}-${d.getDate()}`] || null; }
+
+async function copyText(text, btn){
+  const old = btn.textContent;
+  try{ await navigator.clipboard.writeText(text); btn.textContent='Copiato'; }
+  catch(e){ const r=document.createRange(); const el=document.querySelector(`[data-copy-src="${btn.dataset.copy}"]`)||$(btn.dataset.copy); r.selectNodeContents(el); const s=getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent='Selezionato, premi Ctrl+C'; }
+  setTimeout(()=>btn.textContent=old,1600);
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-copy]'); if(b){ copyText($(b.dataset.copy).textContent, b); return; }
+  const n = e.target.closest('[data-now]'); if(n){ $(n.dataset.now).value = toInput(new Date()); $(n.dataset.now).dispatchEvent(new Event('input',{bubbles:true})); }
+});
+
+/* ---------- live clock ---------- */
+function tick(){ const n = new Date(); $('clkTime').textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`; const w = isoWeek(n); $('clkDate').textContent = `${fmtLong(n)} · sett. ${w.week} · ${Math.floor(n/1000)}`; }
+tick(); setInterval(tick, 1000);
+
+/* ---------- tabs / hash ---------- */
+const views = ['calcolo','differenza','lavorativi','durate','fusi','timestamp','info'];
+function route(){ let v = location.hash.replace('#',''); if(!views.includes(v)) v='calcolo';
+  views.forEach(x=>$('v-'+x).hidden = x!==v);
+  document.querySelectorAll('#tabs a').forEach(a=>{ if(a.getAttribute('href')==='#'+v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+}
+addEventListener('hashchange', route); route();
+
+/* ---------- 1. aggiungi / togli ---------- */
+const U = ['y','mo','w','d','h','mi','s'];
+const ULabel = {y:['anno','anni'],mo:['mese','mesi'],w:['settimana','settimane'],d:['giorno','giorni'],h:['ora','ore'],mi:['minuto','minuti'],s:['secondo','secondi']};
+let sign = -1;
+function setSign(s){ sign=s; $('cMinus').setAttribute('aria-pressed', s<0); $('cPlus').setAttribute('aria-pressed', s>0); }
+const unitWords = [
+  ['settimane','w'],['settimana','w'],['sett','w'],['weeks','w'],['week','w'],['wk','w'],['w','w'],
+  ['secondi','s'],['secondo','s'],['seconds','s'],['second','s'],['sec','s'],['s','s'],
+  ['minuti','mi'],['minuto','mi'],['minutes','mi'],['minute','mi'],['min','mi'],["'",'mi'],['m','mi'],
+  ['giorni','d'],['giorno','d'],['giornate','d'],['days','d'],['day','d'],['gg','d'],['g','d'],['d','d'],
+  ['mesi','mo'],['mese','mo'],['months','mo'],['month','mo'],
+  ['anni','y'],['anno','y'],['years','y'],['year','y'],['aa','y'],['a','y'],['y','y'],
+  ['ore','h'],['ora','h'],['hours','h'],['hour','h'],['hrs','h'],['hr','h'],['h','h']
+].sort((a,b)=>b[0].length-a[0].length);
+const unitRe = new RegExp('(\\d+(?:\\.\\d+)?)\\s*(' + unitWords.map(u=>u[0].replace(/[.*+?^${}()|[\]\\']/g,'\\$&')).join('|') + ')(?![a-zà-ù])','gi');
+const unitMap = Object.fromEntries(unitWords);
+function parseExpr(t){
+  let s = ' ' + t.toLowerCase() + ' ';
+  s = s.replace(/(\d),(\d)/g,'$1.$2').replace(/mezz'?\s?ora/g,'30 minuti').replace(/mezza giornata/g,'12 ore')
+       .replace(/(^|[^a-zà-ù])un'(?=[a-zà-ù])/g,'$1 1 ').replace(/(^|[^a-zà-ù])(una|uno|un)(?=\s)/g,'$1 1 ');
+  let sg = null;
+  if(/(togli|toglie|sottrai|meno|indietro|prima|\bfa\b|rimuovi|leva|subtract|minus|ago|before)/.test(s) || /^\s*-/.test(s)) sg = -1;
+  else if(/(aggiungi|somma|più|piu|avanti|dopo|\btra\b|\bfra\b|add|plus|after|later)/.test(s) || /^\s*\+/.test(s)) sg = 1;
+  const v = {y:0,mo:0,w:0,d:0,h:0,mi:0,s:0}; let found = false, m;
+  unitRe.lastIndex = 0;
+  while((m = unitRe.exec(s))){ v[unitMap[m[2]]] += parseFloat(m[1]); found = true; }
+  // formato hh:mm come "togli 3:30"
+  const hm = s.match(/(\d+):(\d{2})(?::(\d{2}))?/); if(hm && !found){ v.h += +hm[1]; v.mi += +hm[2]; v.s += +(hm[3]||0); found = true; }
+  return found ? {v, sg} : null;
+}
+function describe(v){ return U.filter(k=>v[k]).map(k=>`${nf(v[k],3)} ${v[k]===1?ULabel[k][0]:ULabel[k][1]}`).join(', ') || 'nulla'; }
+function readUnits(){ const v={}; U.forEach(k=>{ const n=parseFloat(String($('u_'+k).value).replace(',','.')); v[k]=isFinite(n)?Math.abs(n):0; }); return v; }
+function shift(date, v, sg){
+  let r = addMonths(date, sg*(Math.trunc(v.y)*12 + Math.trunc(v.mo)));
+  const days = v.w*7 + v.d; const whole = Math.trunc(days); const frac = days - whole;
+  r = addDays(r, sg*whole);
+  const ms = (frac*DAY) + (v.h*3600 + v.mi*60 + v.s)*1000 + ((v.y%1)*365.2425 + (v.mo%1)*30.436875)*DAY;
+  return new Date(r.getTime() + sg*Math.round(ms));
+}
+function calc(){
+  const start = parseLocal($('cStart').value);
+  const v = readUnits();
+  if(!start){ $('cRes').textContent='Inserisci una data di partenza'; return; }
+  const r = shift(start, v, sign);
+  $('cRes').textContent = fmtShort(r);
+  $('cResLong').textContent = fmtLongDT(r);
+  $('cOpPill').textContent = (sign<0?'− ':'+ ') + describe(v);
+  $('cOpPill').className = 'pill ' + (sign<0?'neg':'pos');
+  $('cFrom').textContent = fmtShort(start);
+  $('cTotal').textContent = durText(r - start);
+  const w = isoWeek(r); $('cWeek').textContent = `${w.week} / ${w.year}`;
+  $('cIso').textContent = isoLocal(r);
+  $('cUnix').textContent = Math.floor(r.getTime()/1000);
+  const hol = holidayName(r); if(hol) $('cResLong').textContent += ` · ${hol}`;
+  calc.last = r;
+}
+function onExpr(){
+  const t = $('cExpr').value.trim();
+  if(!t){ $('cParsed').textContent=''; $('cParsed').classList.remove('err'); return; }
+  const p = parseExpr(t);
+  if(!p){ $('cParsed').textContent = 'Non ho capito: prova "togli 3 giorni e 4 ore" o "+2 settimane".'; $('cParsed').classList.add('err'); return; }
+  $('cParsed').classList.remove('err');
+  if(p.sg) setSign(p.sg);
+  U.forEach(k=>$('u_'+k).value = p.v[k]);
+  $('cParsed').textContent = '→ ' + (sign<0?'togli ':'aggiungi ') + describe(p.v);
+  calc();
+}
+$('cStart').value = toInput(new Date());
+$('cNow').onclick = ()=>{ $('cStart').value = toInput(new Date()); calc(); };
+$('cMinus').onclick = ()=>{ setSign(-1); calc(); };
+$('cPlus').onclick = ()=>{ setSign(1); calc(); };
+$('cReset').onclick = ()=>{ U.forEach(k=>$('u_'+k).value=0); $('cExpr').value=''; $('cParsed').textContent=''; calc(); };
+$('cUseAsStart').onclick = ()=>{ if(calc.last){ $('cStart').value = toInput(calc.last); calc(); } };
+$('cExpr').addEventListener('input', onExpr);
+$('cStart').addEventListener('input', calc);
+U.forEach(k=>$('u_'+k).addEventListener('input', ()=>{ $('cParsed').textContent=''; calc(); }));
+document.querySelectorAll('[data-expr]').forEach(b=>b.onclick=()=>{ $('cExpr').value=b.dataset.expr; onExpr(); });
+onExpr();
+
+/* ---------- 2. differenza ---------- */
+function breakdown(a,b){
+  let total = (b.getFullYear()-a.getFullYear())*12 + (b.getMonth()-a.getMonth());
+  let anchor = addMonths(a,total); while(anchor > b){ total--; anchor = addMonths(a,total); }
+  let dd = Math.max(0, Math.floor((b-anchor)/DAY) - 1); while(addDays(anchor,dd+1) <= b) dd++;
+  const rest = b - addDays(anchor,dd);
+  return {y:Math.floor(total/12), mo:total%12, d:dd, h:Math.floor(rest/3600000), mi:Math.floor(rest%3600000/60000), s:Math.round(rest%60000/1000)};
+}
+function diff(){
+  const A = parseLocal($('dA').value), B = parseLocal($('dB').value);
+  if(!A||!B){ $('dRes').textContent='Inserisci entrambe le date'; return; }
+  const ms = B - A, neg = ms<0, lo = neg?B:A, hi = neg?A:B, abs = Math.abs(ms);
+  const bd = breakdown(lo,hi);
+  $('dRes').textContent = describe(bd).replace('nulla','0 secondi');
+  $('dDir').textContent = ms===0 ? 'stesso istante' : (neg ? 'la seconda data viene prima' : 'in avanti');
+  $('dDir').className = 'pill ' + (neg?'neg':'pos');
+  const d = Math.floor(abs/DAY), h = (abs%DAY)/3600000;
+  $('dDH').textContent = `${plural(d,'giorno','giorni')} e ${nf(h,2)} ore`;
+  $('dWD').textContent = `${Math.floor(d/7)} sett. e ${d%7} g`;
+  $('dDays').textContent = nf(abs/DAY,4);
+  $('dHours').textContent = nf(abs/3600000,3);
+  $('dMin').textContent = nf(abs/60000,2);
+  $('dSec').textContent = nf(Math.round(abs/1000));
+  $('dCal').textContent = nf(Math.abs(calDays(A,B)));
+}
+{ const n = new Date(); $('dA').value = toInput(n); const x = mkDate(n.getFullYear(),11,25,0,0,0); if(x<=n) x.setFullYear(n.getFullYear()+1); $('dB').value = toInput(x); }
+['dA','dB'].forEach(id=>$(id).addEventListener('input', diff));
+$('dSwap').onclick = ()=>{ const t=$('dA').value; $('dA').value=$('dB').value; $('dB').value=t; diff(); };
+diff();
+
+/* ---------- 3. giorni lavorativi ---------- */
+let wMode = 'count';
+function extraSet(){
+  const out = {any:new Set(), exact:new Set()};
+  $('wExtra').value.split(/[,;\n]+/).forEach(x=>{ const m = x.trim().match(/^(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?/); if(!m) return;
+    if(m[3]){ let y=+m[3]; if(y<100) y+=2000; out.exact.add(`${y}-${+m[2]-1}-${+m[1]}`); } else out.any.add(`${+m[2]-1}-${+m[1]}`); });
+  return out;
+}
+function dayStatus(d, ex){
+  const wd = d.getDay();
+  if(wd===6 && $('wSat').checked) return {off:true, kind:'we'};
+  if(wd===0 && $('wSun').checked) return {off:true, kind:'we'};
+  if($('wHol').checked){ const h = holidayName(d); if(h) return {off:true, kind:'hol', name:h}; }
+  const k = `${d.getMonth()}-${d.getDate()}`;
+  if(ex.any.has(k) || ex.exact.has(`${d.getFullYear()}-${k}`)) return {off:true, kind:'hol', name:'chiusura aggiunta'};
+  return {off:false};
+}
+function work(){
+  const A = parseLocal($('wA').value); const ex = extraSet();
+  $('wBWrap').hidden = wMode!=='count'; $('wNWrap').hidden = wMode==='count'; $('wIncWrap').hidden = wMode!=='count';
+  $('wModeCount').setAttribute('aria-pressed', wMode==='count'); $('wModeAdd').setAttribute('aria-pressed', wMode!=='count');
+  if(!A){ $('wRes').textContent='Inserisci la data iniziale'; return; }
+  let we=0, hol=0, cal=0, list=[];
+  const note = (d,s)=>{ if(s.kind==='we') we++; else { hol++; if(list.length<40) list.push(`${fmtDateShort(d)} (${d.toLocaleDateString('it-IT',{weekday:'short'})}) · ${s.name}`); } };
+  if(wMode==='count'){
+    let B = parseLocal($('wB').value); if(!B){ $('wRes').textContent='Inserisci la data finale'; return; }
+    let a=A, b=B, sg=1; if(b<a){ a=B; b=A; sg=-1; }
+    let n=0; const span = calDays(a,b); if(span>366*200){ $('wRes').textContent='Intervallo troppo lungo'; return; }
+    for(let i=0;i<=span;i++){ const d = addDays(a,i); if(i===0 && !$('wInc').checked && sg===1) continue; if(i===span && !$('wInc').checked && sg===-1) continue; cal++; const s = dayStatus(d,ex); if(s.off) note(d,s); else n++; }
+    $('wResLbl').textContent = 'Giorni lavorativi';
+    $('wRes').textContent = nf(n);
+    $('wResSub').textContent = `dal ${fmtDateShort(a)} al ${fmtDateShort(b)}`;
+  } else {
+    const N = Math.trunc(parseFloat($('wN').value)||0); const step = N<0?-1:1; let left = Math.abs(N), d = new Date(A);
+    if(left>100000){ $('wRes').textContent='Numero troppo grande'; return; }
+    while(left>0){ d = addDays(d, step); cal++; const s = dayStatus(d,ex); if(s.off) note(d,s); else left--; }
+    $('wResLbl').textContent = `${N>=0?'+':'−'}${Math.abs(N)} giorni lavorativi`;
+    $('wRes').textContent = fmtDateShort(d);
+    $('wResSub').textContent = fmtLong(d);
+  }
+  $('wCal').textContent = nf(cal); $('wWe').textContent = nf(we); $('wHolN').textContent = nf(hol);
+  $('wHolList').innerHTML = ''; list.forEach(t=>{ const li=document.createElement('li'); li.textContent=t; $('wHolList').appendChild(li); });
+}
+{ const n = new Date(); $('wA').value = toDateInput(n); $('wB').value = toDateInput(mkDate(n.getFullYear(), n.getMonth()+1, 0)); if($('wB').value===$('wA').value) $('wB').value = toDateInput(addMonths(n,1)); }
+['wA','wB','wN','wExtra','wSat','wSun','wHol','wInc'].forEach(id=>$(id).addEventListener('input', work));
+['wSat','wSun','wHol','wInc'].forEach(id=>$(id).addEventListener('change', work));
+$('wModeCount').onclick = ()=>{ wMode='count'; work(); };
+$('wModeAdd').onclick = ()=>{ wMode='add'; work(); };
+work();
+
+/* ---------- 4. somma ore ---------- */
+function parseDur(line){ // -> seconds or null
+  let s = line.trim().toLowerCase().replace(/(\d),(\d)/g,'$1.$2'); if(!s) return undefined;
+  let sg = 1; if(/^[-−]/.test(s)){ sg=-1; s=s.slice(1).trim(); } else if(s[0]==='+') s=s.slice(1).trim();
+  let m;
+  if((m = s.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/))) return sg*(+m[1]*3600 + +m[2]*60 + +(m[3]||0));
+  if((m = s.match(/^(\d+(?:\.\d+)?)$/))) return sg*Math.round(parseFloat(m[1])*3600);
+  const re = /(\d+(?:\.\d+)?)\s*(giorni|giorno|gg|g|d|ore|ora|h|minuti|minuto|min|m|'|secondi|secondo|sec|s)(?![a-z])/g; let tot=0, ok=false, rest=s;
+  while((m=re.exec(s))){ ok=true; const n=parseFloat(m[1]); const u=m[2]; rest=rest.replace(m[0],'');
+    if(/^(giorni|giorno|gg|g|d)$/.test(u)) tot+=n*86400; else if(/^(ore|ora|h)$/.test(u)) tot+=n*3600; else if(/^(minuti|minuto|min|m|')$/.test(u)) tot+=n*60; else tot+=n; }
+  if(ok && !/[0-9a-z]/.test(rest.replace(/\b(e|and)\b/g,''))) return sg*Math.round(tot);
+  return null;
+}
+const hms = sec => { const neg=sec<0; sec=Math.abs(sec); return (neg?'−':'') + `${Math.floor(sec/3600)}:${pad(Math.floor(sec%3600/60))}` + (sec%60?`:${pad(sec%60)}`:''); };
+function sum(){
+  let tot=0, n=0, bad=[];
+  $('sList').value.split('\n').forEach((l,i)=>{ const v=parseDur(l); if(v===undefined) return; if(v===null){ bad.push(i+1); return; } tot+=v; n++; });
+  $('sRes').textContent = hms(tot);
+  $('sCount').textContent = `${n} ${n===1?'voce':'voci'}`;
+  $('sHours').textContent = nf(tot/3600,4);
+  $('sMins').textContent = nf(tot/60,2);
+  const a=Math.abs(tot); $('sDays').textContent = (tot<0?'−':'') + `${Math.floor(a/86400)} g ${hms(a%86400)}`;
+  $('sErr').textContent = bad.length ? `Righe non riconosciute (ignorate): ${bad.join(', ')}` : '';
+}
+function conv(){
+  const d = parseFloat($('sDec').value.replace(',','.')); $('sDecRes').textContent = isFinite(d) ? hms(Math.round(d*3600)) : '—';
+  const v = parseDur($('sHm').value); $('sHmRes').textContent = (v!=null) ? nf(v/3600,4) + ' h' : '—';
+}
+$('sList').addEventListener('input', sum); $('sDec').addEventListener('input', conv); $('sHm').addEventListener('input', conv);
+sum(); conv();
+
+/* ---------- 5. fusi orari ---------- */
+const zoneList = ['UTC','Europe/Rome','Europe/London','Europe/Lisbon','Europe/Berlin','Europe/Paris','Europe/Madrid','Europe/Athens','Europe/Moscow','Europe/Istanbul','Asia/Dubai','Asia/Kolkata','Asia/Bangkok','Asia/Singapore','Asia/Shanghai','Asia/Hong_Kong','Asia/Tokyo','Asia/Seoul','Australia/Perth','Australia/Sydney','Pacific/Auckland','America/Sao_Paulo','America/Argentina/Buenos_Aires','America/New_York','America/Toronto','America/Chicago','America/Denver','America/Phoenix','America/Los_Angeles','America/Mexico_City','America/Anchorage','Pacific/Honolulu','Africa/Cairo','Africa/Johannesburg','Africa/Lagos'];
+let allZones = zoneList.slice(); try{ if(Intl.supportedValuesOf) allZones = Array.from(new Set([...zoneList, ...Intl.supportedValuesOf('timeZone')])); }catch(e){}
+if(!allZones.includes(myTz)) allZones.unshift(myTz);
+const tableZones = Array.from(new Set([myTz,'UTC','Europe/London','America/New_York','America/Los_Angeles','Asia/Kolkata','Asia/Shanghai','Asia/Tokyo','Australia/Sydney']));
+function fillSel(sel, val){ const ordered = [...zoneList.filter(z=>allZones.includes(z)), ...allZones.filter(z=>!zoneList.includes(z)).sort()];
+  if(!ordered.includes(myTz)) ordered.unshift(myTz);
+  ordered.forEach(z=>{ const o=document.createElement('option'); o.value=z; o.textContent=z.replace(/_/g,' '); sel.appendChild(o); }); sel.value=val; }
+const dtfCache = {};
+function partsIn(ms, tz){ const f = dtfCache[tz] || (dtfCache[tz] = new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',weekday:'short'}));
+  const o={}; f.formatToParts(new Date(ms)).forEach(p=>o[p.type]=p.value); return {y:+o.year,mo:+o.month,d:+o.day,h:+o.hour%24,mi:+o.minute,s:+o.second}; }
+function offsetMin(ms, tz){ const p = partsIn(ms,tz); return Math.round((Date.UTC(p.y,p.mo-1,p.d,p.h,p.mi,p.s) - Math.floor(ms/1000)*1000)/60000); }
+function zonedToMs(p, tz){ const base = Date.UTC(p.y,p.mo-1,p.d,p.h,p.mi,p.s); let g = base; for(let i=0;i<4;i++){ const t = base - offsetMin(g,tz)*60000; if(t===g) break; g=t; } return g; }
+const offStr = m => 'UTC' + (m>=0?'+':'−') + Math.floor(Math.abs(m)/60) + (Math.abs(m)%60 ? ':'+pad(Math.abs(m)%60) : '');
+function fmtIn(ms, tz){ const p = partsIn(ms,tz); return `${pad(p.d)}/${pad(p.mo)}/${p.y} ${pad(p.h)}:${pad(p.mi)}:${pad(p.s)}`; }
+function longIn(ms, tz){ return new Date(ms).toLocaleString('it-IT',{timeZone:tz,weekday:'long',day:'numeric',month:'long',year:'numeric'}); }
+function zones(){
+  const p = parseParts($('zDt').value); if(!p){ $('zRes').textContent='Inserisci data e ora'; return; }
+  const from = $('zFrom').value, to = $('zTo').value;
+  const ms = zonedToMs(p, from);
+  const oF = offsetMin(ms,from), oT = offsetMin(ms,to);
+  $('zResLbl').textContent = `Ora a ${to.split('/').pop().replace(/_/g,' ')}`;
+  $('zRes').textContent = fmtIn(ms,to);
+  $('zResLong').textContent = longIn(ms,to);
+  const dh = (oT-oF)/60; $('zDiff').textContent = `${offStr(oT)} · ${dh===0?'stessa ora':(dh>0?'+':'−')+nf(Math.abs(dh),2)+' h rispetto a '+from.split('/').pop().replace(/_/g,' ')}`;
+  const tb = $('zTable'); tb.innerHTML='';
+  tableZones.forEach(z=>{ const tr=document.createElement('tr'); const a=document.createElement('td'); const b=document.createElement('td');
+    a.textContent = z.replace(/_/g,' ') + ' (' + offStr(offsetMin(ms,z)) + ')'; b.textContent = fmtIn(ms,z); tr.append(a,b); tb.appendChild(tr); });
+}
+fillSel($('zFrom'), myTz); fillSel($('zTo'), myTz==='America/New_York'?'Europe/Rome':'America/New_York');
+$('zDt').value = toInput(new Date());
+['zDt','zFrom','zTo'].forEach(id=>{ $(id).addEventListener('input', zones); $(id).addEventListener('change', zones); });
+$('zSwap').onclick = ()=>{ const t=$('zFrom').value; $('zFrom').value=$('zTo').value; $('zTo').value=t; zones(); };
+zones();
+
+/* ---------- 6. timestamp ---------- */
+function relText(ms){ const diff = ms - Date.now(); const a = Math.abs(diff); if(a<1000) return 'adesso'; const t = durText(Math.round(a/1000)*1000); return diff<0 ? `${t} fa` : `tra ${t}`; }
+function ts(){
+  const raw = $('tIn').value.trim().replace(/[\s.']/g,'');
+  if(!/^-?\d+$/.test(raw)){ $('tKind').textContent = raw ? 'Inserisci solo cifre.' : ''; $('tRes').textContent='—'; return; }
+  let n = Number(raw), kind = 'secondi';
+  if(Math.abs(n) >= 1e14){ n = n/1000; kind = 'microsecondi'; } // µs -> ms
+  else if(Math.abs(n) >= 1e11){ kind = 'millisecondi'; }
+  else { n = n*1000; }
+  if(kind==='microsecondi'){ /* already ms */ }
+  const d = new Date(n); if(isNaN(d)){ $('tRes').textContent='Fuori intervallo'; return; }
+  $('tKind').textContent = `Interpretato come ${kind}`;
+  $('tRes').textContent = fmtShort(d);
+  $('tResLong').textContent = fmtLongDT(d);
+  $('tUtc').textContent = d.toISOString().replace('T',' ').replace(/\.\d+Z$/,' UTC');
+  $('tIso').textContent = isoLocal(d);
+  $('tRel').textContent = relText(n);
+}
+function ts2(){ const d = parseLocal($('tDt').value); if(!d){ $('tOutS').textContent='—'; $('tOutMs').textContent='—'; return; } $('tOutS').textContent = Math.floor(d.getTime()/1000); $('tOutMs').textContent = d.getTime(); }
+$('tIn').value = Math.floor(Date.now()/1000); $('tDt').value = toInput(new Date());
+$('tNow').onclick = ()=>{ $('tIn').value = Math.floor(Date.now()/1000); ts(); };
+$('tIn').addEventListener('input', ts); $('tDt').addEventListener('input', ts2);
+ts(); ts2();
+
+/* ---------- 7. info data ---------- */
+function info(){
+  const d = parseLocal($('iD').value); if(!d){ $('iRes').textContent='Inserisci una data'; return; }
+  const y = d.getFullYear(); const w = isoWeek(d);
+  const doy = calDays(mkDate(y,0,1), d) + 1; const len = (y%4===0 && y%100!==0) || y%400===0 ? 366 : 365;
+  $('iRes').textContent = fmtLong(d);
+  $('iWeek').textContent = `${w.week} (anno ISO ${w.year})`;
+  $('iDoy').textContent = `${doy} di ${len}`;
+  $('iLeft').textContent = nf(len - doy);
+  $('iQ').textContent = `Q${Math.floor(d.getMonth()/3)+1}`;
+  $('iDim').textContent = daysInMonth(y, d.getMonth());
+  $('iLeap').textContent = len===366 ? 'sì' : 'no';
+  $('iEaster').textContent = fmtLong(easter(y));
+  const t = new Date(); const cd = calDays(t, d);
+  $('iFromToday').textContent = cd===0 ? 'oggi' : (cd>0 ? `tra ${plural(cd,'giorno','giorni')}` : `${plural(-cd,'giorno','giorni')} fa`);
+  $('iHol').textContent = holidayName(d) || '—';
+}
+$('iD').value = toDateInput(new Date());
+$('iNow').onclick = ()=>{ $('iD').value = toDateInput(new Date()); info(); };
+$('iD').addEventListener('input', info);
+info();
+})();
+</script>
+
+</body></html>
