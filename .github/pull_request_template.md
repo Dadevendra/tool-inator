@@ -27,6 +27,7 @@
 - Verifica di main e delle PR sovrapposte:
 - Check dell'esatto candidato: esito / non eseguiti con motivazione
 - Impatto sul workflow esistente di pubblicazione GitHub Pages:
+- Anteprima verificata su `/pr-preview/pr-<numero>/` (sì/no, cosa):
 
 ## Handoff
 
@@ -35,5 +36,6 @@
 - Attività residue e prossimo passo:
 - Autorità di merge: Davide (`Dadevendra`), secondo `AGENTS.md`.
 
-La PR non avvia un deploy. L'integrazione su `main` può attivare il workflow Pages
+La PR pubblica solo un'anteprima in `/pr-preview/pr-<numero>/`, senza modificare
+la radice del sito. L'integrazione su `main` può attivare il workflow Pages
 già presente; tag, release e avvii manuali restano soggetti alla policy del progetto.

@@ -201,7 +201,8 @@ Riferimento ufficiale: [gestione delle release GitHub](https://docs.github.com/e
 ## Relazione con GitHub Pages
 
 La GitHub Release distribuisce una versione scaricabile. Il workflow Pages
-preesistente pubblica invece il sito su push a `main` o avvio manuale: il merge
-può aggiornare il sito prima della release. Il nuovo workflow di packaging non
+pubblica invece il sito su push a `main` o avvio manuale: il merge
+può aggiornare il sito prima della release. Le anteprime delle PR aperte sono
+pubblicate in `/pr-preview/pr-<numero>/` e non modificano la radice del sito. Il nuovo workflow di packaging non
 modifica né avvia quel deploy. Merge, tag, release e deploy restano decisioni
 distinte, secondo la [policy](../VERSIONING_POLICY.md).

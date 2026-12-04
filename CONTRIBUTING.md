@@ -114,8 +114,9 @@ attivo su `main` e sugli eventuali altri branch da proteggere:
 Quando vengono introdotti check automatici delle PR, il proprietario seleziona
 come required checks solo i job realmente presenti e necessari. Il risultato
 deve appartenere alla HEAD SHA candidata; non inventare nomi di job o dichiarare
-check obbligatori inesistenti. Il workflow Pages attuale costruisce e pubblica
-su `main` o avvio manuale; non costituisce un gate di test funzionali delle PR.
+check obbligatori inesistenti. Il workflow Pages costruisce e pubblica `main`
+e le anteprime delle PR aperte; non costituisce un gate di test funzionali delle PR.
+Un'anteprima serve alla revisione e non sostituisce le verifiche descritte nella PR.
 
 Non aggiungere le app AI, `matiz311`, o i ruoli Write/Maintain alla lista di bypass.
 Sulla repository personale di Davide, il controllo amministrativo appartiene al
