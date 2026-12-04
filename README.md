@@ -106,7 +106,7 @@ dai test del Crono-inator: per ogni PR documentare i controlli realmente eseguit
 | --- | --- |
 | `Crono-inator.html` | Calcolatore di date, orari e durate. |
 | `Spelling-inator.html` | Compitazione del testo con quattro alfabeti. |
-| `index.html` | Homepage con collegamento al Crono-inator. |
+| `index.html` | Homepage con collegamenti agli strumenti disponibili. |
 | `docs/` | Architettura, sviluppo, roadmap, triage e adozione della baseline. |
 | `AGENTS.md` e `CLAUDE.md` | Istruzioni degli assistenti di sviluppo. |
 | `CONTRIBUTING.md` | Regole per utenti, branch, PR e collaborazione tra agenti. |
