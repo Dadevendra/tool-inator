@@ -74,7 +74,7 @@
     .button:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(105,151,255,.28); }
     .button .arrow { font-size: 18px; line-height: 1; }
     .microcopy { color: #7786a5; font-size: 12px; }
-    .schematic { position: relative; display: grid; place-items: center; min-height: 340px; isolation: isolate; }
+    .schematic { position: relative; display: grid; place-items: center; min-height: 340px; isolation: isolate; overflow: clip; }
     .orbit { position: absolute; width: min(100%, 340px); aspect-ratio: 1; border: 1px solid rgba(147,177,255,.17); border-radius: 50%; transform: rotate(-24deg) scaleY(.72); }
     .orbit::before, .orbit::after { position: absolute; content: ""; border: 1px solid rgba(102,228,220,.17); border-radius: 50%; }
     .orbit::before { inset: 24px -24px; transform: rotate(58deg); }
@@ -114,7 +114,7 @@
     .manifesto-mark { color: var(--violet); font: 800 12px ui-monospace, monospace; letter-spacing: .12em; white-space: nowrap; }
     footer { display: flex; justify-content: space-between; gap: 14px; margin-top: 46px; padding-top: 17px; border-top: 1px solid var(--line); color: #7483a2; font-size: 11px; }
     .tool-view { margin-top: 28px; }
-    .tool-toolbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 20px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+    .tool-toolbar { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 20px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
     .tool-toolbar h1 { font-size: clamp(20px, 4vw, 28px); letter-spacing: -.04em; }
     .tool-frame { display: block; width: 100%; min-height: 68vh; border: 0; border-radius: 12px; margin-top: 12px; background: var(--bg); }
     .request-section { margin-top: 48px; padding: clamp(18px, 4vw, 30px); border: 1px solid var(--line); border-radius: 19px; background: var(--panel); }

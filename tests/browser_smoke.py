@@ -13,7 +13,7 @@ def assert_width(page):
     sizes = page.evaluate('''() => ({viewport: innerWidth, width: document.documentElement.scrollWidth,
       overflow: [...document.querySelectorAll('body *')].map(e => ({tag:e.tagName, cls:e.className,
         left:e.getBoundingClientRect().left, right:e.getBoundingClientRect().right,
-        width:e.getBoundingClientRect().width})).filter(e => e.width && e.right > innerWidth + 1).slice(0, 20)})''')
+        width:e.getBoundingClientRect().width, scroll:e.scrollWidth, client:e.clientWidth})).filter(e => e.width && (e.right > innerWidth + 1 || e.scroll > e.client + 1)).slice(0, 20)})''')
     assert sizes['width'] <= sizes['viewport'], json.dumps(sizes)
 
 
