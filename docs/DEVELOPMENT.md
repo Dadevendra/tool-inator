@@ -50,7 +50,7 @@ packaging descritti sotto.
 | `Crono-inator.html` | Interfaccia, stili e logica del calcolatore. |
 | `Spelling-inator.html` | Interfaccia, stili e logica della compitazione. |
 | `index.html` | Homepage della raccolta di strumenti. |
-| `.github/workflows/jekyll-gh-pages.yml` | Workflow esistente di build e deploy Pages. |
+| `.github/workflows/jekyll-gh-pages.yml` | Build e deploy Pages di `main` e delle anteprime delle PR. |
 | `.github/workflows/release.yml` | Check del packaging e preparazione manuale degli artefatti. |
 | `releases/` | Convenzioni di selezione automatica, modello delle note e guida al rilascio. |
 | `tools/build_release.py` e `tests/` | Generazione/verifica dei pacchetti e test dedicati. |
@@ -171,6 +171,37 @@ pubblicazione, [da branch o tramite GitHub Actions](https://docs.github.com/en/p
 L'aggiornamento del checkout non cambia queste impostazioni. Il collaudo del
 workflow modificato resta da effettuare dopo l'integrazione autorizzata su `main`;
 non avviare deploy manuali per verificare una PR senza incarico del proprietario.
+
+## Anteprime delle pull request
+
+Ogni PR aperta da un branch di questa repository viene pubblicata su GitHub Pages
+in `/pr-preview/pr-<numero>/`, accanto al sito di `main`; l'elenco delle anteprime
+attive è in `/pr-preview/`. Il workflow commenta la PR con il link e lo aggiorna
+a ogni nuovo commit. Alla chiusura o al merge della PR il sito viene ricostruito
+senza quell'anteprima. Così si può provare una modifica nel browser senza
+integrarla su `main`.
+
+Funzionamento e limiti:
+
+- il trigger `pull_request_target` esegue il workflow definito su `main`, quindi
+  modifiche al workflow stesso proposte in una PR non hanno effetto finché non
+  vengono integrate;
+- il contenuto delle PR viene estratto con `git archive` e costruito da Jekyll in
+  safe mode, in un job con permessi di sola lettura; nessuno script della PR viene
+  eseguito dal workflow. Deploy e commento usano job separati con i soli permessi
+  necessari;
+- le PR provenienti da fork non generano anteprime, perché il loro contenuto
+  verrebbe pubblicato sul dominio del sito senza revisione;
+- le anteprime sono pubbliche come il sito: non inserire dati riservati nelle PR;
+- i link interni devono restare relativi (come oggi) per funzionare nella
+  sottocartella dell'anteprima;
+- un'anteprima non è un test funzionale: le verifiche vanno comunque riportate
+  nella PR.
+
+Prerequisito del proprietario: in **Settings > Pages > Build and deployment** la
+sorgente deve essere **GitHub Actions**. L'ambiente `github-pages` può restare
+limitato al branch predefinito, perché `pull_request_target` gira nel contesto
+di `main`.
 
 ## Contributi e merge
 

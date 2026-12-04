@@ -11,7 +11,10 @@ Ogni strumento pubblicato nella raccolta deve avere un nome che termina con `-in
 
 Raccolta statica in sviluppo, con homepage `index.html` che presenta gli strumenti disponibili.
 È presente un workflow Jekyll per costruire e pubblicare il sito su
-GitHub Pages quando cambia `main`, o su avvio manuale. Non sono presenti tag,
+GitHub Pages quando cambia `main`, o su avvio manuale. Lo stesso workflow pubblica
+un'anteprima di ogni PR aperta da un branch della repository in
+`/pr-preview/pr-<numero>/`, per provarla senza integrarla su `main`
+([dettagli](docs/DEVELOPMENT.md#anteprime-delle-pull-request)). Non sono presenti tag,
 release versionate al momento dell'introduzione della struttura di rilascio.
 Sono disponibili test automatici del packaging; mancano test funzionali automatici
 degli strumenti. Le funzioni elencate sotto sono
@@ -137,7 +140,7 @@ ha permessi di sola lettura sui contenuti e non pubblica release.
 | `AGENTS.md` e `CLAUDE.md` | Istruzioni degli assistenti di sviluppo. |
 | `CONTRIBUTING.md` | Regole per utenti, branch, PR e collaborazione tra agenti. |
 | `.github/` | Proprietari del codice e modelli di issue e PR. |
-| `.github/workflows/jekyll-gh-pages.yml` | Build e deploy GitHub Pages già presenti su `main`. |
+| `.github/workflows/jekyll-gh-pages.yml` | Build e deploy GitHub Pages di `main` e delle anteprime delle PR. |
 | `.github/workflows/release.yml` | Test del packaging e preparazione manuale degli artefatti. |
 | `releases/` | Manifest, modello delle note e procedura di rilascio. |
 | `tools/` e `tests/` | Generatore/verificatore del pacchetto e relativi test. |

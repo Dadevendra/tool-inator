@@ -20,6 +20,9 @@
 - Generatore e verificatore di ZIP, metadati e checksum da un commit Git esatto.
 - Test del packaging e workflow di check/preparazione con permessi `contents: read`,
   senza creazione di tag o pubblicazione automatica delle release.
+- Anteprime delle PR su GitHub Pages in `/pr-preview/pr-<numero>/`, con elenco in
+  `/pr-preview/` e commento automatico con il link, per provare le modifiche
+  senza integrarle su `main`. Le PR da fork sono escluse.
 
 ### Changed
 
