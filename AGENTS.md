@@ -108,6 +108,26 @@ specializzata in `docs/INITREPO_ADOPTION.md`.
 - Quando esiste una CI, i risultati devono appartenere all'esatto candidato.
   Una CI verde non autorizza un merge e un merge non autorizza una release.
 
+## Anteprime delle modifiche alle pagine web
+
+Ogni modifica alle pagine web pubblicate (HTML, CSS, JavaScript, asset o homepage)
+va prima provata nell'anteprima della PR e solo dopo valutata per l'integrazione.
+
+- Aprire la PR da un branch di questa repository, non da un fork: solo così il
+  workflow Pages pubblica l'anteprima in `/pr-preview/pr-<numero>/`.
+- Nella consegna all'utente e nella descrizione della PR proporre sempre i link
+  di visualizzazione: l'anteprima della PR, ogni pagina modificata al suo interno
+  (`/pr-preview/pr-<numero>/<file>.html`) e l'elenco `/pr-preview/`.
+- Ricavare l'indirizzo base dal commento automatico del workflow o dall'URL
+  GitHub Pages della repository, senza inventarlo. Se l'anteprima non è ancora
+  pubblicata o il workflow non è riuscito, dichiararlo e indicare il link atteso.
+- Quando possibile aprire l'anteprima e riportare nella PR cosa è stato
+  controllato; un link proposto non equivale a una verifica eseguita.
+- Dopo nuovi commit l'anteprima si aggiorna allo stesso indirizzo: segnalare
+  all'utente che può ricontrollarla e indicare la HEAD SHA mostrata nel commento.
+- L'anteprima serve a decidere se la modifica piace: non sostituisce le verifiche
+  descritte sopra e non autorizza il merge, che resta riservato al proprietario.
+
 ## Coda e revisione finale
 
 Il proprietario gestisce la coda e verifica diff, comportamento, errori, sicurezza,
