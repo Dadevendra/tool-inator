@@ -34,7 +34,7 @@
     if (!configured) status.textContent = 'Invio in attivazione. Puoi preparare il testo; il servizio di ricezione deve ancora essere configurato.';
     const entry = {mount() {
       widget = window.turnstile.render(form.querySelector('.request-captcha'), {
-        sitekey: config.turnstileSiteKey, action: 'request-inator', size: 'flexible',
+        sitekey: config.turnstileSiteKey, action: 'request-inator', size: 'compact',
         callback(value) { token = value; },
         'expired-callback'() { token = ''; },
         'error-callback'() { token = ''; status.textContent = 'Controllo anti-abuso non disponibile. Riprova tra poco.'; }

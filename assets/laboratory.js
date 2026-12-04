@@ -22,6 +22,15 @@
   const count = document.querySelectorAll('.tool-card[data-tool]').length;
   document.getElementById('toolCount').textContent = `${String(count).padStart(2, '0')} invenzioni attualmente disponibili`;
 
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href="#home"], a[href="#tools"]');
+    if (!active || !link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    // Avoid native fragment navigation moving focus after the Home render.
+    event.preventDefault();
+    history.pushState(null, '', link.getAttribute('href'));
+    render();
+  });
+
   function navigate(file, view = '') {
     const params = new URLSearchParams({tool: file});
     if (view) params.set('view', view.replace(/^#/, ''));
