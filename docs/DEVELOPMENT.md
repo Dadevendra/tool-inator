@@ -119,8 +119,8 @@ inventari di strumenti nelle regole o nei workflow. I file non committati non
 sono inclusi: per verificare una modifica occorre prima un commit sul branch.
 
 Non sono presenti test funzionali automatici del calcolatore o un linter.
-Il workflow Jekyll costruisce e pubblica il sito su push a `main` o avvio manuale;
-non esegue test funzionali e non è attivato dalle PR.
+Il workflow Pages pubblica i file statici su push a `main`, su avvio manuale o
+dopo un evento di una PR interna. I test funzionali si eseguono nel browser.
 Per modifiche all'applicazione, aprire la pagina e verificare:
 
 1. Homepage, collegamenti e navigazione di tutti gli strumenti coinvolti, senza errori nella console.
@@ -188,10 +188,10 @@ Funzionamento e limiti:
   completamento, `workflow_run` avvia il deploy dal branch predefinito. Il
   deploy ricava le PR aperte dall'API GitHub e i file dai riferimenti Git.
   Le modifiche a questo flusso diventano operative dopo il merge su `main`;
-- il contenuto delle PR viene estratto con `git archive` e costruito da Jekyll in
-  safe mode, in un job con permessi di sola lettura; nessuno script della PR viene
-  eseguito dal workflow. Deploy e commento usano job separati con i soli permessi
-  necessari;
+- il job in sola lettura seleziona HTML e asset dal commit con la stessa logica
+  del packaging. I file vengono caricati direttamente su Pages senza Jekyll. Una
+  PR con file statici non validi viene saltata con un avviso. Deploy e commento
+  usano job separati con i soli permessi necessari;
 - le PR provenienti da fork non generano anteprime, perché il loro contenuto
   verrebbe pubblicato sul dominio del sito senza revisione;
 - le anteprime sono pubbliche come il sito: non inserire dati riservati nelle PR;

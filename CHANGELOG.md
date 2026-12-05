@@ -39,6 +39,8 @@
 
 ### Fixed
 
+- Pubblicazione diretta dei file statici su GitHub Pages senza build Jekyll.
+
 - Aggiornamento automatico delle anteprime Pages compatibile con la policy GitHub
   sulle repository pubbliche, tramite `pull_request` e `workflow_run`.
 

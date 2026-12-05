@@ -10,8 +10,8 @@
 # deploy successivo. Il merge su main resta l'unico modo di aggiornare la radice.
 #
 # workflow_run gira nel contesto di main e consente il deploy su github-pages.
-# Il workflow non esegue codice delle PR: i file sono estratti con git archive
-# e passati a Jekyll in safe mode, in un job con soli permessi di lettura.
+# Il job con permessi di lettura copia i file statici dai commit Git.
+# Il codice di selezione proviene esclusivamente da main.
 # Le PR provenienti da fork sono escluse dalle anteprime.
 name: Deploy GitHub Pages con anteprime delle PR
 
@@ -64,10 +64,26 @@ jobs:
         run: |
           set -euo pipefail
           src="$GITHUB_WORKSPACE/site-src"
-          mkdir -p "$src/pr-preview"
+          stage_site() {
+            PYTHONPATH="$GITHUB_WORKSPACE/repo/tools" python - "$1" "$2" <<'PYTHON'
+          import sys
+          from pathlib import Path
 
-          # Radice del sito: contenuto committato di main, senza .git.
-          git -C repo archive --format=tar HEAD | tar -x -C "$src"
+          from build_release import collect_files
+
+          commit, output = sys.argv[1:]
+          _, files = collect_files(Path("repo"), commit)
+          if any(Path(name).parts[0] == "pr-preview" for name in files):
+              raise SystemExit("Il percorso pr-preview è riservato alle anteprime Pages.")
+          for name, content in files.items():
+              destination = Path(output) / name
+              destination.parent.mkdir(parents=True, exist_ok=True)
+              destination.write_bytes(content)
+          PYTHON
+          }
+
+          stage_site "$(git -C repo rev-parse HEAD)" "$src"
+          mkdir -p "$src/pr-preview"
 
           # PR aperte provenienti da questa repository.
           gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" \
@@ -82,10 +98,13 @@ jobs:
             git -C repo fetch --no-tags --depth=1 origin \
               "+refs/pull/$number/head:refs/remotes/pr/$number"
             sha=$(git -C repo rev-parse "refs/remotes/pr/$number")
-            previews+=("$number $sha")
             dest="$src/pr-preview/pr-$number"
-            mkdir -p "$dest"
-            git -C repo archive --format=tar "refs/remotes/pr/$number" | tar -x -C "$dest"
+            if ! stage_site "$sha" "$dest"; then
+              echo "::warning::Anteprima PR #$number saltata: file statici non validi."
+              rm -rf -- "$dest"
+              continue
+            fi
+            previews+=("$number $sha")
             safe_title=$(printf '%s' "$title" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/"/\&quot;/g')
             items+="<li><a href=\"./pr-$number/\">PR #$number</a> — $safe_title <code>${sha:0:12}</code></li>"
             echo "Anteprima PR #$number ($ref @ $sha)"
@@ -119,14 +138,10 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Build with Jekyll
-        uses: actions/jekyll-build-pages@v1
-        with:
-          source: ./site-src
-          destination: ./_site
-
-      - name: Upload artifact
+      - name: Upload static site
         uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site-src
 
   deploy:
     needs: build
