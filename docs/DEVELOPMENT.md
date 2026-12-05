@@ -178,14 +178,16 @@ Ogni PR aperta da un branch di questa repository viene pubblicata su GitHub Page
 in `/pr-preview/pr-<numero>/`, accanto al sito di `main`; l'elenco delle anteprime
 attive è in `/pr-preview/`. Il workflow commenta la PR con il link e lo aggiorna
 a ogni nuovo commit. Alla chiusura o al merge della PR il sito viene ricostruito
-senza quell'anteprima. Così si può provare una modifica nel browser senza
+senza quell'anteprima. Il commento già presente resta nello storico della PR. Così si può provare una modifica nel browser senza
 integrarla su `main`.
 
 Funzionamento e limiti:
 
-- il trigger `pull_request_target` esegue il workflow definito su `main`, quindi
-  modifiche al workflow stesso proposte in una PR non hanno effetto finché non
-  vengono integrate;
+- il workflow `pages-preview-signal.yml` riceve gli eventi `pull_request` delle
+  PR interne e termina senza checkout, artefatti o permessi GitHub. Dopo il
+  completamento, `workflow_run` avvia il deploy dal branch predefinito. Il
+  deploy ricava le PR aperte dall'API GitHub e i file dai riferimenti Git.
+  Le modifiche a questo flusso diventano operative dopo il merge su `main`;
 - il contenuto delle PR viene estratto con `git archive` e costruito da Jekyll in
   safe mode, in un job con permessi di sola lettura; nessuno script della PR viene
   eseguito dal workflow. Deploy e commento usano job separati con i soli permessi
@@ -200,7 +202,7 @@ Funzionamento e limiti:
 
 Prerequisito del proprietario: in **Settings > Pages > Build and deployment** la
 sorgente deve essere **GitHub Actions**. L'ambiente `github-pages` può restare
-limitato al branch predefinito, perché `pull_request_target` gira nel contesto
+limitato al branch predefinito, perché `workflow_run` gira nel contesto
 di `main`.
 
 ## Contributi e merge

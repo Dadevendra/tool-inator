@@ -9,8 +9,7 @@
 # delle PR aperte: le anteprime delle PR chiuse o integrate spariscono al
 # deploy successivo. Il merge su main resta l'unico modo di aggiornare la radice.
 #
-# Sicurezza: pull_request_target gira nel contesto di main (serve perché
-# l'ambiente github-pages accetta deploy solo dal branch predefinito).
+# workflow_run gira nel contesto di main e consente il deploy su github-pages.
 # Il workflow non esegue codice delle PR: i file sono estratti con git archive
 # e passati a Jekyll in safe mode, in un job con soli permessi di lettura.
 # Le PR provenienti da fork sono escluse dalle anteprime.
@@ -19,8 +18,9 @@ name: Deploy GitHub Pages con anteprime delle PR
 on:
   push:
     branches: ["main"]
-  pull_request_target:
-    types: [opened, reopened, synchronize, closed]
+  workflow_run:
+    workflows: ["Aggiornamento richiesto per le anteprime Pages"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -36,13 +36,17 @@ jobs:
   build:
     # Le PR da fork non generano anteprime né deploy.
     if: >-
-      github.event_name != 'pull_request_target' ||
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
       pull-requests: read
+    outputs:
+      previews: ${{ steps.assemble.outputs.previews }}
     steps:
       - name: Checkout main
         # v7.0.1 supports initializing and fetching SHA-256 repositories.
@@ -52,6 +56,7 @@ jobs:
           path: repo
 
       - name: Assemble site source
+        id: assemble
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -70,14 +75,14 @@ jobs:
                   | [.number, .head.sha, .head.ref, .title] | @tsv' > prs.tsv
 
           items=""
+          previews=()
           while IFS=$'\t' read -r number sha ref title; do
             [[ "$number" =~ ^[0-9]+$ ]] || continue
             [[ "$sha" =~ ^[0-9a-f]+$ ]] || continue
             git -C repo fetch --no-tags --depth=1 origin \
               "+refs/pull/$number/head:refs/remotes/pr/$number"
-            if [ "$(git -C repo rev-parse "refs/remotes/pr/$number")" != "$sha" ]; then
-              echo "::warning::PR #$number aggiornata durante la build; uso la HEAD scaricata."
-            fi
+            sha=$(git -C repo rev-parse "refs/remotes/pr/$number")
+            previews+=("$number $sha")
             dest="$src/pr-preview/pr-$number"
             mkdir -p "$dest"
             git -C repo archive --format=tar "refs/remotes/pr/$number" | tar -x -C "$dest"
@@ -85,6 +90,12 @@ jobs:
             items+="<li><a href=\"./pr-$number/\">PR #$number</a> — $safe_title <code>${sha:0:12}</code></li>"
             echo "Anteprima PR #$number ($ref @ $sha)"
           done < prs.tsv
+
+          {
+            echo "previews<<EOF"
+            printf '%s\n' "${previews[@]}"
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
 
           [ -n "$items" ] || items="<li>Nessuna anteprima attiva.</li>"
           cat > "$src/pr-preview/index.html" <<EOF
@@ -134,9 +145,8 @@ jobs:
         uses: actions/deploy-pages@v5
 
   comment:
-    # Commento con il link all'anteprima, aggiornato a ogni push e alla chiusura.
-    needs: deploy
-    if: github.event_name == 'pull_request_target'
+    needs: [build, deploy]
+    if: needs.build.outputs.previews != ''
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
@@ -145,32 +155,30 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_ACTION: ${{ github.event.action }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PREVIEWS: ${{ needs.build.outputs.previews }}
           PAGE_URL: ${{ needs.deploy.outputs.page_url }}
         shell: bash
         run: |
           set -euo pipefail
           marker="<!-- pr-preview-pages -->"
           base="${PAGE_URL%/}"
-          if [ "$PR_ACTION" = "closed" ]; then
-            body="$marker
-          🧹 Anteprima rimossa: la PR è stata chiusa."
-          else
+          while read -r number sha; do
+            [[ "$number" =~ ^[0-9]+$ && "$sha" =~ ^[0-9a-f]{64}$ ]] || continue
             body="$marker
           🔍 **Anteprima della PR su GitHub Pages**
 
-          - Anteprima: $base/pr-preview/pr-$PR_NUMBER/
+          - Anteprima: $base/pr-preview/pr-$number/
           - Tutte le anteprime: $base/pr-preview/
-          - Commit: \`$HEAD_SHA\`
+          - Commit: \`$sha\`
 
-          L'anteprima non modifica \`main\` e viene rimossa alla chiusura della PR."
-          fi
-          id=$(gh api --paginate "repos/$REPO/issues/$PR_NUMBER/comments" \
-            --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n1)
-          if [ -n "$id" ]; then
-            gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" > /dev/null
-          else
-            gh api "repos/$REPO/issues/$PR_NUMBER/comments" -f body="$body" > /dev/null
-          fi
+          L'anteprima è disponibile finché la PR rimane aperta."
+            comment=$(gh api --paginate "repos/$REPO/issues/$number/comments" \
+              --jq ".[] | select(.user.login == \"github-actions[bot]\" and
+                    (.body | startswith(\"$marker\"))) | {id, body} | tostring" | sed -n '1p')
+            if [ -z "$comment" ]; then
+              gh api "repos/$REPO/issues/$number/comments" -f body="$body" > /dev/null
+            elif [ "$(jq -r '.body' <<< "$comment")" != "$body" ]; then
+              id=$(jq -r '.id' <<< "$comment")
+              gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" > /dev/null
+            fi
+          done <<< "$PREVIEWS"
