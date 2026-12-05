@@ -178,7 +178,7 @@ Ogni PR aperta da un branch di questa repository viene pubblicata su GitHub Page
 in `/pr-preview/pr-<numero>/`, accanto al sito di `main`; l'elenco delle anteprime
 attive è in `/pr-preview/`. Il workflow commenta la PR con il link e lo aggiorna
 a ogni nuovo commit. Alla chiusura o al merge della PR il sito viene ricostruito
-senza quell'anteprima. Il commento già presente resta nello storico della PR. Così si può provare una modifica nel browser senza
+senza quell'anteprima. Il commento della PR viene aggiornato per indicare la rimozione. Così si può provare una modifica nel browser senza
 integrarla su `main`.
 
 Funzionamento e limiti:

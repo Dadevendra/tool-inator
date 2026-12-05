@@ -161,7 +161,7 @@ jobs:
 
   comment:
     needs: [build, deploy]
-    if: needs.build.outputs.previews != ''
+    if: needs.build.outputs.previews != '' || github.event_name == 'workflow_run'
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
@@ -171,12 +171,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PREVIEWS: ${{ needs.build.outputs.previews }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           PAGE_URL: ${{ needs.deploy.outputs.page_url }}
         shell: bash
         run: |
           set -euo pipefail
           marker="<!-- pr-preview-pages -->"
           base="${PAGE_URL%/}"
+          preview_comment() {
+            gh api --paginate "repos/$REPO/issues/$1/comments" \
+              --jq ".[] | select(.user.login == \"github-actions[bot]\" and
+                    (.body | startswith(\"$marker\"))) | {id, body} | tostring" | sed -n '1p'
+          }
+
           while read -r number sha; do
             [[ "$number" =~ ^[0-9]+$ && "$sha" =~ ^[0-9a-f]{64}$ ]] || continue
             body="$marker
@@ -187,9 +194,7 @@ jobs:
           - Commit: \`$sha\`
 
           L'anteprima è disponibile finché la PR rimane aperta."
-            comment=$(gh api --paginate "repos/$REPO/issues/$number/comments" \
-              --jq ".[] | select(.user.login == \"github-actions[bot]\" and
-                    (.body | startswith(\"$marker\"))) | {id, body} | tostring" | sed -n '1p')
+            comment=$(preview_comment "$number")
             if [ -z "$comment" ]; then
               gh api "repos/$REPO/issues/$number/comments" -f body="$body" > /dev/null
             elif [ "$(jq -r '.body' <<< "$comment")" != "$body" ]; then
@@ -197,3 +202,24 @@ jobs:
               gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" > /dev/null
             fi
           done <<< "$PREVIEWS"
+
+          # Una PR già chiusa può condividere il branch con una nuova PR.
+          # Aggiorniamo solo i commenti esistenti delle PR chiuse assenti dal deploy.
+          if [ -n "$HEAD_BRANCH" ]; then
+            gh api --method GET --paginate "repos/$REPO/pulls" \
+              -f state=closed -f "head=${REPO%%/*}:$HEAD_BRANCH" -f per_page=100 \
+              --jq '.[] | .number' > closed-prs.txt
+            while read -r number; do
+              [[ "$number" =~ ^[0-9]+$ ]] || continue
+              if [[ "$PREVIEWS" =~ (^|[[:space:]])$number[[:blank:]] ]]; then
+                continue
+              fi
+              comment=$(preview_comment "$number")
+              body="$marker
+          🧹 Anteprima rimossa da GitHub Pages dopo la chiusura della PR."
+              if [ -n "$comment" ] && [ "$(jq -r '.body' <<< "$comment")" != "$body" ]; then
+                id=$(jq -r '.id' <<< "$comment")
+                gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" > /dev/null
+              fi
+            done < closed-prs.txt
+          fi
