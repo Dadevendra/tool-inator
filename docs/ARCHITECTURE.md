@@ -49,7 +49,7 @@ cambia componenti principali, interfacce, storage o confini di sicurezza.
 
 ## Verifiche e operatività
 
-Il workflow `.github/workflows/jekyll-gh-pages.yml` costruisce con Jekyll e
+Il workflow `.github/workflows/jekyll-gh-pages.yml` prepara i file statici e
 pubblica su GitHub Pages su push a `main`, avvio manuale ed eventi delle PR
 (apertura, nuovi commit, riapertura, chiusura). Ogni run ricostruisce l'intero
 sito: `main` in radice e la HEAD di ogni PR aperta dalla repository in

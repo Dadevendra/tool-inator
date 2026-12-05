@@ -119,8 +119,8 @@ inventari di strumenti nelle regole o nei workflow. I file non committati non
 sono inclusi: per verificare una modifica occorre prima un commit sul branch.
 
 Non sono presenti test funzionali automatici del calcolatore o un linter.
-Il workflow Jekyll costruisce e pubblica il sito su push a `main` o avvio manuale;
-non esegue test funzionali e non è attivato dalle PR.
+Il workflow Pages pubblica i file statici su push a `main`, su avvio manuale o
+dopo un evento di una PR interna. I test funzionali si eseguono nel browser.
 Per modifiche all'applicazione, aprire la pagina e verificare:
 
 1. Homepage, collegamenti e navigazione di tutti gli strumenti coinvolti, senza errori nella console.
@@ -178,18 +178,20 @@ Ogni PR aperta da un branch di questa repository viene pubblicata su GitHub Page
 in `/pr-preview/pr-<numero>/`, accanto al sito di `main`; l'elenco delle anteprime
 attive è in `/pr-preview/`. Il workflow commenta la PR con il link e lo aggiorna
 a ogni nuovo commit. Alla chiusura o al merge della PR il sito viene ricostruito
-senza quell'anteprima. Così si può provare una modifica nel browser senza
+senza quell'anteprima. Il commento della PR viene aggiornato per indicare la rimozione. Così si può provare una modifica nel browser senza
 integrarla su `main`.
 
 Funzionamento e limiti:
 
-- il trigger `pull_request_target` esegue il workflow definito su `main`, quindi
-  modifiche al workflow stesso proposte in una PR non hanno effetto finché non
-  vengono integrate;
-- il contenuto delle PR viene estratto con `git archive` e costruito da Jekyll in
-  safe mode, in un job con permessi di sola lettura; nessuno script della PR viene
-  eseguito dal workflow. Deploy e commento usano job separati con i soli permessi
-  necessari;
+- il workflow `pages-preview-signal.yml` riceve gli eventi `pull_request` delle
+  PR interne e termina senza checkout, artefatti o permessi GitHub. Dopo il
+  completamento, `workflow_run` avvia il deploy dal branch predefinito. Il
+  deploy ricava le PR aperte dall'API GitHub e i file dai riferimenti Git.
+  Le modifiche a questo flusso diventano operative dopo il merge su `main`;
+- il job in sola lettura seleziona HTML e asset dal commit con la stessa logica
+  del packaging. I file vengono caricati direttamente su Pages senza Jekyll. Una
+  PR con file statici non validi viene saltata con un avviso. Deploy e commento
+  usano job separati con i soli permessi necessari;
 - le PR provenienti da fork non generano anteprime, perché il loro contenuto
   verrebbe pubblicato sul dominio del sito senza revisione;
 - le anteprime sono pubbliche come il sito: non inserire dati riservati nelle PR;
@@ -200,7 +202,7 @@ Funzionamento e limiti:
 
 Prerequisito del proprietario: in **Settings > Pages > Build and deployment** la
 sorgente deve essere **GitHub Actions**. L'ambiente `github-pages` può restare
-limitato al branch predefinito, perché `pull_request_target` gira nel contesto
+limitato al branch predefinito, perché `workflow_run` gira nel contesto
 di `main`.
 
 ## Contributi e merge
