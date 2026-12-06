@@ -7,6 +7,8 @@
 <meta name="description" content="Crea QR code personalizzati per link, testi, Wi-Fi, email, telefono e WhatsApp.">
 <title>Forgia-inator</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="./assets/tool-navigation.css">
+<script src="./assets/tool-navigation.js" defer></script>
 <style>
 /* Layout: anteprima grande a destra con alone colorato, pannelli di controllo a sinistra; su telefono l'anteprima passa in alto. */
 :root {
@@ -61,6 +63,7 @@
 
 * { box-sizing: border-box; }
 body {
+  margin: 0;
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-body);
@@ -242,6 +245,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .8; }
 </head>
 <body>
 <div class="wrap">
+  <a class="lab-home" data-lab-home href="./index.html#home">← Tool-inator</a>
   <div class="brand"><i aria-hidden="true"></i>Forgia-inator</div>
   <h1>QR code <span>con il tuo stile</span></h1>
   <p class="lead">Scrivi un link o un testo, scegli forme e colori, aggiungi il tuo logo e scarica in PNG, JPG o SVG.</p>
