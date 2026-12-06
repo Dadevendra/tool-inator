@@ -18,9 +18,13 @@ Utility web per calcolare date, orari e durate. La raccolta segue la convenzione
 
 Spelling-inator compita il testo in tempo reale usando quattro modalità, italiano, spagnolo, francese e NATO/ICAO. Supporta numeri, simboli e caratteri accentati, traduce le etichette dell'interfaccia in base alla modalità selezionata e copia i risultati in testo semplice.
 
+## Forgia-inator
+
+Forgia-inator genera QR code per link o testo libero, Wi-Fi, email, telefono e WhatsApp. Offre sei stili per i moduli, varianti per gli angoli, preset cromatici e colori personalizzati, sfumature, logo centrale e quattro livelli di correzione degli errori. Il risultato può essere esportato in PNG, JPG o SVG. La generazione avviene nel browser tramite `qr-code-styling` 1.8.4, caricata da jsDelivr; i font Inter e Space Grotesk sono caricati da Google Fonts. I dati inseriti e l'immagine del logo restano nella pagina e non vengono inviati a un backend applicativo.
+
 ## Avvio
 
-Aprire `Crono-inator.html` oppure `Spelling-inator.html` in un browser con JavaScript abilitato. Non sono necessari installazione di pacchetti, compilazione o backend.
+Aprire `Crono-inator.html`, `Spelling-inator.html` oppure `Forgia-inator.html` in un browser con JavaScript abilitato. Non sono necessari installazione di pacchetti, compilazione o backend. Forgia-inator richiede una connessione per caricare la libreria QR e i font esterni.
 
 Per lo sviluppo è possibile usare un server HTTP locale. Dalla cartella della
 repository, con Python 3 disponibile:
@@ -49,6 +53,7 @@ packaging descritti sotto.
 | --- | --- |
 | `Crono-inator.html` | Interfaccia, stili e logica del calcolatore. |
 | `Spelling-inator.html` | Interfaccia, stili e logica della compitazione. |
+| `Forgia-inator.html` | Interfaccia, stili e logica per creare ed esportare QR code. |
 | `index.html` | Homepage della raccolta di strumenti. |
 | `.github/workflows/jekyll-gh-pages.yml` | Build e deploy Pages di `main` e delle anteprime delle PR. |
 | `.github/workflows/release.yml` | Check del packaging e preparazione manuale degli artefatti. |
@@ -78,6 +83,9 @@ packaging descritti sotto.
   pagine per mantenerle autonome: aggiornarlo in modo coerente.
 - I calcoli vengono eseguiti nel browser. Salvo nella scheda Fusi orari, usano il
   fuso orario del dispositivo.
+- Forgia-inator carica `qr-code-styling` 1.8.4 da jsDelivr e i font da Google Fonts;
+  senza connessione la libreria QR potrebbe non essere disponibile. Il contenuto
+  del QR e il logo vengono elaborati nella pagina, senza backend applicativo.
 - I giorni di calendario e le ore effettivamente trascorse hanno significati
   diversi durante i cambi di ora legale: questa distinzione è presente nel codice.
 - Il foglio di stile carica i font IBM Plex da Google Fonts; sono definiti anche
@@ -143,6 +151,7 @@ Per modifiche all'applicazione, aprire la pagina e verificare:
    Controllare messaggi del modulo, mancata configurazione, CAPTCHA non disponibile,
    invio valido, errori del servizio, retry senza doppioni e conferma con URL reale della PR.
 2. Modalità previste dallo strumento, caratteri speciali, input vuoto, copia dei risultati e persistenza, se presenti.
+3. Per Forgia-inator, verificare tutti i cinque tipi di contenuto, le opzioni di forma e colore, il caricamento/rimozione del logo, l'avviso sul contrasto e i download PNG, JPG e SVG, con e senza logo.
 3. Le funzioni coinvolte dalla modifica, includendo campi vuoti e valori non validi.
 4. I casi pertinenti di fine mese, anni bisestili e cambio dell'ora legale, se si
    modificano i calcoli temporali.
