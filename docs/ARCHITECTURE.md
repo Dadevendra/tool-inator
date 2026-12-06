@@ -2,7 +2,7 @@
 
 ## Scopo e confini
 
-Il progetto contiene due strumenti statici, Crono-inator per date, orari e durate e Spelling-inator per compitare testi. L'utente apre `Crono-inator.html` o `Spelling-inator.html` direttamente nel browser o tramite un server HTTP che serve i file. Il server locale non elabora i calcoli. La homepage `index.html` rimanda a entrambi tramite collegamenti relativi.
+Il progetto contiene tre strumenti statici: Crono-inator per date, orari e durate, Spelling-inator per compitare testi e Forgia-inator per creare QR code personalizzati. L'utente apre i rispettivi file HTML direttamente nel browser o tramite un server HTTP che serve i file. Il server locale non elabora i calcoli o i contenuti. La homepage `index.html` rimanda agli strumenti tramite collegamenti relativi.
 
 ## Componenti e flusso
 
@@ -10,12 +10,15 @@ Il progetto contiene due strumenti statici, Crono-inator per date, orari e durat
 | --- | --- |
 | `Crono-inator.html` | Input, risultati, sette schede e barre di avanzamento temporale. |
 | `Spelling-inator.html` | Input testuale, selezione di quattro alfabeti, risultati e copia. |
+| `Forgia-inator.html` | Contenuto QR, forme, colori, logo, anteprima e download PNG/JPG/SVG. |
 | `index.html` | Homepage, navigazione verso gli strumenti e indicazione/copia del fuso locale attuale. |
-| CSS incorporato | Layout responsive e presentazione dei due strumenti. |
+| CSS incorporato | Layout responsive e presentazione degli strumenti. |
 | JavaScript di Crono-inator | Calcoli, festività, conversioni, navigazione tramite hash, orologio e barre live. |
 | JavaScript di Spelling-inator | Conversione del testo in lettere compitate, localizzazione delle etichette e copia negli appunti. |
-| API del browser | `Date`, `Intl`, DOM, clipboard e preferenza del tema. |
+| JavaScript di Forgia-inator | Composizione dei payload QR, personalizzazione grafica, anteprima, gestione locale del logo e generazione dei file scaricabili. |
+| API del browser | `Date`, `Intl`, DOM, clipboard, canvas, `FileReader`, `Blob` e URL object per i file scaricabili. |
 | Google Fonts | Caricamento dei font; sono presenti caratteri di ripiego. |
+| jsDelivr | Distribuisce la libreria `qr-code-styling` usata da Forgia-inator per generare i QR code. |
 
 Gli eventi degli input avviano i calcoli nel browser e aggiornano il DOM. Gli
 intervalli di calendario e il tempo effettivamente trascorso sono trattati in
@@ -33,7 +36,7 @@ La copia usa la clipboard con selezione manuale come ripiego.
 
 ## Persistenza e interfacce
 
-La preferenza del tema di Crono-inator è conservata in `localStorage` con chiave `calcdate-theme`; Spelling-inator conserva la modalità linguistica con chiave `spell-mode`. Non c'è un database o un'API applicativa remota. L'hash dell'URL
+La preferenza del tema di Crono-inator è conservata in `localStorage` con chiave `calcdate-theme`; Spelling-inator conserva la modalità linguistica con chiave `spell-mode`. Forgia-inator non persiste i contenuti o i loghi caricati tra una sessione e l'altra. Non c'è un database o un'API applicativa remota. L'hash dell'URL
 identifica la scheda di Crono-inator; `Crono-inator.html` e `Spelling-inator.html` sono i due entry point da preservare.
 
 ## Scelta del file singolo
