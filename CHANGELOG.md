@@ -4,6 +4,7 @@
 
 ### Added
 
+- Aggiunto Forgia-inator per creare QR code personalizzati per link, testi, Wi-Fi, email, telefono e WhatsApp, con logo e download PNG/JPG/SVG.
 - Aggiunto Spelling-inator, con alfabeti italiano, spagnolo, francese e NATO/ICAO.
 
 - Fuso locale attuale visibile subito nello stato della homepage e nella testata
@@ -26,6 +27,7 @@
 
 ### Changed
 
+- Resi i download di Forgia-inator indipendenti dall'ambiente di origine, usando le API standard del browser.
 - Aggiornato Spelling-inator alla v2.2, con palette cromatica per lingua, lettere su tessere e animazione di comparsa.
 
 - README integrato con stato del progetto, avvio, limiti dei test e link di governance.
