@@ -153,9 +153,9 @@ Per modifiche all'applicazione, aprire la pagina e verificare:
 2. Modalità previste dallo strumento, caratteri speciali, input vuoto, copia dei risultati e persistenza, se presenti.
 3. Per Forgia-inator, verificare tutti i cinque tipi di contenuto, le opzioni di forma e colore, il caricamento/rimozione del logo, l'avviso sul contrasto e i download PNG, JPG e SVG, con e senza logo.
 4. Le funzioni coinvolte dalla modifica, includendo campi vuoti e valori non validi.
-4. I casi pertinenti di fine mese, anni bisestili e cambio dell'ora legale, se si
+5. I casi pertinenti di fine mese, anni bisestili e cambio dell'ora legale, se si
    modificano i calcoli temporali.
-5. Leggibilità su schermo desktop e su una finestra stretta, se si modifica l'interfaccia.
+6. Leggibilità su schermo desktop e su una finestra stretta, se si modifica l'interfaccia.
 
 Per il fuso attuale, controllare entrambe le pagine e la copia da tastiera:
 `Europe/Rome` in inverno/estate (`CET`, `UTC+01:00` / `CEST`, `UTC+02:00`),
