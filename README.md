@@ -1,7 +1,7 @@
 # Tool-inator
 
-Tool-inator è una raccolta di strumenti web statici. Contiene **Crono-inator**, per date, orari e durate, **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue, e **Forgia-inator**, per creare QR code personalizzati.
-I calcoli e le elaborazioni applicative avvengono nel browser. Forgia-inator carica la libreria QR da jsDelivr e i font da Google Fonts. La homepage contiene
+Tool-inator è una raccolta di strumenti web statici. Contiene **Crono-inator**, per date, orari e durate, **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue, e **Qreator-inator**, per creare QR code personalizzati.
+I calcoli e le elaborazioni applicative avvengono nel browser. Qreator-inator carica la libreria QR da jsDelivr e i font da Google Fonts. La homepage contiene
 gli strumenti senza cambiare pagina, con ritorno alla Home, cronologia
 Indietro/Avanti e conservazione degli input nella sessione. In fondo si trova
 **Request-inator**, per proporre nuove funzioni senza account GitHub.
@@ -43,9 +43,9 @@ Sette funzioni, una per scheda, raccolte dentro Crono-inator. La scheda attiva f
 
 Spelling-inator trasforma il testo digitato in una sequenza di lettere e relative parole di riferimento, aggiornando i risultati in tempo reale. Supporta quattro modalità: alfabeto italiano, alfabeto telefonico spagnolo, alfabeto tradizionale francese e alfabeto NATO/ICAO. Gestisce anche numeri, simboli e lettere accentate, adatta le etichette dell'interfaccia alla lingua selezionata e permette di copiare il risultato in testo semplice.
 
-## Forgia-inator
+## Qreator-inator
 
-Forgia-inator crea QR code personalizzati per link o testo libero, reti Wi-Fi, email, numeri di telefono e WhatsApp. Permette di scegliere la forma dei moduli e degli angoli, applicare combinazioni di colori o sfumature, aggiungere un logo centrale e impostare il livello di correzione degli errori. Controlla il contrasto tra moduli e sfondo e consente di scaricare il risultato in PNG, JPG o SVG.
+Qreator-inator crea QR code personalizzati per link o testo libero, reti Wi-Fi, email, numeri di telefono e WhatsApp. Permette di scegliere la forma dei moduli e degli angoli, applicare combinazioni di colori o sfumature, aggiungere un logo centrale e impostare il livello di correzione degli errori. Controlla il contrasto tra moduli e sfondo e consente di scaricare il risultato in PNG, JPG o SVG.
 
 ### Barre di avanzamento di Crono-inator
 
@@ -64,7 +64,7 @@ Apri `index.html` e seleziona uno strumento: si carica all'interno della raccolt
 Il logo **Tool-inator** torna al catalogo mantenendo gli input; i comandi Indietro/Avanti del
 browser funzionano anche fra le schede interne. Puoi condividere l'URL dell'index
 con lo strumento e la scheda selezionati. Un reload ricrea gli input iniziali.
-I file HTML degli strumenti restano apribili direttamente, con un link Home. `Forgia-inator.html` richiede una connessione per caricare la libreria QR e i font esterni.
+I file HTML degli strumenti restano apribili direttamente, con un link Home. `Qreator-inator.html` richiede una connessione per caricare la libreria QR e i font esterni.
 Conservare la directory `assets/` accanto agli HTML, anche quando si usa `file://`.
 
 Per i pacchetti versionati, quando pubblicati nella sezione **Releases**, scaricare
@@ -158,7 +158,7 @@ ha permessi di sola lettura sui contenuti e non pubblica release.
 | --- | --- |
 | `Crono-inator.html` | Calcolatore di date, orari e durate. |
 | `Spelling-inator.html` | Compitazione del testo con quattro alfabeti. |
-| `Forgia-inator.html` | Creazione e personalizzazione di QR code. |
+| `Qreator-inator.html` | Creazione e personalizzazione di QR code. |
 | `Request-inator.html` | Modulo richieste, disponibile anche in fondo alla homepage. |
 | `index.html` | Homepage, contenitore degli strumenti e navigazione senza cambio pagina. |
 | `assets/` | Navigazione, modulo, stili e sola configurazione pubblica della ricezione. |
