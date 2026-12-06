@@ -4,7 +4,7 @@
 
 La homepage `index.html` contiene gli strumenti in iframe caricati al primo uso,
 con ritorno tramite il logo e cronologia del browser. Il catalogo è ricavato dai suoi link `data-tool`.
-Crono-inator e Spelling-inator restano documenti apribili direttamente; Request-inator
+Crono-inator, Spelling-inator e Forgia-inator restano documenti apribili direttamente; Request-inator
 condivide il modulo compatto con la sezione espandibile in fondo alla homepage. I calcoli sono locali.
 Solo l'invio delle richieste richiede il nuovo servizio separato, predisposto e
 disabilitato fino alla configurazione del proprietario.
@@ -15,15 +15,18 @@ disabilitato fino alla configurazione del proprietario.
 | --- | --- |
 | `Crono-inator.html` | Input, risultati, sette schede e barre di avanzamento temporale. |
 | `Spelling-inator.html` | Input testuale, selezione di quattro alfabeti, risultati e copia. |
+| `Forgia-inator.html` | Contenuto QR, forme, colori, logo, anteprima e download PNG/JPG/SVG. |
 | `index.html` | Homepage, contenitore degli strumenti e indicazione/copia del fuso locale attuale. |
 | `assets/laboratory.js` e `tool-navigation.js` | Frame conservati, Home, routing, schede interne e messaggi verificati per finestra/origine. |
 | `assets/request-form.*` e `Request-inator.html` | Modulo pubblico condiviso e relativo entry point autonomo. |
 | `server/request-inator/` | Worker, quote/idempotenza persistenti, triage e creazione issue; nessun deploy automatico. |
-| CSS incorporato | Layout responsive e presentazione dei due strumenti. |
+| CSS incorporato | Layout responsive e presentazione degli strumenti. |
 | JavaScript di Crono-inator | Calcoli, festività, conversioni, navigazione tramite hash, orologio e barre live. |
 | JavaScript di Spelling-inator | Conversione del testo in lettere compitate, localizzazione delle etichette e copia negli appunti. |
-| API del browser | `Date`, `Intl`, DOM, clipboard e preferenza del tema. |
+| JavaScript di Forgia-inator | Composizione dei payload QR, personalizzazione grafica, anteprima, gestione locale del logo e generazione dei file scaricabili. |
+| API del browser | `Date`, `Intl`, DOM, clipboard, canvas, `FileReader`, `Blob` e URL object per i file scaricabili. |
 | Google Fonts | Caricamento dei font; sono presenti caratteri di ripiego. |
+| jsDelivr | Distribuisce la libreria `qr-code-styling` usata da Forgia-inator per generare i QR code. |
 
 Gli eventi degli input avviano i calcoli nel browser e aggiornano il DOM. Gli
 intervalli di calendario e il tempo effettivamente trascorso sono trattati in
@@ -41,7 +44,7 @@ La copia usa la clipboard con selezione manuale come ripiego.
 
 ## Persistenza e interfacce
 
-La preferenza del tema di Crono-inator è conservata in `localStorage` con chiave `calcdate-theme`; Spelling-inator conserva la modalità linguistica con chiave `spell-mode`. I calcolatori non usano API remote. Nell'index l'hash identifica strumento e
+La preferenza del tema di Crono-inator è conservata in `localStorage` con chiave `calcdate-theme`; Spelling-inator conserva la modalità linguistica con chiave `spell-mode`. I calcolatori non inviano i dati inseriti a API applicative remote. Forgia-inator carica la libreria QR da jsDelivr, ma genera i codici nel browser e non persiste contenuti o loghi. Nell'index l'hash identifica strumento e
 scheda interna; gli iframe conservano gli input tornando alla Home, fino a reload
 o chiusura della pagina. Gli entry point diretti restano disponibili.
 
