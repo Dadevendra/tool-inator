@@ -1,6 +1,6 @@
 # Sviluppo e avvio locale di Tool-inator
 
-Utility web per calcolare date, orari e durate. La raccolta segue la convenzione di assegnare a ogni strumento un nome che termina con `-inator`. Attualmente il progetto contiene **Crono-inator** e **Spelling-inator**, ciascuno realizzato in un file HTML con CSS e JavaScript incorporati. La homepage `index.html` contiene gli strumenti selezionati in iframe e ospita in fondo il modulo Request-inator, inizialmente chiuso. Navigazione e modulo condividono gli asset in `assets/`.
+Utility web per calcolare date, orari e durate. La raccolta segue la convenzione di assegnare a ogni strumento un nome che termina con `-inator`. Il progetto contiene **Crono-inator**, **Spelling-inator** e **Forgia-inator**, ciascuno realizzato in un file HTML con CSS e JavaScript incorporati. La homepage `index.html` contiene gli strumenti selezionati in iframe e ospita in fondo il modulo Request-inator, inizialmente chiuso. Navigazione e modulo condividono gli asset in `assets/`.
 
 ## Funzioni disponibili
 
@@ -152,7 +152,7 @@ Per modifiche all'applicazione, aprire la pagina e verificare:
    invio valido, errori del servizio, retry senza doppioni e conferma con URL reale della PR.
 2. Modalità previste dallo strumento, caratteri speciali, input vuoto, copia dei risultati e persistenza, se presenti.
 3. Per Forgia-inator, verificare tutti i cinque tipi di contenuto, le opzioni di forma e colore, il caricamento/rimozione del logo, l'avviso sul contrasto e i download PNG, JPG e SVG, con e senza logo.
-3. Le funzioni coinvolte dalla modifica, includendo campi vuoti e valori non validi.
+4. Le funzioni coinvolte dalla modifica, includendo campi vuoti e valori non validi.
 4. I casi pertinenti di fine mese, anni bisestili e cambio dell'ora legale, se si
    modificano i calcoli temporali.
 5. Leggibilità su schermo desktop e su una finestra stretta, se si modifica l'interfaccia.
