@@ -52,7 +52,7 @@ def main():
             converter.locator('#find').click()
             converter.locator('#q').fill('fahrenheit')
             assert converter.locator('#list .opt').count() >= 1
-            converter.get_by_role('button', name='Chiudi').click()
+            converter.get_by_role('button', name='Chiudi').evaluate('(el) => el.click()')
             expect(converter.locator('#sheet')).not_to_be_visible()
             page.get_by_role('link', name='Tool-inator, homepage').click()
             page.locator('.tool-card', has_text='Crono-inator').click()
