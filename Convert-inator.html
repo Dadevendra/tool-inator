@@ -7,8 +7,6 @@
 <meta name="description" content="Converti oltre 40 grandezze e unità di misura, dalle misure quotidiane alle unità tecniche e digitali.">
 <title>Convert-inator</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
-<link rel="stylesheet" href="./assets/tool-navigation.css">
-<script src="./assets/tool-navigation.js" defer></script>
 <style>
 /* telefono: una colonna con fogli a scomparsa; desktop: griglia categorie + banco di conversione.
    Ogni famiglia di grandezze ha la sua tinta (--h). */
@@ -96,10 +94,12 @@ dialog::backdrop{background:#05090daa}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 html[data-lab-embedded] body{padding:0}
 .tool-home{max-width:1080px;margin:0 auto}
+.lab-home{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:12px;color:var(--mut);text-decoration:none;font-size:13px;font-weight:600}
+.lab-home:hover{color:var(--fg);border-color:hsl(var(--h) var(--s) var(--l))}
 </style>
 </head>
 <body>
-<div class="tool-home"><a class="lab-home" data-lab-home href="./index.html#tools">← Tool-inator</a></div>
+<div class="tool-home"><a class="lab-home" href="./index.html#tools">← Tool-inator</a></div>
 <svg hidden><symbol id="i-s" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-w" viewBox="0 0 24 24"><path d="M8 4v16m0 0-4-4m4 4 4-4M16 20V4m0 0-4 4m4-4 4 4"/></symbol><symbol id="i-c" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol></svg>
 <div class="app">
 <header><h1>Convert-inator</h1><button class="icon" id="find" aria-label="Cerca un'unità"><svg><use href="#i-s"/></svg></button></header>
