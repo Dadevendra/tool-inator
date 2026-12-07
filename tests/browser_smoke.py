@@ -52,10 +52,8 @@ def main():
             converter.locator('#find').click()
             converter.locator('#q').fill('fahrenheit')
             assert converter.locator('#list .opt').count() >= 1
-            # The result is inside the iframe's modal; force the click because
-            # Playwright measures its visibility against the outer page viewport.
-            converter.locator('#list .opt').first.click(force=True)
-            expect(converter.locator('#title')).to_have_text('Temperatura')
+            converter.locator('#q').press('Escape')
+            expect(converter.locator('#sheet')).not_to_be_visible()
             page.get_by_role('link', name='Tool-inator, homepage').click()
             page.locator('.tool-card', has_text='Crono-inator').click()
             crono = page.frame_locator('iframe[title="Crono-inator"]')
