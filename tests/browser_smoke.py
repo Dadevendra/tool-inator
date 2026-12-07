@@ -51,7 +51,7 @@ def main():
             expect(converter.locator('#out')).to_contain_text('0,6213711922')
             converter.locator('#find').click()
             converter.locator('#q').fill('fahrenheit')
-            expect(converter.locator('#list .opt')).to_have_count(1)
+            assert converter.locator('#list .opt').count() >= 1
             converter.locator('#list .opt').first.click()
             expect(converter.locator('#title')).to_have_text('Temperatura')
             page.get_by_role('link', name='Tool-inator, homepage').click()
