@@ -1,6 +1,6 @@
 # Tool-inator
 
-Tool-inator è una raccolta di strumenti web statici. Al momento contiene **Crono-inator**, per date, orari e durate, e **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue.
+Tool-inator è una raccolta di strumenti web statici. Al momento contiene **Crono-inator**, per date, orari e durate, **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue, e **Convert-inator**, per convertire oltre 40 grandezze e unità di misura.
 Entrambi si aprono direttamente nel browser: niente installazione e niente server. I calcoli e le elaborazioni avvengono localmente.
 
 La homepage rimanda anche a tre strumenti che hanno un repository proprio e non fanno parte dei file di questa raccolta:
@@ -48,6 +48,10 @@ Sette funzioni, una per scheda, raccolte dentro Crono-inator. La scheda attiva f
 
 Spelling-inator trasforma il testo digitato in una sequenza di lettere e relative parole di riferimento, aggiornando i risultati in tempo reale. Supporta quattro modalità: alfabeto italiano, alfabeto telefonico spagnolo, alfabeto tradizionale francese e alfabeto NATO/ICAO. Gestisce anche numeri, simboli e lettere accentate, adatta le etichette dell'interfaccia alla lingua selezionata e permette di copiare il risultato in testo semplice.
 
+## Convert-inator
+
+Convert-inator converte oltre 40 grandezze, tra cui lunghezza, area, volume, massa, tempo, temperatura, velocità, pressione, energia, potenza, dati digitali, grandezze elettriche e basi numeriche. Le conversioni sono aggiornate in tempo reale, con risultati per tutte le unità della categoria, ricerca delle unità e selezione rapida delle unità di partenza e arrivo. Il righello interattivo permette di regolare il valore trascinando e conserva una breve inerzia allo scorrimento al rilascio.
+
 ### Barre di avanzamento di Crono-inator
 
 In testa alla pagina, quanto è passato dell'anno in corso: percentuale a quattro
@@ -61,7 +65,7 @@ giorni del cambio dell'ora tornano da soli: il primo trimestre 2024 dura
 
 ## Come si usa
 
-Apri `Crono-inator.html` per date e orari oppure `Spelling-inator.html` per compitare un testo. Entrambi funzionano direttamente nel browser.
+Apri `Crono-inator.html` per date e orari, `Spelling-inator.html` per compitare un testo oppure `Convert-inator.html` per convertire unità di misura. Tutti funzionano direttamente nel browser.
 
 Per i pacchetti versionati, quando pubblicati nella sezione **Releases**, scaricare
 `tool-inator-v<versione>.zip`, estrarlo e aprire `index.html` nella cartella estratta.
@@ -143,6 +147,7 @@ ha permessi di sola lettura sui contenuti e non pubblica release.
 | --- | --- |
 | `Crono-inator.html` | Calcolatore di date, orari e durate. |
 | `Spelling-inator.html` | Compitazione del testo con quattro alfabeti. |
+| `Convert-inator.html` | Conversione di oltre 40 grandezze e unità di misura. |
 | `index.html` | Homepage con collegamenti agli strumenti disponibili. |
 | `docs/` | Architettura, sviluppo, roadmap, triage e adozione della baseline. |
 | `AGENTS.md` e `CLAUDE.md` | Istruzioni degli assistenti di sviluppo. |

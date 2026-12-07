@@ -4,6 +4,7 @@
 
 ### Added
 
+- Aggiunto Convert-inator, con conversione di oltre 40 grandezze e unità, ricerca e righello interattivo con breve inerzia al rilascio.
 - Aggiunto Spelling-inator, con alfabeti italiano, spagnolo, francese e NATO/ICAO.
 - Scheda di FileTrasf-inator nella homepage: programma per Windows che trasferisce
   file agli apparati di rete via SCP, con collegamento al suo repository su GitHub.
