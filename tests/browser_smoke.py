@@ -52,7 +52,7 @@ def main():
             converter.locator('#find').click()
             converter.locator('#q').fill('fahrenheit')
             assert converter.locator('#list .opt').count() >= 1
-            page.locator('iframe[title="Convert-inator"]').scroll_into_view_if_needed()
+            page.locator('iframe[title="Convert-inator"]').evaluate('(el) => el.scrollIntoView({block: "start"})')
             converter.locator('#list .opt').first.click()
             expect(converter.locator('#title')).to_have_text('Temperatura')
             page.get_by_role('link', name='Tool-inator, homepage').click()
