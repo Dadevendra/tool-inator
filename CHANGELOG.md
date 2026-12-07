@@ -39,6 +39,11 @@
 
 ### Fixed
 
+- Pubblicazione diretta dei file statici su GitHub Pages senza build Jekyll.
+
+- Aggiornamento automatico delle anteprime Pages compatibile con la policy GitHub
+  sulle repository pubbliche, tramite `pull_request` e `workflow_run`.
+
 - Checkout del workflow Pages aggiornato da `actions/checkout@v4` a `v7.0.1`,
   fissato al relativo commit, per supportare il formato Git SHA-256 della repository
   ed evitare l'errore `couldn't find remote ref` prima della build Jekyll.

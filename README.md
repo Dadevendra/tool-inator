@@ -12,7 +12,7 @@ Ogni strumento pubblicato nella raccolta deve avere un nome che termina con `-in
 ## Stato del progetto
 
 Raccolta statica in sviluppo, con homepage `index.html` che presenta gli strumenti disponibili.
-È presente un workflow Jekyll per costruire e pubblicare il sito su
+È presente un workflow Pages per pubblicare il sito su
 GitHub Pages quando cambia `main`, o su avvio manuale. Lo stesso workflow pubblica
 un'anteprima di ogni PR aperta da un branch della repository in
 `/pr-preview/pr-<numero>/`, per provarla senza integrarla su `main`
@@ -117,7 +117,7 @@ python -m http.server 8000 --bind 127.0.0.1
 
 Aprire <http://127.0.0.1:8000/index.html> e seguire i collegamenti agli strumenti.
 I requisiti opzionali, i casi di verifica manuale e i limiti dei controlli sono in
-[DEVELOPMENT.md](docs/DEVELOPMENT.md). La build Jekyll del workflow Pages è distinta
+[DEVELOPMENT.md](docs/DEVELOPMENT.md). La preparazione dei file statici per Pages è distinta
 dai test delle funzioni: per ogni PR documentare i controlli realmente eseguiti.
 
 Per verificare lo strumento di packaging, con Git e Python 3.12 o successivo:
