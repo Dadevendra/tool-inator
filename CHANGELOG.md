@@ -23,6 +23,8 @@
 - Anteprime delle PR su GitHub Pages in `/pr-preview/pr-<numero>/`, con elenco in
   `/pr-preview/` e commento automatico con il link, per provare le modifiche
   senza integrarle su `main`. Le PR da fork sono escluse.
+- Scheda di Planim-inator nella homepage: editor di planimetrie nel browser,
+  con collegamento alla versione pubblicata sul sito del suo repository.
 
 ### Changed
 

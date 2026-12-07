@@ -3,6 +3,8 @@
 Tool-inator è una raccolta di strumenti web statici. Al momento contiene **Crono-inator**, per date, orari e durate, e **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue.
 Entrambi si aprono direttamente nel browser: niente installazione e niente server. I calcoli e le elaborazioni avvengono localmente.
 
+La homepage rimanda anche a **Planim-inator**, un editor di planimetrie nel browser: muri, stanze, arredi in scala reale ed esportazione in PNG o SVG. È pubblicato sul [suo sito](https://francescofdd5.github.io/Planim-inator/), ha un [repository suo](https://github.com/FrancescoFdd5/Planim-inator) e non fa parte dei file di questa raccolta.
+
 ## Convenzione dei nomi
 
 https://dadevendra.github.io/tool-inator/pr-preview/
