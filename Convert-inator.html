@@ -1,0 +1,783 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Converti oltre 40 grandezze e unità di misura, dalle misure quotidiane alle unità tecniche e digitali.">
+<title>Convert-inator</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="./assets/tool-navigation.css">
+<script src="./assets/tool-navigation.js" defer></script>
+<style>
+/* telefono: una colonna con fogli a scomparsa; desktop: griglia categorie + banco di conversione.
+   Ogni famiglia di grandezze ha la sua tinta (--h). */
+:root{--h:178;--bg:#eef1f4;--card:#fff;--fg:#131c26;--mut:#576574;--line:#dbe1e7;
+ --s:72%;--l:29%;--soft-l:93%;--hero-l:27%;--on-hero:#fff;
+ --d:'Space Grotesk',system-ui,sans-serif;--t:Inter,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1218;--card:#171e27;--fg:#e8edf3;--mut:#97a5b4;--line:#29333f;--s:68%;--l:68%;--soft-l:18%;--hero-l:23%;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1218;--card:#171e27;--fg:#e8edf3;--mut:#97a5b4;--line:#29333f;--s:68%;--l:68%;--soft-l:18%;--hero-l:23%;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 var(--t);padding-block:14px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input{font:inherit;color:inherit;min-width:0;margin:0}
+button{cursor:pointer;border:0;background:none;padding:0;text-align:left;touch-action:manipulation}
+:focus-visible{outline:3px solid hsl(var(--h) var(--s) var(--l));outline-offset:2px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{max-width:1080px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;grid-column:1/-1}
+h1{font:700 20px var(--d);margin:0}
+.icon{width:44px;height:44px;border-radius:14px;background:var(--card);display:grid;place-items:center;flex:none}
+aside{display:none}
+main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.catbtn{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:10px 14px 10px 10px}
+.glyph{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex:none;font:700 15px var(--d);background:hsl(var(--h) var(--s) var(--soft-l));color:hsl(var(--h) var(--s) var(--l))}
+.catbtn .tx{flex:1;min-width:0}
+.catbtn b{display:block;font:700 19px var(--d)}
+.catbtn small{color:var(--mut)}
+.bench{background:hsl(var(--h) 62% var(--hero-l));color:var(--on-hero);border-radius:26px;padding:16px;transition:background .25s}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.unit{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 12px 8px 14px;border-radius:99px;background:#ffffff26;font-weight:600;max-width:100%}
+.unit span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mini{min-width:44px;height:44px;border-radius:99px;background:#ffffff26;display:flex;align-items:center;justify-content:center;gap:6px;flex:none;padding:0 12px;font-weight:600}
+#va,#out{display:block;width:100%;font:700 44px/1.25 var(--d);font-variant-numeric:tabular-nums;height:68px}
+#va{background:none;border:0;border-bottom:2px solid #ffffff55;color:inherit;border-radius:0;padding:4px 0;margin-top:4px}
+#va:focus{outline:0;border-bottom-color:#fff}
+.bench :focus-visible:not(input){outline-color:#fff}
+.mid{display:flex;align-items:center;gap:10px;margin:10px 0}
+.mid:before,.mid:after{content:"";height:1px;background:#ffffff40;flex:1}
+#swap{width:52px;height:52px;border-radius:50%;background:#fff;color:hsl(var(--h) 70% 25%);display:grid;place-items:center;flex:none;transition:transform .3s}
+#out{overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:6px 0;user-select:all;scrollbar-width:none}
+#formula{margin:0;font-size:13px;opacity:.85;overflow-wrap:anywhere}
+.dial{position:relative;height:64px;border-radius:18px;background:var(--card);overflow:hidden;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.dial i{position:absolute;inset:0 0 22px;background:
+ linear-gradient(90deg,var(--mut) 2px,transparent 2px) var(--x,0px) 100%/60px 24px repeat-x,
+ linear-gradient(90deg,var(--line) 2px,transparent 2px) var(--x,0px) 100%/12px 14px repeat-x}
+.dial:after{content:"";position:absolute;left:50%;top:6px;width:4px;height:38px;margin-left:-2px;border-radius:2px;background:hsl(var(--h) var(--s) var(--l))}
+.dial span{position:absolute;inset:auto 0 3px;text-align:center;font-size:12px;color:var(--mut)}
+#note{margin:0;color:var(--mut);font-size:13px}
+h2{font:700 16px var(--d);margin:8px 0 0}
+#all{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px}
+.res{display:flex;align-items:stretch;background:var(--card);border-radius:14px;border:2px solid transparent;min-width:0}
+.res.sel{border-color:hsl(var(--h) var(--s) var(--l));background:hsl(var(--h) var(--s) var(--soft-l))}
+.res .pick{flex:1;min-width:0;padding:9px 4px 9px 14px}
+.res small{display:block;color:var(--mut);font-size:12.5px}
+.res b{display:block;font:500 20px var(--d);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.res .copy{width:48px;flex:none;display:grid;place-items:center;color:var(--mut)}
+dialog{border:0;padding:0;background:var(--bg);color:var(--fg);width:100%;max-width:100%;height:88%;max-height:88%;margin:auto 0 0;border-radius:24px 24px 0 0;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column;animation:up .22s ease-out}
+dialog::backdrop{background:#05090daa}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.sh{padding:14px 16px 8px;display:flex;flex-direction:column;gap:10px}
+.sh h2{margin:0;font-size:19px}
+.sh .icon{width:40px;height:40px}
+#q{width:100%;font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+#list{overflow-y:auto;overscroll-behavior:contain;padding:4px 16px calc(24px + env(safe-area-inset-bottom,0px));flex:1}
+.fam{font:700 13px var(--d);color:hsl(var(--h) var(--s) var(--l));margin:14px 0 8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.tile{background:var(--card);border-radius:16px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:12px;line-height:1.25;overflow-wrap:anywhere;hyphens:auto;border:2px solid transparent}
+.tile[aria-current="true"]{border-color:hsl(var(--h) var(--s) var(--l))}
+.opt{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border-radius:14px;padding:8px 12px 8px 8px;margin-bottom:6px;min-height:60px;border:2px solid transparent}
+.opt .glyph{width:68px;height:auto;min-height:42px;padding:4px;font-size:11px;text-align:center;overflow-wrap:anywhere}
+.opt span:last-child{min-width:0}
+.opt small{display:block;color:var(--mut)}
+.opt[aria-current="true"]{border-color:hsl(var(--h) var(--s) var(--l))}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);border-radius:99px;padding:10px 18px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
+#toast.on{opacity:1}
+@media (min-width:860px){
+ .app{grid-template-columns:330px minmax(0,1fr);gap:20px}
+ aside{display:block;align-self:start}
+ aside .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ aside .fam:first-child{margin-top:0}
+ .catbtn{pointer-events:none}.catbtn>svg,.hint{display:none}
+ .bench{padding:24px}
+ dialog{width:560px;height:min(720px,85%);margin:auto;border-radius:24px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+html[data-lab-embedded] body{padding:0}
+.tool-home{max-width:1080px;margin:0 auto}
+</style>
+</head>
+<body>
+<div class="tool-home"><a class="lab-home" data-lab-home href="./index.html#home">← Tool-inator</a></div>
+<svg hidden><symbol id="i-s" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-w" viewBox="0 0 24 24"><path d="M8 4v16m0 0-4-4m4 4 4-4M16 20V4m0 0-4 4m4-4 4 4"/></symbol><symbol id="i-c" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol></svg>
+<div class="app">
+<header><h1>Convert-inator</h1><button class="icon" id="find" aria-label="Cerca un'unità"><svg><use href="#i-s"/></svg></button></header>
+<aside id="side" aria-label="Categorie"></aside>
+<main>
+ <button class="catbtn" id="catbtn"><span class="glyph" id="glyph"></span><span class="tx"><b id="title"></b><small id="count"></small></span><svg><use href="#i-d"/></svg></button>
+ <section class="bench">
+  <div class="row"><button class="unit" id="ua" aria-label="Unità di partenza"></button><button class="mini" id="sign" aria-label="Cambia segno">+/−</button></div>
+  <input id="va" inputmode="decimal" value="1" autocomplete="off" enterkeyhint="done" aria-label="Valore da convertire">
+  <div class="mid"><button id="swap" aria-label="Inverti le unità"><svg><use href="#i-w"/></svg></button></div>
+  <div class="row"><button class="unit" id="ub" aria-label="Unità di arrivo"></button><button class="mini" id="cp" aria-label="Copia il risultato"><svg><use href="#i-c"/></svg></button></div>
+  <output id="out" aria-live="polite"></output>
+  <p id="formula"></p>
+ </section>
+ <div class="dial" id="dial" tabindex="0" role="spinbutton" aria-label="Regola il valore"><i></i><span>Trascina il righello per regolare il valore</span></div>
+ <p id="note"></p>
+ <h2>Tutte le unità</h2>
+ <div id="all"></div>
+</main>
+</div>
+<dialog id="sheet" aria-labelledby="st">
+ <div class="sh"><div class="row"><h2 id="st"></h2><button class="icon" id="close" aria-label="Chiudi"><svg><use href="#i-x"/></svg></button></div><input id="q" type="search" autocomplete="off"></div>
+ <div id="list"></div>
+</dialog>
+<div id="toast" role="status"></div>
+<script>
+// Ogni riga: "nome|simbolo|fattore rispetto all'unità base"
+const C=[];
+function add(name,list,opt={}){C.push({name,...opt,u:list.trim().split('\n').map(r=>{const[n,s,f]=r.split('|');return{n,s,f:f===undefined?1:eval(f)}})})}
+const pi=Math.PI, g=9.80665, lb=0.45359237, inch=0.0254, ft=0.3048, mi=1609.344, gal=3.785411784e-3, igal=4.54609e-3, lbf=lb*g, btu=1055.05585262;
+add('Lunghezza',`Metro|m|1
+Chilometro|km|1e3
+Decimetro|dm|0.1
+Centimetro|cm|0.01
+Millimetro|mm|1e-3
+Micrometro|µm|1e-6
+Nanometro|nm|1e-9
+Ångström|Å|1e-10
+Picometro|pm|1e-12
+Pollice (inch)|in|inch
+Piede (foot)|ft|ft
+Iarda (yard)|yd|0.9144
+Miglio terrestre|mi|mi
+Miglio nautico|NM|1852
+Braccio (fathom)|ftm|1.8288
+Mil (thou)|mil|inch/1000
+Punto tipografico|pt|inch/72
+Pica|pc|inch/6
+Unità astronomica|au|149597870700
+Anno luce|ly|9460730472580800
+Parsec|pc (astr.)|3.0856775814913673e16`);
+add('Area',`Metro quadrato|m²|1
+Chilometro quadrato|km²|1e6
+Ettaro|ha|1e4
+Ara|a|100
+Centimetro quadrato|cm²|1e-4
+Millimetro quadrato|mm²|1e-6
+Pollice quadrato|in²|inch**2
+Piede quadrato|ft²|ft**2
+Iarda quadrata|yd²|0.9144**2
+Acro|ac|4046.8564224
+Miglio quadrato|mi²|mi**2`);
+add('Volume e capacità',`Litro|L|1e-3
+Millilitro|mL|1e-6
+Centilitro|cL|1e-5
+Decilitro|dL|1e-4
+Ettolitro|hL|0.1
+Metro cubo|m³|1
+Centimetro cubo|cm³|1e-6
+Millimetro cubo|mm³|1e-9
+Pollice cubo|in³|inch**3
+Piede cubo|ft³|ft**3
+Gallone USA|gal US|gal
+Quarto USA|qt US|gal/4
+Pinta USA|pt US|gal/8
+Tazza USA (cup)|cup|gal/16
+Oncia liquida USA|fl oz US|gal/128
+Gallone imperiale|gal UK|igal
+Pinta imperiale|pt UK|igal/8
+Oncia liquida imperiale|fl oz UK|igal/160
+Cucchiaio (15 mL)|tbsp|15e-6
+Cucchiaino (5 mL)|tsp|5e-6
+Barile di petrolio|bbl|gal*42`);
+add('Massa e peso',`Chilogrammo|kg|1
+Grammo|g|1e-3
+Milligrammo|mg|1e-6
+Microgrammo|µg|1e-9
+Ettogrammo|hg|0.1
+Quintale|q|100
+Tonnellata|t|1000
+Libbra|lb|lb
+Oncia|oz|lb/16
+Stone|st|lb*14
+Tonnellata corta (USA)|short ton|lb*2000
+Tonnellata lunga (UK)|long ton|lb*2240
+Oncia troy|oz t|0.0311034768
+Carato|ct|2e-4
+Grano|gr|lb/7000
+Unità di massa atomica|u|1.66053906892e-27`);
+add('Tempo',`Secondo|s|1
+Millisecondo|ms|1e-3
+Microsecondo|µs|1e-6
+Nanosecondo|ns|1e-9
+Minuto|min|60
+Ora|h|3600
+Giorno|d|86400
+Settimana|sett|604800
+Quindicina (14 giorni)|2 sett|1209600
+Mese medio|mese|2629746
+Anno medio gregoriano|anno|31556952
+Anno comune (365 giorni)|a365|31536000
+Decennio|dec|315569520
+Secolo|sec|3155695200
+Millennio|mill|31556952000`,{note:'Mese e anno sono valori medi del calendario gregoriano (365,2425 giorni).'});
+add('Temperatura',`Celsius|°C
+Fahrenheit|°F
+Kelvin|K
+Rankine|°R
+Réaumur|°Ré`,{temp:[[x=>x+273.15,k=>k-273.15],[x=>(x+459.67)*5/9,k=>k*9/5-459.67],[x=>x,k=>k],[x=>x*5/9,k=>k*9/5],[x=>x*1.25+273.15,k=>(k-273.15)*.8]]});
+add('Velocità',`Chilometri orari|km/h|1/3.6
+Metri al secondo|m/s|1
+Miglia orarie|mph|0.44704
+Nodi|kn|1852/3600
+Piedi al secondo|ft/s|ft
+Mach (aria a 15 °C)|Ma|340.3
+Velocità della luce|c|299792458`);
+add('Accelerazione',`Metro al secondo quadrato|m/s²|1
+Gravità standard|g₀|g
+Piede al secondo quadrato|ft/s²|ft
+Gal|Gal|0.01`);
+add('Ritmo (passo)',`Minuti al chilometro (decimali)|min/km|1
+Minuti al miglio (decimali)|min/mi|1000/mi
+Secondi ai 100 metri|s/100m|1/6
+Chilometri orari|km/h|-60
+Miglia orarie|mph|-60*1000/mi`,{note:'I minuti sono decimali: 5,5 min/km significa 5 minuti e 30 secondi.'});
+add('Pressione',`Pascal|Pa|1
+Ettopascal / millibar|hPa|100
+Kilopascal|kPa|1000
+Megapascal|MPa|1e6
+Bar|bar|1e5
+Atmosfera|atm|101325
+Libbre per pollice quadrato|psi|lbf/inch**2
+Millimetri di mercurio|mmHg|133.322387415
+Torr|Torr|101325/760
+Pollici di mercurio|inHg|3386.389
+Metri di colonna d'acqua|mH₂O|9806.65
+kgf per cm²|kgf/cm²|98066.5`);
+add('Forza',`Newton|N|1
+Kilonewton|kN|1000
+Chilogrammo forza|kgf|g
+Libbra forza|lbf|lbf
+Dina|dyn|1e-5`);
+add('Coppia',`Newton metro|N·m|1
+Chilogrammetro|kgf·m|g
+Libbra forza piede|lbf·ft|lbf*ft
+Libbra forza pollice|lbf·in|lbf*inch`);
+add('Energia e lavoro',`Joule|J|1
+Kilojoule|kJ|1000
+Megajoule|MJ|1e6
+Caloria|cal|4.184
+Chilocaloria (alimentare)|kcal|4184
+Wattora|Wh|3600
+Kilowattora|kWh|3.6e6
+Megawattora|MWh|3.6e9
+Elettronvolt|eV|1.602176634e-19
+BTU|BTU|btu
+Libbra forza piede|ft·lbf|lbf*ft
+Tonnellata equivalente di petrolio|tep|41.868e9`);
+add('Potenza',`Watt|W|1
+Milliwatt|mW|1e-3
+Kilowatt|kW|1000
+Megawatt|MW|1e6
+Cavallo vapore (metrico)|CV|735.49875
+Horsepower (imperiale)|hp|745.6998715822702
+BTU all'ora|BTU/h|btu/3600
+Chilocalorie all'ora|kcal/h|4184/3600
+Tonnellata di refrigerazione|TR|btu*12000/3600`);
+const SI=[['','',1],['Kilo','k',1e3],['Mega','M',1e6],['Giga','G',1e9],['Tera','T',1e12],['Peta','P',1e15]];
+const BIN=[['Kibi','Ki',1024],['Mebi','Mi',1024**2],['Gibi','Gi',1024**3],['Tebi','Ti',1024**4],['Pebi','Pi',1024**5]];
+const mk=(p,base,sym,m)=>p.map(([n,s,f])=>`${n?n+base.toLowerCase():base}|${s}${sym}|${f*m}`).join('\n');
+add('Dati digitali',mk(SI,'Byte','B',8)+'\n'+mk(BIN,'byte','B',8)+'\n'+mk(SI,'Bit','bit',1)+'\n'+mk(BIN,'bit','bit',1),{note:'kB, MB, GB usano multipli di 1000; KiB, MiB, GiB multipli di 1024.'});
+add('Velocità di trasferimento',`Bit al secondo|bit/s|1
+Kilobit al secondo|kbit/s|1e3
+Megabit al secondo|Mbit/s|1e6
+Gigabit al secondo|Gbit/s|1e9
+Terabit al secondo|Tbit/s|1e12
+Kilobyte al secondo|kB/s|8e3
+Megabyte al secondo|MB/s|8e6
+Gigabyte al secondo|GB/s|8e9
+Mebibyte al secondo|MiB/s|8*1024**2`);
+add('Consumo carburante',`Chilometri al litro|km/L|1
+Litri per 100 km|L/100km|-100
+Miglia per gallone USA|mpg US|mi/1000/(gal*1000)
+Miglia per gallone UK|mpg UK|mi/1000/(igal*1000)`);
+add('Frequenza',`Hertz|Hz|1
+Kilohertz|kHz|1e3
+Megahertz|MHz|1e6
+Gigahertz|GHz|1e9
+Giri al minuto|rpm|1/60
+Radianti al secondo|rad/s|1/(2*pi)`);
+add('Angoli',`Grado|°|1
+Radiante|rad|180/pi
+Gradiente|gon|0.9
+Primo d'arco|′|1/60
+Secondo d'arco|″|1/3600
+Milliradiante|mrad|0.18/pi
+Giro completo|giro|360`);
+add('Portata',`Litri al secondo|L/s|1e-3
+Litri al minuto|L/min|1e-3/60
+Litri all'ora|L/h|1e-3/3600
+Metri cubi al secondo|m³/s|1
+Metri cubi all'ora|m³/h|1/3600
+Galloni USA al minuto|gpm|gal/60
+Piedi cubi al minuto|cfm|ft**3/60`);
+add('Densità',`Chilogrammi al metro cubo|kg/m³|1
+Grammi al centimetro cubo|g/cm³|1000
+Chilogrammi al litro|kg/L|1000
+Grammi al litro|g/L|1
+Libbre al piede cubo|lb/ft³|lb/ft**3
+Libbre al gallone USA|lb/gal|lb/gal`);
+add('Viscosità dinamica',`Pascal secondo|Pa·s|1
+Millipascal secondo|mPa·s|1e-3
+Poise|P|0.1
+Centipoise|cP|1e-3`);
+add('Viscosità cinematica',`Metro quadrato al secondo|m²/s|1
+Stokes|St|1e-4
+Centistokes|cSt|1e-6`);
+add('Corrente elettrica',`Ampere|A|1
+Milliampere|mA|1e-3
+Microampere|µA|1e-6
+Kiloampere|kA|1e3`);
+add('Tensione',`Volt|V|1
+Millivolt|mV|1e-3
+Microvolt|µV|1e-6
+Kilovolt|kV|1e3`);
+add('Resistenza',`Ohm|Ω|1
+Milliohm|mΩ|1e-3
+Kiloohm|kΩ|1e3
+Megaohm|MΩ|1e6`);
+add('Capacità elettrica',`Farad|F|1
+Millifarad|mF|1e-3
+Microfarad|µF|1e-6
+Nanofarad|nF|1e-9
+Picofarad|pF|1e-12`);
+add('Induttanza',`Henry|H|1
+Millihenry|mH|1e-3
+Microhenry|µH|1e-6
+Nanohenry|nH|1e-9`);
+add('Carica elettrica',`Coulomb|C|1
+Milliampereora|mAh|3.6
+Amperora|Ah|3600`);
+add('Campo magnetico',`Tesla|T|1
+Millitesla|mT|1e-3
+Microtesla|µT|1e-6
+Gauss|G|1e-4`);
+add('Illuminamento',`Lux|lx|1
+Foot-candle|fc|1/ft**2
+Phot|ph|1e4`);
+add('Radioattività',`Becquerel|Bq|1
+Kilobecquerel|kBq|1e3
+Megabecquerel|MBq|1e6
+Curie|Ci|3.7e10`);
+add('Dose di radiazione',`Sievert|Sv|1
+Millisievert|mSv|1e-3
+Microsievert|µSv|1e-6
+Rem|rem|0.01`);
+add('Concentrazione (rapporto)',`Percentuale|%|0.01
+Per mille|‰|0.001
+Parti per milione|ppm|1e-6
+Parti per miliardo|ppb|1e-9
+Frazione|1:1|1`);
+add('Basi numeriche',`Decimale|base 10|10
+Binario|base 2|2
+Ottale|base 8|8
+Esadecimale|base 16|16
+Base 36|base 36|36`,{base:true,note:'Solo numeri interi.'});
+
+
+// unità aggiunte alle categorie esistenti (in coda)
+function more(name,list){const c=C.find(c=>c.name===name);for(const r of list.trim().split('\n')){const[n,s,f]=r.split('|');c.u.push({n,s,f:eval(f)})}}
+more('Lunghezza',`Decametro|dam|10
+Ettometro|hm|100
+Femtometro|fm|1e-15
+Catena (chain)|ch|ft*66
+Furlong|fur|ft*660
+Pertica (rod)|rd|ft*16.5
+Lega terrestre|lea|mi*3
+Raggio terrestre medio|R⊕|6371008.8
+Distanza Terra-Luna media|LD|384400000
+Lunghezza di Planck|ℓP|1.616255e-35`);
+more('Area',`Decimetro quadrato|dm²|0.01
+Rood|rood|4046.8564224/4
+Section (USA)|section|mi**2
+Barn|b|1e-28`);
+more('Volume e capacità',`Microlitro|µL|1e-9
+Chilometro cubo|km³|1e9
+Decimetro cubo|dm³|1e-3
+Tazza metrica (250 mL)|cup M|25e-5
+Bicchiere (200 mL)|bicch.|2e-4
+Cucchiaio USA|tbsp US|gal/256
+Cucchiaino USA|tsp US|gal/768
+Gill USA|gi US|gal/32
+Bushel USA|bu|0.03523907016688
+Peck USA|pk|0.03523907016688/4
+Pinta USA per solidi|dry pt|0.03523907016688/64
+Piede-tavola (board foot)|FBM|inch**3*144
+Acro-piede|ac·ft|4046.8564224*ft`);
+more('Massa e peso',`Nanogrammo|ng|1e-12
+Decagrammo|dag|0.01
+Slug|slug|lbf/ft
+Dram|dr|lb/256
+Pennyweight|dwt|0.00155517384
+Libbra troy|lb t|0.3732417216
+Hundredweight USA|cwt US|lb*100
+Hundredweight UK|cwt UK|lb*112
+Massa della Terra|M⊕|5.9722e24
+Massa del Sole|M☉|1.98847e30`);
+more('Tempo',`Picosecondo|ps|1e-12
+Bimestre|bim|2629746*2
+Trimestre|trim|2629746*3
+Quadrimestre|quadr|2629746*4
+Semestre|sem|2629746*6
+Lustro|lustro|31556952*5
+Anno bisestile|a366|86400*366
+Anno giuliano|a jul|86400*365.25
+Giorno siderale|d sid|86164.0905
+Mese lunare (sinodico)|lunaz.|86400*29.530588853`);
+{const t=C.find(c=>c.name==='Temperatura');
+ t.u.push({n:'Delisle',s:'°De'},{n:'Newton',s:'°N'},{n:'Rømer',s:'°Rø'});
+ t.temp.push([x=>373.15-x*2/3,k=>(373.15-k)*1.5],[x=>x*100/33+273.15,k=>(k-273.15)*.33],[x=>(x-7.5)*40/21+273.15,k=>(k-273.15)*21/40+7.5])}
+more('Velocità',`Chilometri al secondo|km/s|1000
+Metri al minuto|m/min|1/60
+Centimetri al secondo|cm/s|0.01
+Millimetri al secondo|mm/s|0.001`);
+more('Pressione',`Gigapascal|GPa|1e9
+Centimetri di colonna d'acqua|cmH₂O|98.0665
+Millimetri di colonna d'acqua|mmH₂O|9.80665
+Pollici di colonna d'acqua|inH₂O|249.08891
+Libbre per piede quadrato|psf|lbf/ft**2
+Kilopound per pollice quadrato|ksi|1000*lbf/inch**2`);
+more('Forza',`Meganewton|MN|1e6
+Millinewton|mN|1e-3
+Grammo forza|gf|g/1000
+Tonnellata forza|tf|g*1000
+Oncia forza|ozf|lbf/16
+Kip|kip|lbf*1000
+Poundal|pdl|lb*ft`);
+more('Coppia',`Kilonewton metro|kN·m|1000
+Newton centimetro|N·cm|0.01
+Newton millimetro|N·mm|0.001
+Grammo forza centimetro|gf·cm|g*1e-5
+Oncia forza pollice|ozf·in|lbf/16*inch`);
+more('Energia e lavoro',`Gigajoule|GJ|1e9
+Gigawattora|GWh|3.6e12
+Erg|erg|1e-7
+Therm USA|thm|105480400
+Tonnellata di TNT|t TNT|4.184e9
+Tonnellata equivalente di carbone|tec|29.3076e9
+Hartree|Eh|4.3597447222060e-18`);
+more('Potenza',`Microwatt|µW|1e-6
+Gigawatt|GW|1e9
+Frigorie all'ora|frig/h|4184/3600
+Piede libbra al secondo|ft·lbf/s|lbf*ft
+Erg al secondo|erg/s|1e-7`);
+more('Dati digitali',`Nibble|nibble|4
+Exabyte|EB|8e18
+Exbibyte|EiB|8*1024**6`);
+more('Velocità di trasferimento',`Kibibyte al secondo|KiB/s|8*1024
+Gibibyte al secondo|GiB/s|8*1024**3
+Gigabyte all'ora|GB/h|8e9/3600
+Terabyte al giorno|TB/giorno|8e12/86400`);
+more('Frequenza',`Millihertz|mHz|1e-3
+Terahertz|THz|1e12
+Battiti al minuto|bpm|1/60`);
+more('Angoli',`Millesimo NATO|mil NATO|360/6400
+Angolo orario|h ang.|15
+Quadrante|quad|90
+Quarta di bussola|quarta|11.25`);
+more('Portata',`Millilitri al minuto|mL/min|1e-6/60
+Metri cubi al giorno|m³/giorno|1/86400
+Galloni USA al giorno|gpd|gal/86400
+Barili al giorno|bbl/giorno|gal*42/86400`);
+more('Densità',`Grammi al millilitro|g/mL|1000
+Tonnellate al metro cubo|t/m³|1000
+Libbre al pollice cubo|lb/in³|lb/inch**3
+Once al pollice cubo|oz/in³|lb/16/inch**3`);
+more('Concentrazione (rapporto)',`Parti per mille miliardi|ppt|1e-12`);
+more('Carica elettrica',`Carica elementare|e|1.602176634e-19
+Faraday|Fd|96485.33212`);
+more('Tensione',`Megavolt|MV|1e6`);
+more('Resistenza',`Gigaohm|GΩ|1e9`);
+more('Basi numeriche',`Ternario|base 3|3
+Duodecimale|base 12|12
+Base 32|base 32|32`);
+
+// nuove categorie
+add('Consumo auto elettrica',`Chilometri per kWh|km/kWh|1
+kWh per 100 km|kWh/100km|-100
+Wattora al chilometro|Wh/km|-1000
+Miglia per kWh|mi/kWh|mi/1000`);
+function curve(name,rows,opt){C.push({name,...opt,u:rows.map(r=>({n:r[0],s:r[1]})),fn:rows.map(r=>[r[2],r[3]])})}
+curve('Pendenza',[
+ ['Percentuale','%',x=>x/100,m=>m*100],
+ ['Gradi','°',x=>Math.abs(x)<90?Math.tan(x*pi/180):NaN,m=>Math.atan(m)*180/pi],
+ ['Per mille','‰',x=>x/1000,m=>m*1000],
+ ['Rapporto 1 su n','1:n',x=>1/x,m=>1/m]],{def:'10',note:'Con 1:n inserisci solo n: 20 significa 1 metro di dislivello ogni 20 in orizzontale.'});
+const same=[x=>x,v=>v];
+curve('Durezza dell\'acqua',[
+ ['Gradi francesi','°f',x=>x*10,v=>v/10],
+ ['Gradi tedeschi','°dH',x=>x*17.848,v=>v/17.848],
+ ['Gradi inglesi','°e',x=>x*14.254,v=>v/14.254],
+ ['ppm di CaCO₃','mg/L',...same],
+ ['Millimoli al litro','mmol/L',x=>x*100.087,v=>v/100.087]],{def:'20',min:0});
+curve('Gradazione alcolica',[
+ ['Percentuale in volume','% vol',...same],
+ ['Proof USA','proof US',x=>x/2,v=>v*2],
+ ['Proof britannico','proof UK',x=>x/1.75,v=>v*1.75]],{def:'40',min:0,max:100});
+add('Velocità angolare',`Radianti al secondo|rad/s|1
+Gradi al secondo|°/s|pi/180
+Giri al minuto|rpm|pi/30
+Giri al secondo|rps|2*pi
+Radianti al minuto|rad/min|1/60`);
+curve('Vento (Beaufort)',[
+ ['Forza Beaufort','Bft',x=>x<0?NaN:0.836*x**1.5,v=>(v/0.836)**(2/3)],
+ ['Chilometri orari','km/h',x=>x/3.6,v=>v*3.6],
+ ['Metri al secondo','m/s',...same],
+ ['Nodi','kn',x=>x*1852/3600,v=>v*3600/1852]],{def:'5',min:0,note:'La scala Beaufort è convertita con la formula empirica v = 0,836 · B^1,5: il risultato è indicativo.'});
+add('Densità lineare (filati)',`Tex|tex|1e-6
+Decitex|dtex|1e-7
+Denari|den|1e-6/9
+Numero metrico|Nm|-1e-3
+Chilogrammi al metro|kg/m|1
+Libbre al piede|lb/ft|lb/ft`);
+add('Tensione superficiale',`Newton al metro|N/m|1
+Millinewton al metro|mN/m|1e-3
+Dine al centimetro|dyn/cm|1e-3
+Libbre forza al pollice|lbf/in|lbf/inch`);
+curve('Potenza in decibel',[
+ ['dBm','dBm',x=>10**((x-30)/10),w=>10*Math.log10(w)+30],
+ ['Milliwatt','mW',x=>x/1000,w=>w*1000],
+ ['Watt','W',...same],
+ ['dBW','dBW',x=>10**(x/10),w=>10*Math.log10(w)],
+ ['Microwatt','µW',x=>x/1e6,w=>w*1e6]],{def:'20',min:0});
+const area=d=>pi*d*d/4;
+curve('Sezione cavi (AWG)',[
+ ['Calibro AWG','AWG',x=>0.127*92**((36-x)/39),d=>36-39*Math.log(d/0.127)/Math.log(92)],
+ ['Sezione','mm²',x=>x<0?NaN:Math.sqrt(4*x/pi),area],
+ ['Diametro in millimetri','mm',...same],
+ ['Diametro in pollici','in',x=>x*25.4,d=>d/25.4]],{def:'24',min:0,note:'Conduttore pieno. Per 1/0, 2/0, 3/0 e 4/0 inserisci 0, -1, -2 e -3.'});
+add('Resistività',`Ohm metro|Ω·m|1
+Ohm centimetro|Ω·cm|0.01
+Ohm mm² al metro|Ω·mm²/m|1e-6
+Microohm centimetro|µΩ·cm|1e-8`);
+add('Conducibilità elettrica',`Siemens al metro|S/m|1
+Millisiemens al centimetro|mS/cm|0.1
+Microsiemens al centimetro|µS/cm|1e-4
+Siemens al centimetro|S/cm|100`);
+add('Campo elettrico',`Volt al metro|V/m|1
+Kilovolt al metro|kV/m|1000
+Volt al centimetro|V/cm|100
+Kilovolt al millimetro|kV/mm|1e6`);
+add('Flusso magnetico',`Weber|Wb|1
+Milliweber|mWb|1e-3
+Microweber|µWb|1e-6
+Maxwell|Mx|1e-8`);
+add('Tipografia e schermo',`Pixel CSS (96 dpi)|px|inch/96
+Punto|pt|inch/72
+Pica|pc|inch/6
+Em (16 px)|em|inch/6
+Millimetro|mm|0.001
+Centimetro|cm|0.01
+Pollice|in|inch
+Twip|twip|inch/1440`);
+add('Prefissi SI',[['Quetta','Q',30],['Ronna','R',27],['Yotta','Y',24],['Zetta','Z',21],['Exa','E',18],['Peta','P',15],['Tera','T',12],['Giga','G',9],['Mega','M',6],['Kilo','k',3],['Etto','h',2],['Deca','da',1],['Unità','1',0],['Deci','d',-1],['Centi','c',-2],['Milli','m',-3],['Micro','µ',-6],['Nano','n',-9],['Pico','p',-12],['Femto','f',-15],['Atto','a',-18],['Zepto','z',-21],['Yocto','y',-24],['Ronto','r',-27],['Quecto','q',-30]].map(p=>`${p[0]}|${p[1]}|1e${p[2]}`).join('\n'));
+add('Luminanza',`Candela al metro quadrato (nit)|cd/m²|1
+Stilb|sb|1e4
+Lambert|La|1e4/pi
+Foot-lambert|fL|1/(pi*ft**2)`);
+add('Dose assorbita',`Gray|Gy|1
+Milligray|mGy|1e-3
+Microgray|µGy|1e-6
+Rad|rad|0.01`);
+add('Esposizione a radiazioni',`Coulomb al chilogrammo|C/kg|1
+Röntgen|R|2.58e-4
+Milliröntgen|mR|2.58e-7`);
+add('Concentrazione molare',`Moli al litro|mol/L|1
+Millimoli al litro|mmol/L|1e-3
+Micromoli al litro|µmol/L|1e-6
+Nanomoli al litro|nmol/L|1e-9
+Moli al metro cubo|mol/m³|1e-3`);
+add('Quantità di sostanza',`Mole|mol|1
+Millimole|mmol|1e-3
+Micromole|µmol|1e-6
+Kilomole|kmol|1000
+Particelle|N|1/6.02214076e23`);
+add('Differenza di temperatura',`Differenza in Celsius|Δ°C|1
+Differenza in kelvin|ΔK|1
+Differenza in Fahrenheit|Δ°F|5/9`,{note:'Per gli scarti di temperatura: un aumento di 1 °C vale 1,8 °F.'});
+add('Conducibilità termica',`Watt per metro kelvin|W/(m·K)|1
+Chilocalorie per ora metro °C|kcal/(h·m·°C)|1.163
+BTU per ora piede °F|BTU/(h·ft·°F)|1.730735`);
+add('Trasmittanza termica',`Watt per m² kelvin|W/(m²·K)|1
+Chilocalorie per ora m² °C|kcal/(h·m²·°C)|1.163
+BTU per ora piede² °F|BTU/(h·ft²·°F)|5.678263`);
+add('Calore specifico',`Joule per kg kelvin|J/(kg·K)|1
+Kilojoule per kg kelvin|kJ/(kg·K)|1000
+Chilocalorie per kg °C|kcal/(kg·°C)|4184
+BTU per libbra °F|BTU/(lb·°F)|4186.8`);
+add('Irradianza',`Watt al metro quadrato|W/m²|1
+Kilowatt al metro quadrato|kW/m²|1000
+Milliwatt al cm²|mW/cm²|10
+BTU per ora piede²|BTU/(h·ft²)|btu/3600/ft**2`);
+C.push({name:'Numeri romani',roman:true,def:'2026',u:[{n:'Numero arabo',s:'123'},{n:'Numero romano',s:'XIV'}],note:'Da 1 a 3999.'});
+add('Lunghezze romane',`Metro|m|1
+Chilometro|km|1000
+Dito (digitus)|digitus|0.296/16
+Oncia (uncia)|uncia|0.296/12
+Palmo (palmus)|palmus|0.296/4
+Piede romano (pes)|pes|0.296
+Cubito (cubitus)|cubitus|0.444
+Passo (passus)|passus|1.48
+Stadio (stadium)|stadium|185
+Miglio romano|m.p.|1480
+Lega gallica|leuga|2220`,{note:'Valori convenzionali, con il piede romano di 29,6 cm.'});
+add('Pesi romani',`Grammo|g|1
+Chilogrammo|kg|1000
+Scrupolo (scripulum)|scripulum|327.45/288
+Siliqua|siliqua|327.45/1728
+Oncia romana (uncia)|uncia|327.45/12
+Libbra romana (libra)|libra|327.45
+Talento (talentum)|talentum|32745`,{note:'Valori indicativi, con la libbra romana di 327,45 g.'});
+const R=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+const toRoman=n=>{let o='';for(const[v,t]of R)while(n>=v){o+=t;n-=v}return o};
+function parseRoman(s,i){s=s.trim().toUpperCase();
+ if(i===0){const n=/^\d+$/.test(s)?+s:0;return n>=1&&n<=3999?n:null}
+ let n=0,r=s;for(const[v,t]of R)while(r.startsWith(t)){n+=v;r=r.slice(t.length)}
+ return s&&!r&&n<=3999&&toRoman(n)===s?n:null}
+
+const $=id=>document.getElementById(id);
+const FAM=[['Di tutti i giorni',178,['Lunghezza','Area','Volume e capacità','Massa e peso','Tempo','Temperatura','Consumo carburante','Consumo auto elettrica','Angoli','Pendenza','Durezza dell\'acqua','Gradazione alcolica']],
+ ['Movimento e meccanica',18,['Velocità','Accelerazione','Ritmo (passo)','Pressione','Forza','Coppia','Portata','Densità','Viscosità dinamica','Viscosità cinematica','Velocità angolare','Vento (Beaufort)','Densità lineare (filati)','Tensione superficiale']],
+ ['Energia ed elettricità',262,['Energia e lavoro','Potenza','Frequenza','Corrente elettrica','Tensione','Resistenza','Capacità elettrica','Induttanza','Carica elettrica','Campo magnetico','Potenza in decibel','Sezione cavi (AWG)','Resistività','Conducibilità elettrica','Campo elettrico','Flusso magnetico']],
+ ['Calore',340,['Differenza di temperatura','Conducibilità termica','Trasmittanza termica','Calore specifico','Irradianza']],
+ ['Digitale e scienza',216,['Dati digitali','Velocità di trasferimento','Basi numeriche','Illuminamento','Radioattività','Dose di radiazione','Concentrazione (rapporto)','Tipografia e schermo','Prefissi SI','Luminanza','Dose assorbita','Esposizione a radiazioni','Concentrazione molare','Quantità di sostanza']],
+ ['Storia e curiosità',95,['Numeri romani','Lunghezze romane','Pesi romani']]];
+const GLYPH={'Consumo auto elettrica':'EV','Pendenza':'%','Durezza dell\'acqua':'°f','Gradazione alcolica':'vol','Velocità angolare':'rpm','Vento (Beaufort)':'Bft','Densità lineare (filati)':'tex','Tensione superficiale':'N/m','Potenza in decibel':'dBm','Sezione cavi (AWG)':'AWG','Resistività':'Ω·m','Conducibilità elettrica':'S/m','Campo elettrico':'V/m','Flusso magnetico':'Wb','Differenza di temperatura':'ΔT','Conducibilità termica':'λ','Trasmittanza termica':'U','Calore specifico':'cp','Irradianza':'W/m²','Tipografia e schermo':'px','Prefissi SI':'k M','Luminanza':'nit','Dose assorbita':'Gy','Esposizione a radiazioni':'R','Concentrazione molare':'M','Quantità di sostanza':'mol','Numeri romani':'XIV','Lunghezze romane':'pes','Pesi romani':'libra','Lunghezza':'m','Area':'m²','Volume e capacità':'L','Massa e peso':'kg','Tempo':'h','Temperatura':'°C','Velocità':'km/h','Accelerazione':'m/s²','Ritmo (passo)':'min/km','Pressione':'bar','Forza':'N','Coppia':'N·m','Energia e lavoro':'kWh','Potenza':'kW','Dati digitali':'GB','Velocità di trasferimento':'Mb/s','Consumo carburante':'km/L','Frequenza':'Hz','Angoli':'90°','Portata':'L/s','Densità':'kg/L','Viscosità dinamica':'cP','Viscosità cinematica':'cSt','Corrente elettrica':'A','Tensione':'V','Resistenza':'Ω','Capacità elettrica':'µF','Induttanza':'mH','Carica elettrica':'Ah','Campo magnetico':'T','Illuminamento':'lx','Radioattività':'Bq','Dose di radiazione':'Sv','Concentrazione (rapporto)':'ppm','Basi numeriche':'0x'};
+// coppia proposta all'apertura di ogni categoria
+const START={'Lunghezza':['km','mi'],'Volume e capacità':['L','gal US'],'Massa e peso':['kg','lb'],'Tempo':['h','min'],'Temperatura':['°C','°F'],'Energia e lavoro':['kWh','MJ'],'Potenza':['kW','CV'],'Dati digitali':['GB','MB'],'Velocità di trasferimento':['Mbit/s','MB/s'],'Consumo carburante':['L/100km','km/L'],'Pressione':['bar','psi'],'Potenza in decibel':['dBm','mW'],'Sezione cavi (AWG)':['AWG','mm²'],'Prefissi SI':['G','M'],'Tipografia e schermo':['px','pt'],'Lunghezze romane':['m.p.','km'],'Pesi romani':['libra','g'],'Vento (Beaufort)':['Bft','km/h'],'Quantità di sostanza':['mol','mmol']};
+const hue=c=>FAM.find(f=>f[2].includes(c.name))[1];
+let cat=0,a=0,b=1;
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+const icon=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),u=document.createElementNS('http://www.w3.org/2000/svg','use');u.setAttribute('href','#i-'+n);s.append(u);return s};
+function num(s){s=s.trim().replace(/\s/g,'').replace('−','-');
+ if(s.includes(',')){s=s.replace(/\./g,'').replace(',','.')}else if(/^-?\d{1,3}(\.\d{3}){2,}$/.test(s)){s=s.replace(/\./g,'')}
+ return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)?Number(s):NaN}
+function fmt(x){if(!isFinite(x))return '—';if(x===0)return '0';const v=Math.abs(x);
+ if(v>=1e15||v<1e-9)return x.toExponential(8).replace(/\.?0+e/,'e').replace('.',',');
+ return new Intl.NumberFormat('it-IT',{maximumSignificantDigits:10}).format(x)}
+function parseBase(s,r){s=s.trim().toLowerCase().replace(/\s/g,'');const neg=s[0]==='-';if(neg)s=s.slice(1);if(!s)return null;let n=0n;for(const ch of s){const d=parseInt(ch,36);if(!(d<r))return null;n=n*BigInt(r)+BigInt(d)}return neg?-n:n}
+// fattore negativo = unità inversa (valore base = k / x)
+function convert(c,v,i,j){
+ const A=c.u[i],B=c.u[j];
+ if(c.base){const n=parseBase(v,A.f);return n===null?'—':n.toString(B.f).toUpperCase()}
+ if(c.roman){const n=parseRoman(v,i);return n===null?'—':j?toRoman(n):String(n)}
+ const x=num(v);if(isNaN(x))return '—';
+ if(c.fn){const m=c.fn[i][0](x);
+  if(Number.isNaN(m)||m<(c.min??-Infinity)||m>(c.max??Infinity)*(1+1e-12))return 'non valido';
+  return i===j?fmt(x):fmt(+c.fn[j][1](m).toPrecision(12))}
+ if(c.temp){const k=c.temp[i][0](x);return k<-1e-9?'sotto 0 K':i===j?fmt(x):fmt(+c.temp[j][1](k).toFixed(10))}
+ if(i===j)return fmt(x);
+ const base=A.f<0?-A.f/x:x*A.f;
+ return fmt(B.f<0?-B.f/base:base/B.f)}
+
+let tt;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1400)}
+const BAD=['—','non valido','sotto 0 K'];
+function copy(v){if(BAD.includes(v))return;v=v.replace(/\.(?=\d{3})/g,'');const no=()=>toast('Copia non riuscita: tieni premuto sul valore');
+ try{navigator.clipboard.writeText(v).then(()=>toast('Copiato: '+v),no)}catch{no()}}
+function fit(node,len){const w=node.clientWidth||300;node.style.fontSize=Math.max(22,Math.min(44,w/(Math.max(len,1)*.62)))+'px'}
+function save(){try{localStorage.setItem('conv',JSON.stringify([C[cat].name,a,b,$('va').value]))}catch{}}
+
+function render(){
+ const c=C[cat],v=$('va').value,r=convert(c,v,a,b);
+ $('out').textContent=r;fit($('out'),r.length);fit($('va'),v.length);
+ const text=c.base||c.roman,typed=text?convert(c,v,a,a):num(v);
+ $('formula').textContent=(text?typed==='—':isNaN(typed))?'Inserisci un numero valido.':r==='sotto 0 K'?'Temperatura sotto lo zero assoluto.':r==='non valido'?'Valore fuori dai limiti di questa scala.':r==='—'?'Con questo valore il risultato non è definito.':`${text?v.toUpperCase():fmt(typed)} ${c.u[a].s} = ${r} ${c.u[b].s}`;
+ $('dial').setAttribute('aria-valuetext',v);
+ $('all').replaceChildren(...c.u.map((u,k)=>{
+  const val=convert(c,v,a,k),row=el('div','res'+(k===b?' sel':'')),pick=el('button','pick'),cp=el('button','copy');
+  pick.append(el('small','',`${u.n} (${u.s})`),el('b','',val));
+  pick.onclick=()=>{b=k;units();render();document.querySelector('.bench').scrollIntoView({behavior:'smooth',block:'nearest'})};
+  cp.append(icon('c'));cp.setAttribute('aria-label','Copia '+u.n);cp.onclick=()=>copy(val);
+  row.append(pick,cp);return row}));
+ save();
+}
+function units(){const c=C[cat];for(const[id,k]of[['ua',a],['ub',b]]){const s=el('span','',c.u[k].n);$(id).replaceChildren(s,icon('d'))}}
+function open(k,i,j){
+ cat=k;const c=C[k],find=s=>c.u.findIndex(u=>u.s===s),st=START[c.name];
+ a=i??(st?find(st[0]):0);
+ b=j??(st?find(st[1]):1);
+ if(j===undefined&&a===b)b=a===0?1:0;
+ document.documentElement.style.setProperty('--h',hue(c));
+ $('title').textContent=c.name;$('glyph').textContent=GLYPH[c.name];$('count').replaceChildren(`${c.u.length} unità`,el('span','hint',' · tocca per cambiare'));
+ $('note').textContent=c.note||'';$('note').hidden=!c.note;
+ $('va').inputMode=c.base||c.roman?'text':'decimal';$('va').value=c.def||(c.base?'10':'1');$('sign').hidden=!!(c.base||c.roman);if(c.roman&&a===1)$('va').value=toRoman(+c.def);
+ document.querySelectorAll('.tile').forEach(t=>t.setAttribute('aria-current',t.dataset.k==k));
+ units();render();
+}
+function catGrid(done){
+ return FAM.flatMap(([name,h,list])=>{
+  const t=el('div','fam',name),g=el('div','tiles');t.style.setProperty('--h',h);g.style.setProperty('--h',h);
+  for(const n of list){const k=C.findIndex(c=>c.name===n),btn=el('button','tile');btn.dataset.k=k;btn.lang='it';btn.setAttribute('aria-current',k===cat);
+   btn.append(el('span','glyph',GLYPH[n]==='min/km'?'5′':GLYPH[n]),el('span','',n));btn.onclick=()=>{open(k);done&&done()};g.append(btn)}
+  return [t,g]})
+}
+const plain=s=>s.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/μ/g,'u');
+function option(u,sub,h,current,go){const o=el('button','opt'),tx=el('span');o.style.setProperty('--h',h);o.setAttribute('aria-current',current);
+ tx.append(el('b','',u.n),el('small','',sub));o.append(el('span','glyph',u.s),tx);o.onclick=()=>{go();$('sheet').close()};return o}
+function matches(q,pool){const out=[];for(const[c,k]of pool)c.u.forEach((u,i)=>{const s=plain(u.s),n=plain(u.n);
+ const score=!q?1:s===q?0:n.startsWith(q)?1:n.includes(q)||s.includes(q)||plain(c.name).includes(q)?2:9;if(score<9)out.push({score,c,k,u,i})});
+ return out.sort((x,y)=>x.score-y.score)}
+let mode='cat';
+function fill(){
+ const q=plain($('q').value.trim()),list=$('list'),all=C.map((c,k)=>[c,k]);
+ let items;
+ if(mode==='cat'&&!q)items=catGrid(()=>$('sheet').close());
+ else if(mode==='a'||mode==='b'){const c=C[cat],cur=mode==='a'?a:b;
+  items=matches(q,[[c,cat]]).map(m=>option(m.u,m.u.s,hue(c),m.i===cur,()=>{if(mode==='a'){const was=a,c=C[cat];if(m.i===b)b=a;a=m.i;if(c.base||c.roman){const r=convert(c,$('va').value,was,a);if(r!=='—')$('va').value=r}}else{if(m.i===a){const c=C[cat];if(c.base||c.roman){const r=convert(c,$('va').value,a,b);if(r!=='—')$('va').value=r}a=b}b=m.i}units();render()}))}
+ else items=q?matches(q,all).slice(0,40).map(m=>option(m.u,m.c.name,hue(m.c),false,()=>open(m.k,m.i))):[el('p','','Scrivi il nome o il simbolo di un\'unità, per esempio nodi, tazza o kWh.')];
+ list.replaceChildren(...(items.length?items:[el('p','','Nessuna unità trovata. Prova con il simbolo, per esempio km o lb.')]));
+}
+function sheet(m){mode=m;$('q').value='';
+ $('st').textContent={cat:'Scegli la categoria',a:'Converti da',b:'Converti in',find:'Cerca un\'unità'}[m];
+ $('q').placeholder=m==='a'||m==='b'?'Filtra le unità':'Cerca: nodi, tazza, kWh, pollici…';
+ fill();$('sheet').showModal();$('list').scrollTop=0;
+ if(m==='find')$('q').focus();else $('close').focus({preventScroll:true})}
+$('q').oninput=fill;
+$('close').onclick=()=>$('sheet').close();
+$('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').close()};
+$('catbtn').onclick=()=>sheet('cat');
+$('find').onclick=()=>sheet('find');
+$('ua').onclick=()=>sheet('a');
+$('ub').onclick=()=>sheet('b');
+$('va').oninput=render;
+$('va').onfocus=e=>setTimeout(()=>e.target.select(),0);
+$('va').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+$('sign').onclick=()=>{const v=$('va').value.trim();$('va').value=/^[-−]/.test(v)?v.slice(1):'-'+v.replace(/^\+/,'');render()};
+let turn=0;
+$('swap').onclick=()=>{const c=C[cat],r=$('out').textContent;if((c.base||c.roman)&&!BAD.includes(r))$('va').value=r;[a,b]=[b,a];turn+=180;$('swap').style.transform=`rotate(${turn}deg)`;units();render()};
+$('cp').onclick=()=>copy($('out').textContent);
+
+// righello: ogni tacca (12px) aggiunge o toglie un passo proporzionato al valore di partenza
+let drag=null,off=0;
+const stepFor=x=>x===0?1:10**(Math.floor(Math.log10(Math.abs(x)))-1);
+const SIGNED=['Temperatura','Differenza di temperatura','Pendenza','Potenza in decibel','Sezione cavi (AWG)','Corrente elettrica','Tensione','Carica elettrica','Angoli','Velocità','Accelerazione','Velocità angolare','Forza','Coppia','Energia e lavoro','Potenza','Campo elettrico','Campo magnetico','Flusso magnetico'];
+const whole=c=>c.base||c.roman;
+function setVal(x,step,from){const c=C[cat];
+ if(c.roman){const n=Math.min(3999,Math.max(1,Math.round(x)));$('va').value=a?toRoman(n):String(n)}
+ else if(c.base){$('va').value=Math.max(0,Math.round(x)).toString(c.u[a].f).toUpperCase()}
+ else{if(Math.abs(x)<step*1e-6)x=0;
+  if(x<0&&from>=0&&!SIGNED.includes(c.name))x=0;
+  $('va').value=String(+x.toPrecision(12)).replace('.',',')}
+ render()}
+function current(){const c=C[cat];if(c.roman)return parseRoman($('va').value,a)??1;if(c.base){const n=parseBase($('va').value,c.u[a].f);return n===null?0:Number(n)}const x=num($('va').value);return isNaN(x)?0:x}
+function nudge(from,ticks,step){setVal(from+ticks*step,step,from)}
+const slide=x=>{off=x;$('dial').style.setProperty('--x',(x%60)+'px')};
+const dial=$('dial');
+dial.onpointerdown=e=>{const v=current();drag={x:e.clientX,v,s:whole(C[cat])?1:stepFor(v),o:off,n:0};dial.setPointerCapture(e.pointerId)};
+dial.onpointermove=e=>{if(!drag)return;const d=e.clientX-drag.x,n=-Math.round(d/12);slide(drag.o+d);if(n!==drag.n){drag.n=n;nudge(drag.v,n,drag.s)}};
+dial.onpointerup=dial.onpointercancel=()=>drag=null;
+dial.onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(!d)return;e.preventDefault();const v=current();slide(off-d*12);nudge(v,d,whole(C[cat])?1:stepFor(v))};
+
+$('side').append(...catGrid());
+addEventListener('resize',()=>{fit($('out'),$('out').textContent.length);fit($('va'),$('va').value.length)});
+let saved;try{saved=JSON.parse(localStorage.getItem('conv'))}catch{}
+const sk=saved?C.findIndex(c=>c.name===saved[0]):-1;
+if(sk>=0&&C[sk].u[saved[1]]&&C[sk].u[saved[2]]){open(sk,saved[1],saved[2]);$('va').value=saved[3];render()}else open(0);
+</script>
+</body>
+</html>
