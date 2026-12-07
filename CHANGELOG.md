@@ -23,6 +23,8 @@
 - Anteprime delle PR su GitHub Pages in `/pr-preview/pr-<numero>/`, con elenco in
   `/pr-preview/` e commento automatico con il link, per provare le modifiche
   senza integrarle su `main`. Le PR da fork sono escluse.
+- Regola per proporre nella PR e nella consegna i link di anteprima della PR e
+  delle pagine modificate, così ogni modifica web viene provata prima del merge.
 
 ### Changed
 

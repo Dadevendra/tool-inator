@@ -200,6 +200,11 @@ Funzionamento e limiti:
 - un'anteprima non è un test funzionale: le verifiche vanno comunque riportate
   nella PR.
 
+Per ogni modifica alle pagine web, chi sviluppa (persona o assistente) propone
+nella PR e nella consegna i link all'anteprima e alle pagine modificate, secondo
+la regola in [AGENTS.md](../AGENTS.md#anteprime-delle-modifiche-alle-pagine-web):
+la modifica viene prima provata nel browser e poi valutata per l'integrazione.
+
 Prerequisito del proprietario: in **Settings > Pages > Build and deployment** la
 sorgente deve essere **GitHub Actions**. L'ambiente `github-pages` può restare
 limitato al branch predefinito, perché `workflow_run` gira nel contesto
