@@ -1,7 +1,7 @@
 # Tool-inator
 
-Tool-inator è una raccolta di strumenti web statici. Al momento contiene **Crono-inator**, per date, orari e durate, **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue, e **Convert-inator**, per convertire oltre 40 grandezze e unità di misura.
-Entrambi si aprono direttamente nel browser: niente installazione e niente server. I calcoli e le elaborazioni avvengono localmente.
+Tool-inator è una raccolta di strumenti web statici. Contiene **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue, **Crono-inator**, per date, orari e durate, **Convert-inator**, per convertire oltre 40 grandezze e unità di misura, e **Qreator-inator**, per creare QR code personalizzati.
+Gli strumenti HTML si aprono direttamente nel browser: niente installazione e niente server. Le elaborazioni applicative avvengono localmente, mentre Qreator-inator carica la libreria QR da jsDelivr e i font da Google Fonts.
 
 La homepage rimanda anche a tre strumenti che hanno un repository proprio e non fanno parte dei file di questa raccolta:
 
@@ -47,6 +47,10 @@ Sette funzioni, una per scheda, raccolte dentro Crono-inator. La scheda attiva f
 ## Spelling-inator
 
 Spelling-inator trasforma il testo digitato in una sequenza di lettere e relative parole di riferimento, aggiornando i risultati in tempo reale. Supporta quattro modalità: alfabeto italiano, alfabeto telefonico spagnolo, alfabeto tradizionale francese e alfabeto NATO/ICAO. Gestisce anche numeri, simboli e lettere accentate, adatta le etichette dell'interfaccia alla lingua selezionata e permette di copiare il risultato in testo semplice.
+
+## Qreator-inator
+
+Crea QR code per link e testo libero, reti Wi-Fi, email, numeri di telefono e WhatsApp. Permette di personalizzare colori, forme e logo, con anteprima e download nei formati PNG, JPG e SVG. Il generatore QR viene caricato da jsDelivr; i font sono forniti da Google Fonts.
 
 ## Convert-inator
 
@@ -148,6 +152,7 @@ ha permessi di sola lettura sui contenuti e non pubblica release.
 | `Crono-inator.html` | Calcolatore di date, orari e durate. |
 | `Spelling-inator.html` | Compitazione del testo con quattro alfabeti. |
 | `Convert-inator.html` | Conversione di oltre 40 grandezze e unità di misura. |
+| `Qreator-inator.html` | Creazione e personalizzazione di QR code, con export PNG/JPG/SVG. |
 | `index.html` | Homepage con collegamenti agli strumenti disponibili. |
 | `docs/` | Architettura, sviluppo, roadmap, triage e adozione della baseline. |
 | `AGENTS.md` e `CLAUDE.md` | Istruzioni degli assistenti di sviluppo. |
