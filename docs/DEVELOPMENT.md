@@ -1,6 +1,6 @@
 # Sviluppo e avvio locale di Tool-inator
 
-Utility web per calcolare date, orari e durate. La raccolta segue la convenzione di assegnare a ogni strumento un nome che termina con `-inator`. Il progetto contiene **Crono-inator**, **Spelling-inator**, **Qreator-inator** e **Convert-inator**, ciascuno realizzato in un file HTML con CSS e JavaScript incorporati. La homepage `index.html` contiene gli strumenti selezionati in iframe e ospita in fondo il modulo Request-inator, inizialmente chiuso. Navigazione e modulo condividono gli asset in `assets/`.
+Raccolta di strumenti web statici per attività quotidiane, tecniche e di produttività. La raccolta segue la convenzione di assegnare a ogni strumento un nome che termina con `-inator`. Il progetto contiene **Crono-inator**, **Spelling-inator**, **Qreator-inator** e **Convert-inator**, ciascuno realizzato in un file HTML con CSS e JavaScript incorporati. La homepage `index.html` contiene gli strumenti selezionati in iframe e ospita in fondo il modulo Request-inator, inizialmente chiuso. Navigazione e modulo condividono gli asset in `assets/`.
 
 ## Funzioni disponibili
 
