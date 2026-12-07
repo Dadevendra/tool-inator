@@ -186,23 +186,10 @@
           <div class="section-kicker">Archivio invenzioni</div>
           <h2 id="tools-title">Scegli il tuo -inator.</h2>
         </div>
-        <span class="section-note">06 invenzioni attualmente disponibili</span>
+        <span class="section-note"><span id="toolCount">07</span> invenzioni attualmente disponibili</span>
       </div>
 
       <div class="grid">
-        <a class="tool-card" href="./Crono-inator.html">
-          <div class="card-top">
-            <span class="tool-icon" aria-hidden="true">◷</span>
-            <span class="online">ONLINE</span>
-          </div>
-          <div class="category">Tempo · Calendario · Precisione</div>
-          <h3>Crono-inator</h3>
-          <p class="description">Il tempo non aspetta nessuno. Tu almeno puoi calcolarlo: intervalli, giorni lavorativi, durate, fusi orari e timestamp, tutto in un unico strumento.</p>
-          <div class="features">
-            <span>7 funzioni</span><span>Festività italiane</span><span>Fusi orari</span><span>Timestamp Unix</span>
-          </div>
-          <div class="card-action"><span>Attiva l'invenzione</span><span aria-hidden="true">↗</span></div>
-        </a>
         <a class="tool-card" href="./Spelling-inator.html">
           <div class="card-top">
             <span class="tool-icon" aria-hidden="true">Aa</span>
@@ -216,6 +203,19 @@
           </div>
           <div class="card-action"><span>Attiva l'invenzione</span><span aria-hidden="true">↗</span></div>
         </a>
+        <a class="tool-card" href="./Crono-inator.html">
+          <div class="card-top">
+            <span class="tool-icon" aria-hidden="true">◷</span>
+            <span class="online">ONLINE</span>
+          </div>
+          <div class="category">Tempo · Calendario · Precisione</div>
+          <h3>Crono-inator</h3>
+          <p class="description">Il tempo non aspetta nessuno. Tu almeno puoi calcolarlo: intervalli, giorni lavorativi, durate, fusi orari e timestamp, tutto in un unico strumento.</p>
+          <div class="features">
+            <span>7 funzioni</span><span>Festività italiane</span><span>Fusi orari</span><span>Timestamp Unix</span>
+          </div>
+          <div class="card-action"><span>Attiva l'invenzione</span><span aria-hidden="true">↗</span></div>
+        </a>
         <a class="tool-card" href="./Convert-inator.html">
           <div class="card-top">
             <span class="tool-icon" aria-hidden="true">⇄</span>
@@ -226,6 +226,19 @@
           <p class="description">Lunghezze, masse, temperature, velocità, dati digitali e molto altro. Converti oltre 40 grandezze e confronta in tempo reale tutte le unità disponibili.</p>
           <div class="features">
             <span>Oltre 40 grandezze</span><span>Unità tecniche e quotidiane</span><span>Righello interattivo</span>
+          </div>
+          <div class="card-action"><span>Attiva l'invenzione</span><span aria-hidden="true">↗</span></div>
+        </a>
+        <a class="tool-card" href="./Qreator-inator.html">
+          <div class="card-top">
+            <span class="tool-icon" aria-hidden="true">▦</span>
+            <span class="online">ONLINE</span>
+          </div>
+          <div class="category">QR code · Link · Condivisione</div>
+          <h3>Qreator-inator</h3>
+          <p class="description">Crea QR code personalizzati per link, testi, reti Wi-Fi, email, numeri di telefono e WhatsApp. Scegli colori, forme e logo, poi scarica il risultato.</p>
+          <div class="features">
+            <span>5 modalità</span><span>Colori e logo</span><span>Export PNG/JPG/SVG</span>
           </div>
           <div class="card-action"><span>Attiva l'invenzione</span><span aria-hidden="true">↗</span></div>
         </a>
@@ -286,6 +299,11 @@
   </main>
   <script>
   (function(){
+    const toolCount = document.getElementById('toolCount');
+    const toolGrid = document.querySelector('.grid');
+    if(toolCount && toolGrid){
+      toolCount.textContent = String(toolGrid.querySelectorAll(':scope > .tool-card').length);
+    }
     // Keep this helper in sync with Crono-inator.html; both pages work as standalone files.
     function localTimezoneInfo(now){
       const minutes = -now.getTimezoneOffset();

@@ -77,6 +77,10 @@ specializzata in `docs/INITREPO_ADOPTION.md`.
   Le schede interne sono funzionalità e possono avere etichette descrittive.
 - Conservare ogni strumento come HTML autonomo e la homepage esistente finché
   non viene richiesta una riorganizzazione.
+- Nella homepage, Spelling-inator deve essere sempre la prima scheda. Dopo di esso
+  elencare tutti gli strumenti utilizzabili online e soltanto in seguito quelli
+  che rimandano a repository o pagine GitHub. Mantenere quest'ordine a ogni
+  aggiunta, rinomina o riordino degli strumenti.
 - Non introdurre framework, dipendenze, build, servizi esterni o deployment per una
   semplice modifica a uno strumento statico.
 - Mantenere in italiano i testi dell'interfaccia, salvo modalità linguistiche
