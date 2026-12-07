@@ -4,6 +4,7 @@
 
 ### Added
 
+- Aggiunto Convert-inator, convertitore di unità con decine di categorie, ricerca, righello interattivo, risultati multipli e copia.
 - Aggiunto Qreator-inator per creare QR code personalizzati per link, testi, Wi-Fi, email, telefono e WhatsApp, con logo e download PNG/JPG/SVG.
 - Request-inator in fondo alla homepage, chiuso inizialmente, con una domanda libera, consenso e pagina autonoma.
 - Servizio dedicato predisposto per invii senza account GitHub: Turnstile,

@@ -4,7 +4,7 @@
 
 La homepage `index.html` contiene gli strumenti in iframe caricati al primo uso,
 con ritorno tramite il logo e cronologia del browser. Il catalogo è ricavato dai suoi link `data-tool`.
-Crono-inator, Spelling-inator e Qreator-inator restano documenti apribili direttamente; Request-inator
+Crono-inator, Spelling-inator, Qreator-inator e Convert-inator restano documenti apribili direttamente; Request-inator
 condivide il modulo compatto con la sezione espandibile in fondo alla homepage. I calcoli sono locali.
 Solo l'invio delle richieste richiede il nuovo servizio separato, predisposto e
 disabilitato fino alla configurazione del proprietario.
@@ -16,6 +16,7 @@ disabilitato fino alla configurazione del proprietario.
 | `Crono-inator.html` | Input, risultati, sette schede e barre di avanzamento temporale. |
 | `Spelling-inator.html` | Input testuale, selezione di quattro alfabeti, risultati e copia. |
 | `Qreator-inator.html` | Contenuto QR, forme, colori, logo, anteprima e download PNG/JPG/SVG. |
+| `Convert-inator.html` | Categorie di unità, ricerca, conversione, righello interattivo e copia dei risultati. |
 | `index.html` | Homepage, contenitore degli strumenti e indicazione/copia del fuso locale attuale. |
 | `assets/laboratory.js` e `tool-navigation.js` | Frame conservati, Home, routing, schede interne e messaggi verificati per finestra/origine. |
 | `assets/request-form.*` e `Request-inator.html` | Modulo pubblico condiviso e relativo entry point autonomo. |
@@ -24,6 +25,7 @@ disabilitato fino alla configurazione del proprietario.
 | JavaScript di Crono-inator | Calcoli, festività, conversioni, navigazione tramite hash, orologio e barre live. |
 | JavaScript di Spelling-inator | Conversione del testo in lettere compitate, localizzazione delle etichette e copia negli appunti. |
 | JavaScript di Qreator-inator | Composizione dei payload QR, personalizzazione grafica, anteprima, gestione locale del logo e generazione dei file scaricabili. |
+| JavaScript di Convert-inator | Definizione delle unità e dei fattori, conversioni, ricerca, selezione e memorizzazione locale dello stato. |
 | API del browser | `Date`, `Intl`, DOM, clipboard, canvas, `FileReader`, `Blob` e URL object per i file scaricabili. |
 | Google Fonts | Caricamento dei font; sono presenti caratteri di ripiego. |
 | jsDelivr | Distribuisce la libreria `qr-code-styling` usata da Qreator-inator per generare i QR code. |
@@ -44,7 +46,7 @@ La copia usa la clipboard con selezione manuale come ripiego.
 
 ## Persistenza e interfacce
 
-La preferenza del tema di Crono-inator è conservata in `localStorage` con chiave `calcdate-theme`; Spelling-inator conserva la modalità linguistica con chiave `spell-mode`. I calcolatori non inviano i dati inseriti a API applicative remote. Qreator-inator carica la libreria QR da jsDelivr, ma genera i codici nel browser e non persiste contenuti o loghi. Nell'index l'hash identifica strumento e
+La preferenza del tema di Crono-inator è conservata in `localStorage` con chiave `calcdate-theme`; Spelling-inator conserva la modalità linguistica con chiave `spell-mode`; Convert-inator conserva categoria, unità selezionate e valore con chiave `conv`. I calcolatori non inviano i dati inseriti a API applicative remote. Qreator-inator carica la libreria QR da jsDelivr, ma genera i codici nel browser e non persiste contenuti o loghi. Nell'index l'hash identifica strumento e
 scheda interna; gli iframe conservano gli input tornando alla Home, fino a reload
 o chiusura della pagina. Gli entry point diretti restano disponibili.
 
