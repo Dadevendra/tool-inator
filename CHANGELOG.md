@@ -7,6 +7,8 @@
 - Aggiunto Spelling-inator, con alfabeti italiano, spagnolo, francese e NATO/ICAO.
 - Scheda di FileTrasf-inator nella homepage: programma per Windows che trasferisce
   file agli apparati di rete via SCP, con collegamento al suo repository su GitHub.
+- Scheda di Planim-inator nella homepage: editor di planimetrie nel browser,
+  con collegamento alla versione pubblicata sul sito del suo repository.
 
 - Fuso locale attuale visibile subito nello stato della homepage e nella testata
   di Crono-inator: sigla disponibile (CET/CEST/UTC, ecc.), offset UTC e

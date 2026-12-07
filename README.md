@@ -3,7 +3,10 @@
 Tool-inator è una raccolta di strumenti web statici. Al momento contiene **Crono-inator**, per date, orari e durate, e **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue.
 Entrambi si aprono direttamente nel browser: niente installazione e niente server. I calcoli e le elaborazioni avvengono localmente.
 
-La homepage rimanda anche a **FileTrasf-inator**, un programma per Windows che copia file fra il PC e gli apparati di rete via SCP. Ha un [repository suo](https://github.com/FrancescoFdd5/FileTrasf-inator) e non fa parte dei file di questa raccolta.
+La homepage rimanda anche a due strumenti che hanno un repository proprio e non fanno parte dei file di questa raccolta:
+
+- **FileTrasf-inator**, un programma per Windows che copia file fra il PC e gli apparati di rete via SCP ([repository](https://github.com/FrancescoFdd5/FileTrasf-inator)).
+- **Planim-inator**, un editor di planimetrie nel browser: muri, stanze, arredi in scala reale ed esportazione in PNG o SVG. Si apre dal [suo sito](https://francescofdd5.github.io/Planim-inator/) ([repository](https://github.com/FrancescoFdd5/Planim-inator)).
 
 ## Convenzione dei nomi
 
