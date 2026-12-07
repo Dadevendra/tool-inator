@@ -31,7 +31,7 @@ def main():
             # External fonts and favicons are irrelevant to these local checks.
             page.route('**/*', lambda route: route.continue_() if route.request.url.startswith((base, 'file:')) else route.abort())
             page.goto(f'{base}/index.html')
-            tool_count = page.locator('.tool-card[data-tool]').count()
+            tool_count = page.locator('.tool-card').count()
     expect(page.locator('#toolCount')).to_contain_text(f'{tool_count:02d} invenzioni attualmente disponibili')
             spelling = page.locator('.tool-card', has_text='Spelling-inator')
             spelling.click()
