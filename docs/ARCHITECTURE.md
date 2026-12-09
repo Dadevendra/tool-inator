@@ -56,10 +56,12 @@ cambia componenti principali, interfacce, storage o confini di sicurezza.
 
 ## Verifiche e operatività
 
-Il workflow `.github/workflows/jekyll-gh-pages.yml`, già presente su `main`,
-costruisce con Jekyll e pubblica su GitHub Pages su push a `main` o avvio manuale.
-Usa i permessi Pages e l'ambiente `github-pages` definiti nel workflow.
-Questa inizializzazione non modifica il workflow e non verifica lo stato del deploy.
+Il workflow `.github/workflows/jekyll-gh-pages.yml` prepara i file statici e
+pubblica su GitHub Pages su push a `main`, avvio manuale ed eventi delle PR
+(apertura, nuovi commit, riapertura, chiusura). Ogni run ricostruisce l'intero
+sito: `main` in radice e la HEAD di ogni PR aperta dalla repository in
+`/pr-preview/pr-<numero>/`. Usa i permessi Pages e l'ambiente `github-pages`;
+il funzionamento è descritto in [DEVELOPMENT.md](DEVELOPMENT.md#anteprime-delle-pull-request).
 
 Non ci sono test automatici applicativi. Le verifiche manuali e i limiti dei
 controlli statici sono descritti in [DEVELOPMENT.md](DEVELOPMENT.md). L'integrazione

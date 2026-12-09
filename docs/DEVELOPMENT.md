@@ -65,7 +65,7 @@ packaging descritti sotto.
 | `Crono-inator.html` | Interfaccia, stili e logica del calcolatore. |
 | `Spelling-inator.html` | Interfaccia, stili e logica della compitazione. |
 | `index.html` | Homepage della raccolta di strumenti. |
-| `.github/workflows/jekyll-gh-pages.yml` | Workflow esistente di build e deploy Pages. |
+| `.github/workflows/jekyll-gh-pages.yml` | Build e deploy Pages di `main` e delle anteprime delle PR. |
 | `.github/workflows/release.yml` | Check del packaging e preparazione manuale degli artefatti. |
 | `releases/` | Convenzioni di selezione automatica, modello delle note e guida al rilascio. |
 | `tools/build_release.py` e `tests/` | Generazione/verifica dei pacchetti e test dedicati. |
@@ -134,8 +134,8 @@ inventari di strumenti nelle regole o nei workflow. I file non committati non
 sono inclusi: per verificare una modifica occorre prima un commit sul branch.
 
 Non sono presenti test funzionali automatici del calcolatore o un linter.
-Il workflow Jekyll costruisce e pubblica il sito su push a `main` o avvio manuale;
-non esegue test funzionali e non è attivato dalle PR.
+Il workflow Pages pubblica i file statici su push a `main`, su avvio manuale o
+dopo un evento di una PR interna. I test funzionali si eseguono nel browser.
 Per modifiche all'applicazione, aprire la pagina e verificare:
 
 1. Homepage, collegamenti e navigazione di tutti gli strumenti coinvolti, senza errori nella console.
@@ -186,6 +186,44 @@ pubblicazione, [da branch o tramite GitHub Actions](https://docs.github.com/en/p
 L'aggiornamento del checkout non cambia queste impostazioni. Il collaudo del
 workflow modificato resta da effettuare dopo l'integrazione autorizzata su `main`;
 non avviare deploy manuali per verificare una PR senza incarico del proprietario.
+
+## Anteprime delle pull request
+
+Ogni PR aperta da un branch di questa repository viene pubblicata su GitHub Pages
+in `/pr-preview/pr-<numero>/`, accanto al sito di `main`; l'elenco delle anteprime
+attive è in `/pr-preview/`. Il workflow commenta la PR con il link e lo aggiorna
+a ogni nuovo commit. Alla chiusura o al merge della PR il sito viene ricostruito
+senza quell'anteprima. Il commento della PR viene aggiornato per indicare la rimozione. Così si può provare una modifica nel browser senza
+integrarla su `main`.
+
+Funzionamento e limiti:
+
+- il workflow `pages-preview-signal.yml` riceve gli eventi `pull_request` delle
+  PR interne e termina senza checkout, artefatti o permessi GitHub. Dopo il
+  completamento, `workflow_run` avvia il deploy dal branch predefinito. Il
+  deploy ricava le PR aperte dall'API GitHub e i file dai riferimenti Git.
+  Le modifiche a questo flusso diventano operative dopo il merge su `main`;
+- il job in sola lettura seleziona HTML e asset dal commit con la stessa logica
+  del packaging. I file vengono caricati direttamente su Pages senza Jekyll. Una
+  PR con file statici non validi viene saltata con un avviso. Deploy e commento
+  usano job separati con i soli permessi necessari;
+- le PR provenienti da fork non generano anteprime, perché il loro contenuto
+  verrebbe pubblicato sul dominio del sito senza revisione;
+- le anteprime sono pubbliche come il sito: non inserire dati riservati nelle PR;
+- i link interni devono restare relativi (come oggi) per funzionare nella
+  sottocartella dell'anteprima;
+- un'anteprima non è un test funzionale: le verifiche vanno comunque riportate
+  nella PR.
+
+Per ogni modifica alle pagine web, chi sviluppa (persona o assistente) propone
+nella PR e nella consegna i link all'anteprima e alle pagine modificate, secondo
+la regola in [AGENTS.md](../AGENTS.md#anteprime-delle-modifiche-alle-pagine-web):
+la modifica viene prima provata nel browser e poi valutata per l'integrazione.
+
+Prerequisito del proprietario: in **Settings > Pages > Build and deployment** la
+sorgente deve essere **GitHub Actions**. L'ambiente `github-pages` può restare
+limitato al branch predefinito, perché `workflow_run` gira nel contesto
+di `main`.
 
 ## Contributi e merge
 

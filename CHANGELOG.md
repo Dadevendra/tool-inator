@@ -4,11 +4,21 @@
 
 ### Added
 
+- Aggiunto Qreator-inator per creare QR code personalizzati per link, testo, Wi-Fi, email, telefono e WhatsApp, con colori, logo ed export PNG/JPG/SVG.
+- Homepage riordinata con Spelling-inator sempre al primo posto e strumenti online prima dei collegamenti GitHub; il contatore ora viene calcolato automaticamente dalle schede presenti.
+- Aggiunto Convert-inator, con conversione di oltre 40 grandezze e unità, ricerca e righello interattivo con breve inerzia al rilascio.
 - Modalità regionali sardo, modenese e siciliano in Spelling-inator, con parole
   di riferimento documentate e ripiego NATO per le lettere non definite.
 - Selettore compatto Altro per francese e lingue regionali, etichette localizzate e convenzioni documentate fuori dalla GUI.
 
 - Aggiunto Spelling-inator, con alfabeti italiano, spagnolo, francese e NATO/ICAO.
+- Scheda di FileTrasf-inator nella homepage: programma per Windows che trasferisce
+  file agli apparati di rete via SCP, con collegamento al suo repository su GitHub.
+- Scheda di Planim-inator nella homepage: editor di planimetrie nel browser,
+  con collegamento alla versione pubblicata sul sito del suo repository.
+- Scheda di FabricIP-inator nella homepage: programma per Windows che costruisce
+  la mappa di una rete Cisco da CDP e LLDP, con collegamento al suo repository
+  su GitHub.
 
 - Fuso locale attuale visibile subito nello stato della homepage e nella testata
   di Crono-inator: sigla disponibile (CET/CEST/UTC, ecc.), offset UTC e
@@ -24,6 +34,11 @@
 - Generatore e verificatore di ZIP, metadati e checksum da un commit Git esatto.
 - Test del packaging e workflow di check/preparazione con permessi `contents: read`,
   senza creazione di tag o pubblicazione automatica delle release.
+- Anteprime delle PR su GitHub Pages in `/pr-preview/pr-<numero>/`, con elenco in
+  `/pr-preview/` e commento automatico con il link, per provare le modifiche
+  senza integrarle su `main`. Le PR da fork sono escluse.
+- Regola per proporre nella PR e nella consegna i link di anteprima della PR e
+  delle pagine modificate, così ogni modifica web viene provata prima del merge.
 
 ### Changed
 
@@ -42,6 +57,11 @@
   senza note di versione, tramite il comando `check`.
 
 ### Fixed
+
+- Pubblicazione diretta dei file statici su GitHub Pages senza build Jekyll.
+
+- Aggiornamento automatico delle anteprime Pages compatibile con la policy GitHub
+  sulle repository pubbliche, tramite `pull_request` e `workflow_run`.
 
 - Accenti Unicode decomposti normalizzati prima della compitazione e ripiego
   all'italiano quando la preferenza linguistica salvata non è valida.

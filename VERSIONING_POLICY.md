@@ -48,7 +48,7 @@ Il workflow `release.yml` esegue i test del packaging e, su avvio manuale, prepa
 artefatti con permessi `contents: read`. Non crea tag né pubblica GitHub Releases.
 Il successo dei test del packaging non certifica le funzioni degli strumenti.
 
-Il sito ha già un workflow Jekyll di build e deploy Pages, attivato da push su
+Il sito ha già un workflow di pubblicazione dei file statici su Pages, attivato da push su
 `main` o avvio manuale. Il merge su `main` può quindi avviare la pubblicazione del
 sito: il proprietario deve considerare questo effetto prima dell'integrazione.
 Questo bootstrap non modifica il trigger e non avvia il workflow.

@@ -1,17 +1,28 @@
 # Tool-inator
 
-Tool-inator è una raccolta di strumenti web statici. Al momento contiene **Crono-inator**, per date, orari e durate, e **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue.
-Entrambi si aprono direttamente nel browser: niente installazione e niente server. I calcoli e le elaborazioni avvengono localmente.
+Tool-inator è una raccolta di strumenti web statici. Contiene **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue, **Crono-inator**, per date, orari e durate, **Convert-inator**, per convertire oltre 40 grandezze e unità di misura, e **Qreator-inator**, per creare QR code personalizzati.
+Gli strumenti HTML si aprono direttamente nel browser: niente installazione e niente server. Le elaborazioni applicative avvengono localmente, mentre Qreator-inator carica la libreria QR da jsDelivr e i font da Google Fonts.
+
+La homepage rimanda anche a tre strumenti che hanno un repository proprio e non fanno parte dei file di questa raccolta:
+
+- **FileTrasf-inator**, un programma per Windows che copia file fra il PC e gli apparati di rete via SCP ([repository](https://github.com/FrancescoFdd5/FileTrasf-inator)).
+- **Planim-inator**, un editor di planimetrie nel browser: muri, stanze, arredi in scala reale ed esportazione in PNG o SVG. Si apre dal [suo sito](https://francescofdd5.github.io/Planim-inator/) ([repository](https://github.com/FrancescoFdd5/Planim-inator)).
+- **FabricIP-inator**, un programma per Windows che costruisce la mappa di una rete Cisco leggendo CDP e LLDP via SSH o telnet: mappa interattiva, diagramma draw.io e inventario in CSV ([repository](https://github.com/FrancescoFdd5/FabricIP-inator)).
 
 ## Convenzione dei nomi
+
+https://dadevendra.github.io/tool-inator/pr-preview/
 
 Ogni strumento pubblicato nella raccolta deve avere un nome che termina con `-inator`. Il suffisso è obbligatorio e fa parte dell'identità del tool: non usare nomi generici come nome principale. Una breve descrizione può spiegare la funzione, ma il nome mostrato nella homepage, il titolo della pagina e il nome del file devono mantenere la denominazione `-inator`. Le schede interne a uno strumento sono funzionalità e possono avere etichette descrittive normali.
 
 ## Stato del progetto
 
 Raccolta statica in sviluppo, con homepage `index.html` che presenta gli strumenti disponibili.
-È presente un workflow Jekyll per costruire e pubblicare il sito su
-GitHub Pages quando cambia `main`, o su avvio manuale. Non sono presenti tag,
+È presente un workflow Pages per pubblicare il sito su
+GitHub Pages quando cambia `main`, o su avvio manuale. Lo stesso workflow pubblica
+un'anteprima di ogni PR aperta da un branch della repository in
+`/pr-preview/pr-<numero>/`, per provarla senza integrarla su `main`
+([dettagli](docs/DEVELOPMENT.md#anteprime-delle-pull-request)). Non sono presenti tag,
 release versionate al momento dell'introduzione della struttura di rilascio.
 Sono disponibili test automatici del packaging; mancano test funzionali automatici
 degli strumenti. Le funzioni elencate sotto sono
@@ -40,6 +51,14 @@ Spelling-inator trasforma il testo digitato in una sequenza di lettere e relativ
 Le modalità regionali sono alfabeti personalizzati con parole documentate, non
 standard fonetici ufficiali. Le etichette dell'interfaccia sono localizzate (traduzioni regionali da validare); numeri, simboli e descrizioni degli accenti restano in italiano; le lettere senza voce regionale usano il NATO. [Parole, fonti e convenzioni](docs/SPELLING_LANGUAGES.md).
 
+## Qreator-inator
+
+Crea QR code per link e testo libero, reti Wi-Fi, email, numeri di telefono e WhatsApp. Permette di personalizzare colori, forme e logo, con anteprima e download nei formati PNG, JPG e SVG. Il generatore QR viene caricato da jsDelivr; i font sono forniti da Google Fonts.
+
+## Convert-inator
+
+Convert-inator converte oltre 40 grandezze, tra cui lunghezza, area, volume, massa, tempo, temperatura, velocità, pressione, energia, potenza, dati digitali, grandezze elettriche e basi numeriche. Le conversioni sono aggiornate in tempo reale, con risultati per tutte le unità della categoria, ricerca delle unità e selezione rapida delle unità di partenza e arrivo. Il righello interattivo permette di regolare il valore trascinando e conserva una breve inerzia allo scorrimento al rilascio.
+
 ### Barre di avanzamento di Crono-inator
 
 In testa alla pagina, quanto è passato dell'anno in corso: percentuale a quattro
@@ -53,7 +72,7 @@ giorni del cambio dell'ora tornano da soli: il primo trimestre 2024 dura
 
 ## Come si usa
 
-Apri `Crono-inator.html` per date e orari oppure `Spelling-inator.html` per compitare un testo. Entrambi funzionano direttamente nel browser.
+Apri `Crono-inator.html` per date e orari, `Spelling-inator.html` per compitare un testo oppure `Convert-inator.html` per convertire unità di misura. Tutti funzionano direttamente nel browser.
 
 Per i pacchetti versionati, quando pubblicati nella sezione **Releases**, scaricare
 `tool-inator-v<versione>.zip`, estrarlo e aprire `index.html` nella cartella estratta.
@@ -115,7 +134,7 @@ python -m http.server 8000 --bind 127.0.0.1
 
 Aprire <http://127.0.0.1:8000/index.html> e seguire i collegamenti agli strumenti.
 I requisiti opzionali, i casi di verifica manuale e i limiti dei controlli sono in
-[DEVELOPMENT.md](docs/DEVELOPMENT.md). La build Jekyll del workflow Pages è distinta
+[DEVELOPMENT.md](docs/DEVELOPMENT.md). La preparazione dei file statici per Pages è distinta
 dai test delle funzioni: per ogni PR documentare i controlli realmente eseguiti.
 
 Per verificare lo strumento di packaging, con Git e Python 3.12 o successivo:
@@ -135,12 +154,14 @@ ha permessi di sola lettura sui contenuti e non pubblica release.
 | --- | --- |
 | `Crono-inator.html` | Calcolatore di date, orari e durate. |
 | `Spelling-inator.html` | Compitazione del testo con sette alfabeti. |
+| `Convert-inator.html` | Conversione di oltre 40 grandezze e unità di misura. |
+| `Qreator-inator.html` | Creazione e personalizzazione di QR code, con export PNG/JPG/SVG. |
 | `index.html` | Homepage con collegamenti agli strumenti disponibili. |
 | `docs/` | Architettura, sviluppo, roadmap, triage e adozione della baseline. |
 | `AGENTS.md` e `CLAUDE.md` | Istruzioni degli assistenti di sviluppo. |
 | `CONTRIBUTING.md` | Regole per utenti, branch, PR e collaborazione tra agenti. |
 | `.github/` | Proprietari del codice e modelli di issue e PR. |
-| `.github/workflows/jekyll-gh-pages.yml` | Build e deploy GitHub Pages già presenti su `main`. |
+| `.github/workflows/jekyll-gh-pages.yml` | Build e deploy GitHub Pages di `main` e delle anteprime delle PR. |
 | `.github/workflows/release.yml` | Test del packaging e preparazione manuale degli artefatti. |
 | `releases/` | Manifest, modello delle note e procedura di rilascio. |
 | `tools/` e `tests/` | Generatore/verificatore del pacchetto e relativi test. |
