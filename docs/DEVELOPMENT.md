@@ -16,7 +16,22 @@ Utility web per calcolare date, orari e durate. La raccolta segue la convenzione
 
 ## Spelling-inator
 
-Spelling-inator compita il testo in tempo reale usando quattro modalità, italiano, spagnolo, francese e NATO/ICAO. Supporta numeri, simboli e caratteri accentati, traduce le etichette dell'interfaccia in base alla modalità selezionata e copia i risultati in testo semplice.
+Spelling-inator compita il testo in tempo reale usando sette modalità: italiano,
+spagnolo, francese, NATO/ICAO, sardo, modenese e siciliano. Supporta numeri, simboli
+e caratteri accentati, localizza le etichette di tutte le modalità (traduzioni regionali da validare) e copia i
+risultati in testo semplice. Le tre modalità regionali usano parole personalizzate,
+con ripiego NATO per le lettere mancanti e italiano per numeri,
+simboli e accenti: [fonti e tabella delle parole](SPELLING_LANGUAGES.md). Verificare che Altro mostri la lingua selezionata, si riapra e resti utilizzabile a 320 px.
+
+Per collaudare queste modalità, selezionarle con mouse e tastiera (Tab, frecce,
+Home, End), verificando un solo radio selezionato e il ripristino dopo ricarica.
+Con `ABC` sono attesi `abba / bentu / cane`, `amigh / butéga / cambra` e
+`aranciu / beddu / cannolu`. Verificare anche A–Z intero (inclusi i ripieghi
+NATO), minuscole, `à è é ì î ò ó ù ü`, accenti decomposti come `e\u0301`,
+`0123456789 @ € !`, più parole, spazi, emoji e testo vuoto. Controllare che copia
+e cancella seguano la modalità corrente e che le quattro modalità precedenti
+funzionino ancora. Provare una preferenza salvata non valida e storage negato,
+l'apertura diretta da file e finestre da 320 px senza scorrimento orizzontale.
 
 ## Avvio
 
