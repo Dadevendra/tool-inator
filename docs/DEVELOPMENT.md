@@ -24,7 +24,7 @@ Qreator-inator genera QR code per link o testo libero, Wi-Fi, email, telefono e 
 
 ## Avvio
 
-Aprire `Crono-inator.html`, `Spelling-inator.html` oppure `Qreator-inator.html` in un browser con JavaScript abilitato. Non sono necessari installazione di pacchetti, compilazione o backend. Qreator-inator richiede una connessione per caricare la libreria QR e i font esterni.
+Aprire `Crono-inator.html`, `Spelling-inator.html`, `Convert-inator.html` oppure `Qreator-inator.html` in un browser con JavaScript abilitato. Non sono necessari installazione di pacchetti, compilazione o backend. Qreator-inator richiede una connessione per caricare la libreria QR e i font esterni.
 
 Per lo sviluppo è possibile usare un server HTTP locale. Dalla cartella della
 repository, con Python 3 disponibile:

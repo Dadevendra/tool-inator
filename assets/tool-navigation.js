@@ -23,14 +23,14 @@
   });
   addEventListener('hashchange', () => notify(location.hash));
   function resize() {
-    const root = document.querySelector('main, .wrap');
+    const root = document.querySelector('.app, .wrap, main');
     if (!root) return;
     const style = getComputedStyle(root);
     const height = root.getBoundingClientRect().bottom + scrollY + parseFloat(style.marginBottom || 0) + parseFloat(getComputedStyle(document.body).paddingBottom || 0);
     if (!height) return;
     parent.postMessage({type: 'tool-inator:height', height: Math.ceil(height)}, '*');
   }
-  const root = document.querySelector('main, .wrap');
+  const root = document.querySelector('.app, .wrap, main');
   if (root && window.ResizeObserver) new ResizeObserver(resize).observe(root);
   addEventListener('resize', resize);
   resize();
