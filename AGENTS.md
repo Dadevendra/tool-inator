@@ -77,6 +77,10 @@ specializzata in `docs/INITREPO_ADOPTION.md`.
   Le schede interne sono funzionalità e possono avere etichette descrittive.
 - Conservare ogni strumento come HTML autonomo e la homepage esistente finché
   non viene richiesta una riorganizzazione.
+- Nella homepage, Spelling-inator deve essere sempre la prima scheda. Dopo di esso
+  elencare tutti gli strumenti utilizzabili online e soltanto in seguito quelli
+  che rimandano a repository o pagine GitHub. Mantenere quest'ordine a ogni
+  aggiunta, rinomina o riordino degli strumenti.
 - Non introdurre framework, dipendenze, build, servizi esterni o deployment per una
   semplice modifica a uno strumento statico.
 - Mantenere in italiano i testi dell'interfaccia, salvo modalità linguistiche
@@ -107,6 +111,26 @@ specializzata in `docs/INITREPO_ADOPTION.md`.
   dichiarare esplicitamente le verifiche non effettuate.
 - Quando esiste una CI, i risultati devono appartenere all'esatto candidato.
   Una CI verde non autorizza un merge e un merge non autorizza una release.
+
+## Anteprime delle modifiche alle pagine web
+
+Ogni modifica alle pagine web pubblicate (HTML, CSS, JavaScript, asset o homepage)
+va prima provata nell'anteprima della PR e solo dopo valutata per l'integrazione.
+
+- Aprire la PR da un branch di questa repository, non da un fork: solo così il
+  workflow Pages pubblica l'anteprima in `/pr-preview/pr-<numero>/`.
+- Nella consegna all'utente e nella descrizione della PR proporre sempre i link
+  di visualizzazione: l'anteprima della PR, ogni pagina modificata al suo interno
+  (`/pr-preview/pr-<numero>/<file>.html`) e l'elenco `/pr-preview/`.
+- Ricavare l'indirizzo base dal commento automatico del workflow o dall'URL
+  GitHub Pages della repository, senza inventarlo. Se l'anteprima non è ancora
+  pubblicata o il workflow non è riuscito, dichiararlo e indicare il link atteso.
+- Quando possibile aprire l'anteprima e riportare nella PR cosa è stato
+  controllato; un link proposto non equivale a una verifica eseguita.
+- Dopo nuovi commit l'anteprima si aggiorna allo stesso indirizzo: segnalare
+  all'utente che può ricontrollarla e indicare la HEAD SHA mostrata nel commento.
+- L'anteprima serve a decidere se la modifica piace: non sostituisce le verifiche
+  descritte sopra e non autorizza il merge, che resta riservato al proprietario.
 
 ## Coda e revisione finale
 

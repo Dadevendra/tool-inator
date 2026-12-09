@@ -26,6 +26,9 @@ umana di Davide.
 2. Controllare le PR e le attività già aperte prima di avviare lavoro sugli stessi file.
 3. Creare un branch dedicato dalla versione aggiornata di `main`.
 4. Verificare le modifiche e aprire una PR verso `main`, compilando il modello.
+   Se la modifica riguarda pagine web, riportare nella PR i link all'anteprima
+   `/pr-preview/pr-<numero>/` e alle pagine modificate, così la modifica viene
+   provata nel browser prima di decidere l'integrazione (vedere `AGENTS.md`).
 5. Tenere la PR in bozza mentre il lavoro è incompleto. Indicarla come pronta per
    la revisione quando modifiche e verifiche sono descritte.
 6. Aggiornare la PR con le correzioni richieste. Il merge finale spetta a Davide,

@@ -56,6 +56,15 @@ def main():
             page.reload()
             expect(page.frame_locator('iframe[title="Crono-inator"]').locator('#v-fusi')).to_be_visible()
             page.get_by_role('link', name='Tool-inator, homepage').click()
+            # Newly added local tools use the same embedded navigation.
+            for tool in ['Convert-inator']:
+                page.locator('.tool-card', has_text=tool).click()
+                expect(page).to_have_url(f'{base}/index.html#tool={tool}.html')
+                frame = page.frame_locator(f'iframe[title="{tool}"]')
+                expect(frame.locator('html')).to_have_attribute('data-lab-embedded', 'true')
+                expect(frame.locator('[data-lab-home]')).to_be_hidden()
+                page.get_by_role('link', name='Tool-inator, homepage').click()
+                expect(page.locator('#homeView')).to_be_visible()
             page.goto(f'{base}/index.html#tool=../../outside.html')
             expect(page.locator('#homeView')).to_be_visible()
             expect(page.locator('#toolView')).to_be_hidden()
@@ -71,7 +80,7 @@ def main():
             page.locator('#requests summary').click()
             expect(page.get_by_role('button', name='Invia richiesta')).to_be_disabled()
             expect(page.locator('.request-form [role=status]')).to_contain_text('Invio in attivazione')
-            for file in ['Crono-inator.html', 'Spelling-inator.html', 'Request-inator.html']:
+            for file in ['Crono-inator.html', 'Spelling-inator.html', 'Request-inator.html', 'Convert-inator.html']:
                 page.goto(f'{base}/{file}')
                 expect(page.locator('[data-lab-home]')).to_be_visible()
                 page.locator('[data-lab-home]').click()

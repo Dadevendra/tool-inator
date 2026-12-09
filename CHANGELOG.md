@@ -4,7 +4,9 @@
 
 ### Added
 
-- Aggiunto Qreator-inator per creare QR code personalizzati per link, testi, Wi-Fi, email, telefono e WhatsApp, con logo e download PNG/JPG/SVG.
+- Aggiunto Qreator-inator per creare QR code personalizzati per link, testo, Wi-Fi, email, telefono e WhatsApp, con colori, logo ed export PNG/JPG/SVG.
+- Homepage riordinata con Spelling-inator sempre al primo posto e strumenti online prima dei collegamenti GitHub; il contatore ora viene calcolato automaticamente dalle schede presenti.
+- Aggiunto Convert-inator, con conversione di oltre 40 grandezze e unità, ricerca e righello interattivo con breve inerzia al rilascio.
 - Request-inator in fondo alla homepage, chiuso inizialmente, con una domanda libera, consenso e pagina autonoma.
 - Servizio dedicato predisposto per invii senza account GitHub: Turnstile,
   validazione, quote persistenti, idempotenza, token GitHub App limitato a Issues e un'issue
@@ -13,6 +15,13 @@
 - Test del servizio e CI per navigazione, cronologia, stato conservato e modulo.
 
 - Aggiunto Spelling-inator, con alfabeti italiano, spagnolo, francese e NATO/ICAO.
+- Scheda di FileTrasf-inator nella homepage: programma per Windows che trasferisce
+  file agli apparati di rete via SCP, con collegamento al suo repository su GitHub.
+- Scheda di Planim-inator nella homepage: editor di planimetrie nel browser,
+  con collegamento alla versione pubblicata sul sito del suo repository.
+- Scheda di FabricIP-inator nella homepage: programma per Windows che costruisce
+  la mappa di una rete Cisco da CDP e LLDP, con collegamento al suo repository
+  su GitHub.
 
 - Fuso locale attuale visibile subito nello stato della homepage e nella testata
   di Crono-inator: sigla disponibile (CET/CEST/UTC, ecc.), offset UTC e
@@ -31,6 +40,8 @@
 - Anteprime delle PR su GitHub Pages in `/pr-preview/pr-<numero>/`, con elenco in
   `/pr-preview/` e commento automatico con il link, per provare le modifiche
   senza integrarle su `main`. Le PR da fork sono escluse.
+- Regola per proporre nella PR e nella consegna i link di anteprima della PR e
+  delle pagine modificate, così ogni modifica web viene provata prima del merge.
 
 ### Changed
 
@@ -52,6 +63,11 @@
   senza note di versione, tramite il comando `check`.
 
 ### Fixed
+
+- Pubblicazione diretta dei file statici su GitHub Pages senza build Jekyll.
+
+- Aggiornamento automatico delle anteprime Pages compatibile con la policy GitHub
+  sulle repository pubbliche, tramite `pull_request` e `workflow_run`.
 
 - Checkout del workflow Pages aggiornato da `actions/checkout@v4` a `v7.0.1`,
   fissato al relativo commit, per supportare il formato Git SHA-256 della repository

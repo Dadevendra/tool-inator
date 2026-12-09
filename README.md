@@ -1,19 +1,27 @@
 # Tool-inator
 
-Tool-inator è una raccolta di strumenti web statici. Contiene **Crono-inator**, per date, orari e durate, **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue, e **Qreator-inator**, per creare QR code personalizzati.
-I calcoli e le elaborazioni applicative avvengono nel browser. Qreator-inator carica la libreria QR da jsDelivr e i font da Google Fonts. La homepage contiene
-gli strumenti senza cambiare pagina, con ritorno alla Home, cronologia
+Tool-inator è una raccolta di strumenti web statici. Contiene **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue, **Crono-inator**, per date, orari e durate, **Convert-inator**, per convertire oltre 40 grandezze e unità di misura, e **Qreator-inator**, per creare QR code personalizzati.
+Gli strumenti HTML si aprono direttamente nel browser: niente installazione e niente server. Le elaborazioni applicative avvengono localmente, mentre Qreator-inator carica la libreria QR da jsDelivr e i font da Google Fonts.
+Gli strumenti locali sono accessibili senza cambiare pagina, con ritorno alla Home, cronologia
 Indietro/Avanti e conservazione degli input nella sessione. In fondo si trova
 **Request-inator**, per proporre nuove funzioni senza account GitHub.
 
+La homepage rimanda anche a tre strumenti che hanno un repository proprio e non fanno parte dei file di questa raccolta:
+
+- **FileTrasf-inator**, un programma per Windows che copia file fra il PC e gli apparati di rete via SCP ([repository](https://github.com/FrancescoFdd5/FileTrasf-inator)).
+- **Planim-inator**, un editor di planimetrie nel browser: muri, stanze, arredi in scala reale ed esportazione in PNG o SVG. Si apre dal [suo sito](https://francescofdd5.github.io/Planim-inator/) ([repository](https://github.com/FrancescoFdd5/Planim-inator)).
+- **FabricIP-inator**, un programma per Windows che costruisce la mappa di una rete Cisco leggendo CDP e LLDP via SSH o telnet: mappa interattiva, diagramma draw.io e inventario in CSV ([repository](https://github.com/FrancescoFdd5/FabricIP-inator)).
+
 ## Convenzione dei nomi
+
+https://dadevendra.github.io/tool-inator/pr-preview/
 
 Ogni strumento pubblicato nella raccolta deve avere un nome che termina con `-inator`. Il suffisso è obbligatorio e fa parte dell'identità del tool: non usare nomi generici come nome principale. Una breve descrizione può spiegare la funzione, ma il nome mostrato nella homepage, il titolo della pagina e il nome del file devono mantenere la denominazione `-inator`. Le schede interne a uno strumento sono funzionalità e possono avere etichette descrittive normali.
 
 ## Stato del progetto
 
 Raccolta statica in sviluppo, con homepage `index.html` che presenta gli strumenti disponibili.
-È presente un workflow Jekyll per costruire e pubblicare il sito su
+È presente un workflow Pages per pubblicare il sito su
 GitHub Pages quando cambia `main`, o su avvio manuale. Lo stesso workflow pubblica
 un'anteprima di ogni PR aperta da un branch della repository in
 `/pr-preview/pr-<numero>/`, per provarla senza integrarla su `main`
@@ -45,7 +53,11 @@ Spelling-inator trasforma il testo digitato in una sequenza di lettere e relativ
 
 ## Qreator-inator
 
-Qreator-inator crea QR code personalizzati per link o testo libero, reti Wi-Fi, email, numeri di telefono e WhatsApp. Permette di scegliere la forma dei moduli e degli angoli, applicare combinazioni di colori o sfumature, aggiungere un logo centrale e impostare il livello di correzione degli errori. Controlla il contrasto tra moduli e sfondo e consente di scaricare il risultato in PNG, JPG o SVG.
+Crea QR code per link e testo libero, reti Wi-Fi, email, numeri di telefono e WhatsApp. Permette di personalizzare colori, forme e logo, con anteprima e download nei formati PNG, JPG e SVG. Il generatore QR viene caricato da jsDelivr; i font sono forniti da Google Fonts.
+
+## Convert-inator
+
+Convert-inator converte oltre 40 grandezze, tra cui lunghezza, area, volume, massa, tempo, temperatura, velocità, pressione, energia, potenza, dati digitali, grandezze elettriche e basi numeriche. Le conversioni sono aggiornate in tempo reale, con risultati per tutte le unità della categoria, ricerca delle unità e selezione rapida delle unità di partenza e arrivo. Il righello interattivo permette di regolare il valore trascinando e conserva una breve inerzia allo scorrimento al rilascio.
 
 ### Barre di avanzamento di Crono-inator
 
@@ -138,7 +150,7 @@ python -m http.server 8000 --bind 127.0.0.1
 
 Aprire <http://127.0.0.1:8000/index.html> e seguire i collegamenti agli strumenti.
 I requisiti opzionali, i casi di verifica manuale e i limiti dei controlli sono in
-[DEVELOPMENT.md](docs/DEVELOPMENT.md). La build Jekyll del workflow Pages è distinta
+[DEVELOPMENT.md](docs/DEVELOPMENT.md). La preparazione dei file statici per Pages è distinta
 dai test delle funzioni: per ogni PR documentare i controlli realmente eseguiti.
 
 Per verificare lo strumento di packaging, con Git e Python 3.12 o successivo:
@@ -158,7 +170,8 @@ ha permessi di sola lettura sui contenuti e non pubblica release.
 | --- | --- |
 | `Crono-inator.html` | Calcolatore di date, orari e durate. |
 | `Spelling-inator.html` | Compitazione del testo con quattro alfabeti. |
-| `Qreator-inator.html` | Creazione e personalizzazione di QR code. |
+| `Convert-inator.html` | Conversione di oltre 40 grandezze e unità di misura. |
+| `Qreator-inator.html` | Creazione e personalizzazione di QR code, con export PNG/JPG/SVG. |
 | `Request-inator.html` | Modulo richieste, disponibile anche in fondo alla homepage. |
 | `index.html` | Homepage, contenitore degli strumenti e navigazione senza cambio pagina. |
 | `assets/` | Navigazione, modulo, stili e sola configurazione pubblica della ricezione. |

@@ -4,7 +4,7 @@
 
 La homepage `index.html` contiene gli strumenti in iframe caricati al primo uso,
 con ritorno tramite il logo e cronologia del browser. Il catalogo è ricavato dai suoi link `data-tool`.
-Crono-inator, Spelling-inator e Qreator-inator restano documenti apribili direttamente; Request-inator
+Crono-inator, Spelling-inator, Convert-inator e Qreator-inator restano documenti apribili direttamente; Request-inator
 condivide il modulo compatto con la sezione espandibile in fondo alla homepage. I calcoli sono locali.
 Solo l'invio delle richieste richiede il nuovo servizio separato, predisposto e
 disabilitato fino alla configurazione del proprietario.
@@ -15,6 +15,7 @@ disabilitato fino alla configurazione del proprietario.
 | --- | --- |
 | `Crono-inator.html` | Input, risultati, sette schede e barre di avanzamento temporale. |
 | `Spelling-inator.html` | Input testuale, selezione di quattro alfabeti, risultati e copia. |
+| `Convert-inator.html` | Conversione di grandezze e unità, ricerca e righello interattivo. |
 | `Qreator-inator.html` | Contenuto QR, forme, colori, logo, anteprima e download PNG/JPG/SVG. |
 | `index.html` | Homepage, contenitore degli strumenti e indicazione/copia del fuso locale attuale. |
 | `assets/laboratory.js` e `tool-navigation.js` | Frame conservati, Home, routing, schede interne e messaggi verificati per finestra/origine. |
@@ -69,7 +70,7 @@ cambia componenti principali, interfacce, storage o confini di sicurezza.
 
 ## Verifiche e operatività
 
-Il workflow `.github/workflows/jekyll-gh-pages.yml` costruisce con Jekyll e
+Il workflow `.github/workflows/jekyll-gh-pages.yml` prepara i file statici e
 pubblica su GitHub Pages su push a `main`, avvio manuale ed eventi delle PR
 (apertura, nuovi commit, riapertura, chiusura). Ogni run ricostruisce l'intero
 sito: `main` in radice e la HEAD di ogni PR aperta dalla repository in
