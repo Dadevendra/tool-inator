@@ -49,7 +49,10 @@ Sette funzioni, una per scheda, raccolte dentro Crono-inator. La scheda attiva f
 
 ## Spelling-inator
 
-Spelling-inator trasforma il testo digitato in una sequenza di lettere e relative parole di riferimento, aggiornando i risultati in tempo reale. Supporta quattro modalità: alfabeto italiano, alfabeto telefonico spagnolo, alfabeto tradizionale francese e alfabeto NATO/ICAO. Gestisce anche numeri, simboli e lettere accentate, adatta le etichette dell'interfaccia alla lingua selezionata e permette di copiare il risultato in testo semplice.
+Spelling-inator trasforma il testo digitato in una sequenza di lettere e relative parole di riferimento, aggiornando i risultati in tempo reale. Supporta sette modalità: alfabeto italiano, alfabeto telefonico spagnolo, alfabeto tradizionale francese, alfabeto NATO/ICAO e modalità regionali **sardo**, **modenese** e **siciliano**. Gestisce anche numeri, simboli e lettere accentate, adatta le etichette dell'interfaccia alla lingua selezionata e permette di copiare il risultato in testo semplice. Italiano, spagnolo e NATO sono sempre visibili; francese e modalità regionali si selezionano dalla quarta voce Altro, che mostra la lingua scelta. La scelta resta salvata nel browser.
+
+Le modalità regionali sono alfabeti personalizzati con parole documentate, non
+standard fonetici ufficiali. Le etichette dell'interfaccia sono localizzate (traduzioni regionali da validare); numeri, simboli e descrizioni degli accenti restano in italiano; le lettere senza voce regionale usano il NATO. [Parole, fonti e convenzioni](docs/SPELLING_LANGUAGES.md).
 
 ## Qreator-inator
 
@@ -169,7 +172,7 @@ ha permessi di sola lettura sui contenuti e non pubblica release.
 | Percorso | Contenuto |
 | --- | --- |
 | `Crono-inator.html` | Calcolatore di date, orari e durate. |
-| `Spelling-inator.html` | Compitazione del testo con quattro alfabeti. |
+| `Spelling-inator.html` | Compitazione del testo con sette alfabeti. |
 | `Convert-inator.html` | Conversione di oltre 40 grandezze e unità di misura. |
 | `Qreator-inator.html` | Creazione e personalizzazione di QR code, con export PNG/JPG/SVG. |
 | `Request-inator.html` | Modulo richieste, disponibile anche in fondo alla homepage. |

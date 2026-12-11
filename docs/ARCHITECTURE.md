@@ -14,7 +14,7 @@ disabilitato fino alla configurazione del proprietario.
 | Componente | Responsabilità |
 | --- | --- |
 | `Crono-inator.html` | Input, risultati, sette schede e barre di avanzamento temporale. |
-| `Spelling-inator.html` | Input testuale, selezione di quattro alfabeti, risultati e copia. |
+| `Spelling-inator.html` | Input testuale, selezione di sette alfabeti, risultati e copia. |
 | `Convert-inator.html` | Conversione di grandezze e unità, ricerca e righello interattivo. |
 | `Qreator-inator.html` | Contenuto QR, forme, colori, logo, anteprima e download PNG/JPG/SVG. |
 | `index.html` | Homepage, contenitore degli strumenti e indicazione/copia del fuso locale attuale. |
@@ -42,6 +42,13 @@ L'indicazione si aggiorna ogni secondo e al ritorno sulla pagina; non è il fuso
 di un meeting futuro. Il piccolo helper è incorporato in entrambe le pagine per
 conservarne l'uso autonomo senza file JavaScript esterni; va mantenuto allineato.
 La copia usa la clipboard con selezione manuale come ripiego.
+
+Spelling-inator costruisce i dizionari regionali dalle parole in `REGIONAL`,
+usando il NATO per le lettere non definite e l'italiano per numeri, simboli e
+descrizioni degli accenti. Le etichette regionali sono localizzate e da validare; le parole dei risultati hanno l'attributo `lang` della modalità
+(`sc`, `egl`, `scn`), oppure `en` per il ripiego NATO. La selezione mostra tre pulsanti principali e un selettore nativo per le altre lingue. Il testo in ingresso viene
+normalizzato in Unicode NFC per trattare nello stesso modo accenti composti e
+decomposti. Fonti e convenzioni sono in [SPELLING_LANGUAGES.md](SPELLING_LANGUAGES.md).
 
 ## Persistenza e interfacce
 

@@ -43,6 +43,15 @@ def main():
             expect(spelling).to_be_focused()
             spelling.click()
             expect(spell.locator('#testo')).to_have_value('Matteo 123')
+            # Regional modes merged from main keep working inside the embedded frame.
+            for mode, words in [('sc', ['abba', 'bentu', 'cane']),
+                                ('egl', ['amigh', 'butéga', 'cambra']),
+                                ('scn', ['aranciu', 'beddu', 'cannolu'])]:
+                spell.locator('#other-mode').select_option(mode)
+                spell.locator('#testo').fill('ABC')
+                for word in words:
+                    expect(spell.locator('#out')).to_contain_text(word, ignore_case=True)
+            spell.locator('.seg button[data-mode="it"]').click()
             page.get_by_role('link', name='Tool-inator, homepage').click()
             page.locator('.tool-card', has_text='Crono-inator').click()
             crono = page.frame_locator('iframe[title="Crono-inator"]')
@@ -57,7 +66,7 @@ def main():
             expect(page.frame_locator('iframe[title="Crono-inator"]').locator('#v-fusi')).to_be_visible()
             page.get_by_role('link', name='Tool-inator, homepage').click()
             # Newly added local tools use the same embedded navigation.
-            for tool in ['Convert-inator']:
+            for tool in ['Convert-inator', 'Qreator-inator']:
                 page.locator('.tool-card', has_text=tool).click()
                 expect(page).to_have_url(f'{base}/index.html#tool={tool}.html')
                 frame = page.frame_locator(f'iframe[title="{tool}"]')
