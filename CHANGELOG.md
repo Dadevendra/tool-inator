@@ -7,12 +7,6 @@
 - Aggiunto Qreator-inator per creare QR code personalizzati per link, testo, Wi-Fi, email, telefono e WhatsApp, con colori, logo ed export PNG/JPG/SVG.
 - Homepage riordinata con Spelling-inator sempre al primo posto e strumenti online prima dei collegamenti GitHub; il contatore ora viene calcolato automaticamente dalle schede presenti.
 - Aggiunto Convert-inator, con conversione di oltre 40 grandezze e unità, ricerca e righello interattivo con breve inerzia al rilascio.
-- Request-inator in fondo alla homepage, chiuso inizialmente, con una domanda libera, consenso e pagina autonoma.
-- Servizio dedicato predisposto per invii senza account GitHub: Turnstile,
-  validazione, quote persistenti, idempotenza, token GitHub App limitato a Issues e un'issue
-  per richiesta con analisi iniziale di priorità, fattibilità ed evidenze.
-  Attivazione e deploy del servizio da completare dal proprietario.
-- Test del servizio e CI per navigazione, cronologia, stato conservato e modulo.
 - Modalità regionali sardo, modenese e siciliano in Spelling-inator, con parole
   di riferimento documentate e ripiego NATO per le lettere non definite.
 - Selettore compatto Altro per francese e lingue regionali, etichette localizzate e convenzioni documentate fuori dalla GUI.
@@ -48,11 +42,6 @@
 
 ### Changed
 
-- Resi i download di Qreator-inator indipendenti dall'ambiente di origine, usando le API standard del browser.
-- Strumenti caricati nell'index con ritorno tramite logo, senza toolbar duplicata, URL condivisibili e Indietro/Avanti;
-  gli iframe conservano gli input fino alla ricarica. Catalogo derivato dai link.
-- Link Home nei documenti autonomi; asset pubblici condivisi inclusi automaticamente
-  nei pacchetti, da conservare accanto agli HTML.
 - Selettore degli alfabeti di Spelling-inator su più righe per schermi stretti,
   con navigazione da tastiera tramite frecce, Home ed End.
 

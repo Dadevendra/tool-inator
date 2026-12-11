@@ -1,6 +1,6 @@
 # Sviluppo e avvio locale di Tool-inator
 
-Utility web per calcolare date, orari e durate. La raccolta segue la convenzione di assegnare a ogni strumento un nome che termina con `-inator`. Il progetto contiene **Crono-inator**, **Spelling-inator**, **Convert-inator** e **Qreator-inator**, ciascuno realizzato in un file HTML con CSS e JavaScript incorporati. La homepage `index.html` contiene gli strumenti selezionati in iframe e ospita in fondo il modulo Request-inator, inizialmente chiuso. Navigazione e modulo condividono gli asset in `assets/`.
+Utility web per calcolare date, orari e durate. La raccolta segue la convenzione di assegnare a ogni strumento un nome che termina con `-inator`. Attualmente il progetto contiene **Crono-inator** e **Spelling-inator**, ciascuno realizzato in un file HTML con CSS e JavaScript incorporati. La homepage `index.html` raccoglie i collegamenti a entrambi.
 
 ## Funzioni disponibili
 
@@ -33,13 +33,9 @@ e cancella seguano la modalità corrente e che le quattro modalità precedenti
 funzionino ancora. Provare una preferenza salvata non valida e storage negato,
 l'apertura diretta da file e finestre da 320 px senza scorrimento orizzontale.
 
-## Qreator-inator
-
-Qreator-inator genera QR code per link o testo libero, Wi-Fi, email, telefono e WhatsApp. Offre sei stili per i moduli, varianti per gli angoli, preset cromatici e colori personalizzati, sfumature, logo centrale e quattro livelli di correzione degli errori. Il risultato può essere esportato in PNG, JPG o SVG. La generazione avviene nel browser tramite `qr-code-styling` 1.8.4, caricata da jsDelivr; i font Inter e Space Grotesk sono caricati da Google Fonts. I dati inseriti e l'immagine del logo restano nella pagina e non vengono inviati a un backend applicativo.
-
 ## Avvio
 
-Aprire `Crono-inator.html`, `Spelling-inator.html`, `Convert-inator.html` oppure `Qreator-inator.html` in un browser con JavaScript abilitato. Non sono necessari installazione di pacchetti, compilazione o backend. Qreator-inator richiede una connessione per caricare la libreria QR e i font esterni.
+Aprire `Crono-inator.html` oppure `Spelling-inator.html` in un browser con JavaScript abilitato. Non sono necessari installazione di pacchetti, compilazione o backend.
 
 Per lo sviluppo è possibile usare un server HTTP locale. Dalla cartella della
 repository, con Python 3 disponibile:
@@ -68,8 +64,6 @@ packaging descritti sotto.
 | --- | --- |
 | `Crono-inator.html` | Interfaccia, stili e logica del calcolatore. |
 | `Spelling-inator.html` | Interfaccia, stili e logica della compitazione. |
-| `Convert-inator.html` | Conversioni, ricerca e righello interattivo. |
-| `Qreator-inator.html` | Interfaccia, stili e logica per creare ed esportare QR code. |
 | `index.html` | Homepage della raccolta di strumenti. |
 | `.github/workflows/jekyll-gh-pages.yml` | Build e deploy Pages di `main` e delle anteprime delle PR. |
 | `.github/workflows/release.yml` | Check del packaging e preparazione manuale degli artefatti. |
@@ -99,9 +93,6 @@ packaging descritti sotto.
   pagine per mantenerle autonome: aggiornarlo in modo coerente.
 - I calcoli vengono eseguiti nel browser. Salvo nella scheda Fusi orari, usano il
   fuso orario del dispositivo.
-- Qreator-inator carica `qr-code-styling` 1.8.4 da jsDelivr e i font da Google Fonts;
-  senza connessione la libreria QR potrebbe non essere disponibile. Il contenuto
-  del QR e il logo vengono elaborati nella pagina, senza backend applicativo.
 - I giorni di calendario e le ore effettivamente trascorse hanno significati
   diversi durante i cambi di ora legale: questa distinzione è presente nel codice.
 - Il foglio di stile carica i font IBM Plex da Google Fonts; sono definiti anche
@@ -142,36 +133,17 @@ alla homepage e conservare gli asset nelle directory pubbliche; non creare
 inventari di strumenti nelle regole o nei workflow. I file non committati non
 sono inclusi: per verificare una modifica occorre prima un commit sul branch.
 
-Sono presenti controlli della navigazione e del modulo con Playwright e test Node
-del servizio, nel workflow **Application checks**. Non costituiscono una suite
-completa dei calcoli. Per eseguirli localmente:
-
-```sh
-node --test server/request-inator/test/*.test.js
-python -m pip install -r tests/requirements-browser.txt
-python -m playwright install chromium
-python tests/browser_smoke.py
-```
-
-Il server usa API Web standard e nessun pacchetto runtime. I test simulano GitHub,
-Turnstile e storage: il collaudo del Worker realmente distribuito resta separato.
-La procedura è in [REQUEST_INATOR.md](REQUEST_INATOR.md).
+Non sono presenti test funzionali automatici del calcolatore o un linter.
 Il workflow Pages pubblica i file statici su push a `main`, su avvio manuale o
 dopo un evento di una PR interna. I test funzionali si eseguono nel browser.
 Per modifiche all'applicazione, aprire la pagina e verificare:
 
-1. Homepage, strumenti contenuti nell'index, ritorno al catalogo tramite logo da tastiera, Indietro/Avanti,
-   schede interne, deep link e riapertura con input conservati, senza eccezioni JS.
-   Provare anche gli HTML diretti e `file://`; un nuovo strumento pubblicato deve
-   includere gli asset condivisi di navigazione e il link Home.
-   Controllare messaggi del modulo, mancata configurazione, CAPTCHA non disponibile,
-   invio valido, errori del servizio, retry senza doppioni e conferma con URL reale della PR.
+1. Homepage, collegamenti e navigazione di tutti gli strumenti coinvolti, senza errori nella console.
 2. Modalità previste dallo strumento, caratteri speciali, input vuoto, copia dei risultati e persistenza, se presenti.
-3. Per Qreator-inator, verificare tutti i cinque tipi di contenuto, le opzioni di forma e colore, il caricamento/rimozione del logo, l'avviso sul contrasto e i download PNG, JPG e SVG, con e senza logo.
-4. Le funzioni coinvolte dalla modifica, includendo campi vuoti e valori non validi.
-5. I casi pertinenti di fine mese, anni bisestili e cambio dell'ora legale, se si
+3. Le funzioni coinvolte dalla modifica, includendo campi vuoti e valori non validi.
+4. I casi pertinenti di fine mese, anni bisestili e cambio dell'ora legale, se si
    modificano i calcoli temporali.
-6. Leggibilità su schermo desktop e su una finestra stretta, se si modifica l'interfaccia.
+5. Leggibilità su schermo desktop e su una finestra stretta, se si modifica l'interfaccia.
 
 Per il fuso attuale, controllare entrambe le pagine e la copia da tastiera:
 `Europe/Rome` in inverno/estate (`CET`, `UTC+01:00` / `CEST`, `UTC+02:00`),
