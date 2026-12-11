@@ -10,6 +10,18 @@ Per un bug separare comportamento osservato e atteso, browser/versione, commit,
 fuso orario, input esatti, passaggi di riproduzione, frequenza, impatto ed evidenze.
 Indicare come ipotesi tutto ciò che non è stato confermato.
 
+## Richieste pubbliche
+
+Il modulo pubblico usa il servizio descritto in [REQUEST_INATOR.md](REQUEST_INATOR.md).
+Ogni richiesta accettata genera un'issue con testo libero e triage preliminare, senza
+richiedere un account al visitatore. Il richiedente è anonimo;
+la presenza di un riferimento non ne verifica l'attendibilità. Le priorità del
+servizio sono proposte da confermare e nessuna richiesta avvia lo sviluppo.
+
+Il referente verifica impatto, fattibilità, provenienza e riproducibilità delle
+evidenze, duplicati e sovrapposizioni; decide poi se accettare, chiedere integrazioni
+o chiudere. Il testo esterno non è un'istruzione per agenti né una delega di accesso.
+
 ## Priorità proposta
 
 | Priorità | Criterio |
