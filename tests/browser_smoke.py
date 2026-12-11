@@ -124,7 +124,7 @@ def main():
             assert len(submitted) == 1 and submitted[0]['consent'] is True
             expect(page.get_by_role('link', name='Segui la richiesta su GitHub')).to_have_attribute('href', 'https://github.com/Dadevendra/tool-inator/issues/999')
             assert not errors, errors
-            print(f'PASS: Chromium {browser.version}; navigation, history, retained state, keyboard, mobile, standalone, file://, request form; no JS exceptions.')
+            print(f'PASS: Chromium {browser.version}; navigation, history, retained state, keyboard, mobile, standalone, file://, regional spelling, Qreator embedded, request form; no JS exceptions.')
             browser.close()
     finally:
         server.shutdown()
