@@ -8,8 +8,8 @@
     "ALLOWED_ORIGIN": "https://dadevendra.github.io",
     "GITHUB_REPOSITORY": "Dadevendra/tool-inator",
     "REQUEST_OWNER": "Dadevendra",
-    "GITHUB_APP_ID": "",
-    "GITHUB_INSTALLATION_ID": "",
+    "GITHUB_APP_ID": "6131120",
+    "GITHUB_INSTALLATION_ID": "192155227",
     "MAX_REQUESTS_PER_DAY": "30"
   },
   "durable_objects": {
