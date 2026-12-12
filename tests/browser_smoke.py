@@ -88,8 +88,8 @@ def main():
             # Diff-inator: line alignment, change counts and escaped user content.
             page.locator('.tool-card', has_text='Diff-inator').click()
             diff = page.frame_locator('iframe[title="Diff-inator"]')
-            diff.locator('#left').fill('alpha\\nbeta\\n<img src=x>')
-            diff.locator('#right').fill('alpha\\nBETA\\n<img src=y>\\nnew')
+            diff.locator('#left').fill('alpha\nbeta\n<img src=x>')
+            diff.locator('#right').fill('alpha\nBETA\n<img src=y>\nnew')
             diff.locator('#compare').click()
             expect(diff.locator('#stats .changed strong')).to_have_text('1')
             expect(diff.locator('#stats .added strong')).to_have_text('1')
@@ -105,7 +105,7 @@ def main():
             assert len(generated) == 20
             assert __import__('re').search(r'[a-z]', generated)
             assert __import__('re').search(r'[A-Z]', generated)
-            assert __import__('re').search(r'\\d', generated)
+            assert __import__('re').search(r'\d', generated)
             assert __import__('re').search(r'[^A-Za-z0-9]', generated)
             page.get_by_role('link', name='Tool-inator, homepage').click()
 
