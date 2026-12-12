@@ -10,7 +10,8 @@ CARD_RE = re.compile(r'<a\b(?=[^>]*\bclass=["\'][^"\']*\btool-card\b)([^>]*)>(.*
 HREF_RE = re.compile(r'\bhref=["\']([^"\']+)["\']', re.I)
 TITLE_RE = re.compile(r'<title[^>]*>(.*?)</title\s*>', re.I | re.S)
 DESCRIPTION_RE = re.compile(r'<meta\s+name=["\']description["\']\s+content=["\'](.*?)["\']', re.I | re.S)
-COUNT_RE = re.compile(r'(<span\s+id=["\']toolCount["\']\s*>).*?(</span>)', re.I | re.S)
+# Match the id attribute regardless of its position among the span attributes.
+COUNT_RE = re.compile(r'(<span\b(?=[^>]*\bid\s*=\s*["\']toolCount["\'])[^>]*>).*?(</span\s*>)', re.I | re.S)
 
 
 def _metadata(path: Path) -> tuple[str, str]:
