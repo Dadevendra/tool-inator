@@ -81,6 +81,10 @@ specializzata in `docs/INITREPO_ADOPTION.md`.
 - Ogni nuovo strumento pubblicato deve avere un nome che termina esattamente con
   `-inator`. Usare lo stesso nome in homepage, titolo della pagina e file HTML.
   Le schede interne sono funzionalità e possono avere etichette descrittive.
+- `Request-inator.html` è un canale per richieste e segnalazioni, non uno strumento
+  del catalogo. Non inserirlo mai nella griglia e non includerlo nel conteggio.
+  La sezione Request-inator deve restare separata, visivamente distinta e in fondo
+  alla homepage, dopo tutte le schede e i contenuti del laboratorio.
 - Conservare ogni strumento come HTML autonomo e la homepage esistente finché
   non viene richiesta una riorganizzazione.
 - Nella homepage, Spelling-inator deve essere sempre la prima scheda. Dopo di esso
@@ -93,7 +97,8 @@ specializzata in `docs/INITREPO_ADOPTION.md`.
   previste dal prodotto, e aggiornare la documentazione pertinente.
 - Il catalogo della homepage è generato durante il deploy da
   `tools/generate_catalog.py`, che rileva i file HTML `*-inator.html` nella
-  root del commit in pubblicazione. Non aggiungere manualmente schede o conteggi
+  root del commit in pubblicazione, escludendo esplicitamente `Request-inator.html`
+  perché è un canale di segnalazione e non un tool. Non aggiungere manualmente schede o conteggi
   per i tool locali. Per ogni nuovo strumento usare un titolo e una meta
   description accurati. Nomi, rinomine e rimozioni devono essere recepiti dal
   generatore senza aggiornare liste nelle regole. Gli strumenti esterni restano

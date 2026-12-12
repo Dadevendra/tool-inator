@@ -3,8 +3,9 @@
 Tool-inator è una raccolta di strumenti web statici. Contiene **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue, **Crono-inator**, per date, orari e durate, **Convert-inator**, per convertire oltre 40 grandezze e unità di misura, e **Qreator-inator**, per creare QR code personalizzati. Sono inclusi anche **Subnet-inator** per il calcolo delle reti IPv4, **Diff-inator** per confrontare file e testi affiancati e **Passw-inator** per generare password sicure.
 Gli strumenti HTML si aprono direttamente nel browser: niente installazione e niente server. Le elaborazioni applicative avvengono localmente, mentre Qreator-inator carica la libreria QR da jsDelivr e i font da Google Fonts.
 Gli strumenti locali sono accessibili senza cambiare pagina, con ritorno alla Home, cronologia
-Indietro/Avanti e conservazione degli input nella sessione. In fondo si trova
-**Request-inator**, per proporre nuove funzioni senza account GitHub.
+Indietro/Avanti e conservazione degli input nella sessione. In fondo alla homepage si trova **Request-inator**, un canale separato dal catalogo
+per proporre nuove funzioni e segnalare problemi senza account GitHub. Non è un tool
+e non rientra nel conteggio degli strumenti.
 
 La homepage rimanda anche a tre strumenti che hanno un repository proprio e non fanno parte dei file di questa raccolta:
 
@@ -101,7 +102,7 @@ pubblicazione riservata a Davide; questa struttura non assegna la prima versione
 
 ## Request-inator
 
-Il modulo in fondo alla homepage si apre solo su richiesta e raccoglie un testo libero con consenso alla pubblicazione. Non serve un account o un'e-mail. Ogni richiesta accettata produce un'issue con priorità provvisoria, fattibilità ed evidenze da valutare. L'identità resta anonima; lo sviluppo e l'eventuale PR richiedono una decisione del proprietario.
+Il modulo dedicato in fondo alla homepage è visivamente separato dal catalogo e raccoglie un testo libero con consenso alla pubblicazione. Request-inator non è uno strumento e non compare tra le schede né nel conteggio. Non serve un account o un'e-mail. Ogni richiesta accettata produce un'issue con priorità provvisoria, fattibilità ed evidenze da valutare. L'identità resta anonima; lo sviluppo e l'eventuale PR richiedono una decisione del proprietario.
 
 **Il servizio di ricezione deve essere configurato e attivato prima dell'uso.**
 Fino ad allora il modulo mostra “Invio in attivazione”. È predisposto un servizio
@@ -186,8 +187,11 @@ ha permessi di sola lettura sui contenuti e non pubblica release.
 | `Crono-inator.html` | Calcolatore di date, orari e durate. |
 | `Spelling-inator.html` | Compitazione del testo con sette alfabeti. |
 | `Convert-inator.html` | Conversione di oltre 40 grandezze e unità di misura. |
-| `Qreator-inator.html` | Creazione e personalizzazione di QR code, con export PNG/JPG/SVG. |\n| `Subnet-inator.html` | Calcolo di subnet IPv4 e intervalli host. |\n| `Diff-inator.html` | Confronto affiancato di file e testi con navigazione delle differenze ed export diff. |\n| `Passw-inator.html` | Generazione locale di password casuali con Web Crypto. |
-| `Request-inator.html` | Modulo richieste, disponibile anche in fondo alla homepage. |
+| `Qreator-inator.html` | Creazione e personalizzazione di QR code, con export PNG/JPG/SVG. |
+| `Subnet-inator.html` | Calcolo di subnet IPv4 e intervalli host. |
+| `Diff-inator.html` | Confronto affiancato di file e testi con navigazione delle differenze ed export diff. |
+| `Passw-inator.html` | Generazione locale di password casuali con Web Crypto. |
+| `Request-inator.html` | Canale dedicato a richieste e segnalazioni, escluso dal catalogo degli strumenti. |
 | `index.html` | Homepage, contenitore degli strumenti e navigazione senza cambio pagina. |
 | `assets/` | Navigazione, modulo, stili e sola configurazione pubblica della ricezione. |
 | `server/request-inator/` | Servizio dedicato per richieste senza account e apertura di issue. |
