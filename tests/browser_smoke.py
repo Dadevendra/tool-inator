@@ -123,8 +123,9 @@ def main():
                 page.locator('.tool-card', has_text='Spelling-inator').click()
                 assert_width(page)
                 page.get_by_role('link', name='Tool-inator, homepage').click()
-            expect(page.locator('#requests [data-request-form]')).to_be_hidden()
-            page.locator('#requests summary').click()
+            # Request-inator is a permanent, expanded intake section at the bottom of the homepage.
+            expect(page.locator('#requests')).to_be_visible()
+            expect(page.locator('#requests [data-request-form]')).to_be_visible()
             expect(page.get_by_role('button', name='Invia richiesta')).to_be_disabled()
             expect(page.locator('.request-form [role=status]')).to_contain_text('Invio in attivazione')
             for file in ['Crono-inator.html', 'Spelling-inator.html', 'Request-inator.html', 'Convert-inator.html']:
