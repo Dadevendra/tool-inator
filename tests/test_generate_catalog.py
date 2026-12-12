@@ -102,24 +102,3 @@ class GenerateCatalogTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-    def test_request_inator_is_not_catalogued_even_when_new(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            self.make_tool(root, "Spelling-inator")
-            self.make_tool(root, "Request-inator")
-            (root / "index.html").write_text(
-                '<div class="grid">'
-                '<a class="tool-card" href="./Spelling-inator.html">Spelling</a>'
-                '</div><section id="requests"><div data-request-form></div></section>'
-                '<span id="toolCount">01</span>',
-                encoding="utf-8",
-            )
-
-            count = generate_catalog(root)
-            result = (root / "index.html").read_text(encoding="utf-8")
-
-            self.assertEqual(count, 1)
-            self.assertEqual(result.count('class="tool-card"'), 1)
-            self.assertIn('id="requests"', result)
-            self.assertNotIn('href="./Request-inator.html"', result)
