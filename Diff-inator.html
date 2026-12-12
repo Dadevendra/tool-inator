@@ -97,20 +97,22 @@ function inlineMarkup(a,b){
  return [esc(a.slice(0,p))+'<span class="inline-del">'+esc(a.slice(p,a.length-s))+'</span>'+esc(a.slice(a.length-s)),esc(b.slice(0,p))+'<span class="inline-add">'+esc(b.slice(p,b.length-s))+'</span>'+esc(b.slice(b.length-s))];
 }
 function buildRows(a,b){
- const aa=a.map(normalized),bb=b.map(normalized);
- // Cap protects the browser from pathological inputs.
- if(a.length+b.length>30000)throw new Error('File troppo grande per il confronto in memoria (limite 30.000 righe complessive).');
+ const left=a.map((text,index)=>({text,index})).filter(x=>!($('ignoreBlank').checked&&!x.text.trim()));
+ const right=b.map((text,index)=>({text,index})).filter(x=>!($('ignoreBlank').checked&&!x.text.trim()));
+ const aa=left.map(x=>normalized(x.text)),bb=right.map(x=>normalized(x.text));
+ // Limiti espliciti per evitare picchi di memoria su file patologici.
+ if(a.length+b.length>20000)throw new Error('File troppo grande per il confronto (limite 20.000 righe complessive).');
  const ops=myers(aa,bb),rows=[];let ai=0,bi=0;
  for(let i=0;i<ops.length;){
-  if(ops[i].type==='equal'){rows.push({kind:'equal',a:a[ai],b:b[bi],la:ai+1,lb:bi+1});ai++;bi++;i++;continue}
+  if(ops[i].type==='equal'){const l=left[ai],r=right[bi];rows.push({kind:'equal',a:l.text,b:r.text,la:l.index+1,lb:r.index+1});ai++;bi++;i++;continue}
   const dels=[],ins=[];
   while(i<ops.length&&ops[i].type!=='equal'){
-   if(ops[i].type==='delete')dels.push(a[ai++]);else ins.push(b[bi++]);i++;
+   if(ops[i].type==='delete')dels.push(left[ai++]);else ins.push(right[bi++]);i++;
   }
   const count=Math.max(dels.length,ins.length);
   for(let j=0;j<count;j++){
    const av=dels[j],bv=ins[j],kind=av!==undefined&&bv!==undefined?'change':av!==undefined?'delete':'insert';
-   rows.push({kind,a:av,b:bv,la:av!==undefined?ai-dels.length+j+1:null,lb:bv!==undefined?bi-ins.length+j+1:null});
+   rows.push({kind,a:av?.text,b:bv?.text,la:av?av.index+1:null,lb:bv?bv.index+1:null});
   }
  }
  return rows;
