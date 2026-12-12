@@ -187,7 +187,10 @@ ha permessi di sola lettura sui contenuti e non pubblica release.
 | `Crono-inator.html` | Calcolatore di date, orari e durate. |
 | `Spelling-inator.html` | Compitazione del testo con sette alfabeti. |
 | `Convert-inator.html` | Conversione di oltre 40 grandezze e unità di misura. |
-| `Qreator-inator.html` | Creazione e personalizzazione di QR code, con export PNG/JPG/SVG. |\n| `Subnet-inator.html` | Calcolo di subnet IPv4 e intervalli host. |\n| `Diff-inator.html` | Confronto affiancato di file e testi con navigazione delle differenze ed export diff. |\n| `Passw-inator.html` | Generazione locale di password casuali con Web Crypto. |
+| `Qreator-inator.html` | Creazione e personalizzazione di QR code, con export PNG/JPG/SVG. |
+| `Subnet-inator.html` | Calcolo di subnet IPv4 e intervalli host. |
+| `Diff-inator.html` | Confronto affiancato di file e testi con navigazione delle differenze ed export diff. |
+| `Passw-inator.html` | Generazione locale di password casuali con Web Crypto. |
 | `Request-inator.html` | Canale dedicato a richieste e segnalazioni, escluso dal catalogo degli strumenti. |
 | `index.html` | Homepage, contenitore degli strumenti e navigazione senza cambio pagina. |
 | `assets/` | Navigazione, modulo, stili e sola configurazione pubblica della ricezione. |
