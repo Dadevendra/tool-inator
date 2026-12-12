@@ -18,7 +18,7 @@ export async function installationToken(env, fetcher = fetch) {
       'User-Agent': 'Request-inator', 'Content-Type': 'application/json', 'X-GitHub-Api-Version': '2022-11-28'},
     body: JSON.stringify({repositories: [env.GITHUB_REPOSITORY.split('/')[1]], permissions: {issues: 'write'}})
   });
-  if (!response.ok) throw new Error('GitHub App authentication failed');
+  if (!response.ok) throw new Error('GitHub App authentication failed: ' + response.status);
   const result = await response.json();
   if (!result.token || !result.expires_at || Date.parse(result.expires_at) <= Date.now()) throw new Error('Invalid installation token');
   return result.token;

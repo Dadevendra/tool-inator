@@ -64,6 +64,7 @@ export default {
         });
       }
     } catch (error) {
+      if (!(error instanceof InputError)) console.error('Request-inator request failed:', error.message);
       response = json({error: error instanceof InputError ? error.message : 'Il servizio non risponde. Riprova con lo stesso testo.'}, error instanceof InputError ? error.status : 503);
     }
     const headers = new Headers(response.headers);
@@ -86,7 +87,11 @@ export class RequestInbox {
   fetch(request) {
     const task = this.queue.then(async () => {
       try { return await this.submit(await request.json()); }
-      catch (error) { return json({error: error instanceof InputError ? error.message : 'Creazione dell’issue non riuscita. Riprova con lo stesso testo.'}, error instanceof InputError ? error.status : 503); }
+      catch (error) {
+        // Log only the internal error message: never visitor text, IP addresses or tokens.
+        if (!(error instanceof InputError)) console.error('Request-inator issue creation failed:', error.message);
+        return json({error: error instanceof InputError ? error.message : 'Creazione dell’issue non riuscita. Riprova con lo stesso testo.'}, error instanceof InputError ? error.status : 503);
+      }
     });
     this.queue = task.catch(() => {});
     return task;
