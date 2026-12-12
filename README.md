@@ -1,6 +1,6 @@
 # Tool-inator
 
-Tool-inator è una raccolta di strumenti web statici. Contiene **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue, **Crono-inator**, per date, orari e durate, **Convert-inator**, per convertire oltre 40 grandezze e unità di misura, e **Qreator-inator**, per creare QR code personalizzati. Sono inclusi anche **Subnet-inator** per il calcolo delle reti IPv4, **Diff-inator** per confrontare testi e **Passw-inator** per generare password sicure.
+Tool-inator è una raccolta di strumenti web statici. Contiene **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue, **Crono-inator**, per date, orari e durate, **Convert-inator**, per convertire oltre 40 grandezze e unità di misura, e **Qreator-inator**, per creare QR code personalizzati. Sono inclusi anche **Subnet-inator** per il calcolo delle reti IPv4, **Diff-inator** per confrontare file e testi affiancati e **Passw-inator** per generare password sicure.
 Gli strumenti HTML si aprono direttamente nel browser: niente installazione e niente server. Le elaborazioni applicative avvengono localmente, mentre Qreator-inator carica la libreria QR da jsDelivr e i font da Google Fonts.
 Gli strumenti locali sono accessibili senza cambiare pagina, con ritorno alla Home, cronologia
 Indietro/Avanti e conservazione degli input nella sessione. In fondo si trova
@@ -186,7 +186,7 @@ ha permessi di sola lettura sui contenuti e non pubblica release.
 | `Crono-inator.html` | Calcolatore di date, orari e durate. |
 | `Spelling-inator.html` | Compitazione del testo con sette alfabeti. |
 | `Convert-inator.html` | Conversione di oltre 40 grandezze e unità di misura. |
-| `Qreator-inator.html` | Creazione e personalizzazione di QR code, con export PNG/JPG/SVG. |\n| `Subnet-inator.html` | Calcolo di subnet IPv4 e intervalli host. |\n| `Diff-inator.html` | Confronto testuale per righe, parole e caratteri. |\n| `Passw-inator.html` | Generazione locale di password casuali con Web Crypto. |
+| `Qreator-inator.html` | Creazione e personalizzazione di QR code, con export PNG/JPG/SVG. |\n| `Subnet-inator.html` | Calcolo di subnet IPv4 e intervalli host. |\n| `Diff-inator.html` | Confronto affiancato di file e testi con navigazione delle differenze ed export diff. |\n| `Passw-inator.html` | Generazione locale di password casuali con Web Crypto. |
 | `Request-inator.html` | Modulo richieste, disponibile anche in fondo alla homepage. |
 | `index.html` | Homepage, contenitore degli strumenti e navigazione senza cambio pagina. |
 | `assets/` | Navigazione, modulo, stili e sola configurazione pubblica della ricezione. |
