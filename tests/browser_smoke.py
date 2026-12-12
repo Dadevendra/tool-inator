@@ -82,7 +82,7 @@ def main():
             expect(subnet.locator('#results')).to_contain_text('192.168.1.255')
             subnet.locator('#prefix').fill('31')
             subnet.locator('#calc').click()
-            expect(subnet.locator('#results')).to_contain_text('2', use_inner_text=True)
+            expect(subnet.locator('#results .stat').filter(has_text='Host utilizzabili').locator('strong')).to_have_text('2')
             page.get_by_role('link', name='Tool-inator, homepage').click()
 
             # Diff-inator: line alignment, change counts and escaped user content.
