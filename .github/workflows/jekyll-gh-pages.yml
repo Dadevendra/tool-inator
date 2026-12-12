@@ -80,11 +80,11 @@ jobs:
               destination.parent.mkdir(parents=True, exist_ok=True)
               destination.write_bytes(content)
           PYTHON
+            # Generate the catalog for this exact staged commit, including PR previews.
+            python repo/tools/generate_catalog.py "$2"
           }
 
           stage_site "$(git -C repo rev-parse HEAD)" "$src"
-          # Discover every root-level *-inator.html from the exact commit being staged.
-          python repo/tools/generate_catalog.py "$src"
           mkdir -p "$src/pr-preview"
 
           # PR aperte provenienti da questa repository.
