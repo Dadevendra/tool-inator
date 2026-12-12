@@ -30,6 +30,9 @@ def main():
             page.on('pageerror', lambda error: errors.append(str(error)))
             # External fonts and favicons are irrelevant to these local checks.
             page.route('**/*', lambda route: route.continue_() if route.request.url.startswith((base, 'file:')) else route.abort())
+            # Check the unconfigured state independently of the committed public configuration.
+            page.route('**/assets/request-inator-config.js', lambda route: route.fulfill(
+                content_type='application/javascript', body='window.REQUEST_INATOR_CONFIG={endpoint:"",turnstileSiteKey:""};'))
             page.goto(f'{base}/index.html')
             tool_count = page.locator('.tool-card').count()
             expect(page.locator('#toolCount')).to_contain_text(f'{tool_count:02d} invenzioni attualmente disponibili')
