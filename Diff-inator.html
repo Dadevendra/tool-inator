@@ -66,7 +66,8 @@ function myers(a,b){
  const n=a.length,m=b.length,max=n+m,offset=max+1,v=new Int32Array(2*max+3);v.fill(-1);v[offset+1]=0;
  const trace=[];
  for(let d=0;d<=max;d++){
-  trace.push(v.slice());
+  if(d>3000)throw new Error('Il confronto contiene troppe modifiche contemporanee. Prova a confrontare sezioni più piccole.');
+  trace.push(v.slice(offset-d-1,offset+d+2));
   for(let k=-d;k<=d;k+=2){
    const idx=offset+k;
    let x=(k===-d||(k!==d&&v[idx-1]<v[idx+1]))?v[idx+1]:v[idx-1]+1;
@@ -76,9 +77,9 @@ function myers(a,b){
    if(x>=n&&y>=m){
     let cx=n,cy=m,ops=[];
     for(let depth=d;depth>=0;depth--){
-     const vv=trace[depth],kk=cx-cy;
-     const prevK=(kk===-depth||(kk!==depth&&vv[offset+kk-1]<vv[offset+kk+1]))?kk+1:kk-1;
-     const prevX=vv[offset+prevK],prevY=prevX-prevK;
+     const vv=trace[depth],kk=cx-cy,get=k=>vv[k+depth+1];
+     const prevK=(kk===-depth||(kk!==depth&&get(kk-1)<get(kk+1)))?kk+1:kk-1;
+     const prevX=get(prevK),prevY=prevX-prevK;
      while(cx>prevX&&cy>prevY){ops.push({type:'equal',a:--cx,b:--cy})}
      if(depth===0)break;
      if(cx===prevX)ops.push({type:'insert',b:--cy});
