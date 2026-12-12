@@ -42,6 +42,12 @@ specializzata in `docs/INITREPO_ADOPTION.md`.
 - Non usare force push e non modificare permessi o protezioni per aggirare un blocco.
 - Credenziali e capacità tecniche non autorizzano modifiche a secret, ambienti,
   deploy o release. Non usare fork, token o workflow per aggirare un gate.
+- Le PR di funzionalità devono avere `main` come branch base, perché è
+  l'unico branch pubblicato da GitHub Pages. Usare PR impilate su branch
+  intermedi solo quando richiesto esplicitamente; in quel caso la PR finale
+  verso `main` deve includere tutte le modifiche dipendenti.
+- Prima di considerare concluso un merge, verificare sempre il branch base della
+  PR. Un merge verso un branch di feature non pubblica le modifiche sul sito.
 - Presentare le modifiche tramite PR e riportare i controlli effettuati.
 - Queste istruzioni non sostituiscono le protezioni configurate su GitHub.
 
