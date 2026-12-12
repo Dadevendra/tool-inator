@@ -22,7 +22,7 @@ class GenerateCatalogTests(unittest.TestCase):
     def test_discovers_new_tools_and_keeps_order(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            for name in ("Spelling-inator", "Subnet-inator", "Diff-inator", "Passw-inator"):
+            for name in ("Spelling-inator", "Subnet-inator", "Diff-inator", "Passw-inator", "Request-inator"):
                 self.make_tool(root, name)
             (root / "index.html").write_text(
                 '<div class="grid">'
@@ -37,12 +37,13 @@ class GenerateCatalogTests(unittest.TestCase):
             count = generate_catalog(root)
             result = (root / "index.html").read_text(encoding="utf-8")
 
-            self.assertEqual(count, 5)
-            self.assertEqual(result.count('class="tool-card"'), 5)
+            self.assertEqual(count, 4)
+            self.assertEqual(result.count('class="tool-card"'), 4)
+            self.assertNotIn('href="./Request-inator.html"', result)
             self.assertLess(result.index('href="./Spelling-inator.html"'), result.index('href="./Diff-inator.html"'))
             self.assertLess(result.index('href="./Passw-inator.html"'), result.index('https://github.com/example/tool'))
             self.assertLess(result.index('href="./Subnet-inator.html"'), result.index('https://github.com/example/tool'))
-            self.assertIn('<span id="toolCount">05</span>', result)
+            self.assertIn('<span id="toolCount">04</span>', result)
             self.assertIn("Descrizione di Diff-inator.", result)
 
     def test_removes_cards_for_deleted_tools(self) -> None:
@@ -79,3 +80,24 @@ class GenerateCatalogTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_request_inator_is_not_catalogued_even_when_new(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.make_tool(root, "Spelling-inator")
+            self.make_tool(root, "Request-inator")
+            (root / "index.html").write_text(
+                '<div class="grid">'
+                '<a class="tool-card" href="./Spelling-inator.html">Spelling</a>'
+                '</div><section id="requests"><div data-request-form></div></section>'
+                '<span id="toolCount">01</span>',
+                encoding="utf-8",
+            )
+
+            count = generate_catalog(root)
+            result = (root / "index.html").read_text(encoding="utf-8")
+
+            self.assertEqual(count, 1)
+            self.assertEqual(result.count('class="tool-card"'), 1)
+            self.assertIn('id="requests"', result)
+            self.assertNotIn('href="./Request-inator.html"', result)
