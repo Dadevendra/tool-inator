@@ -85,9 +85,14 @@ specializzata in `docs/INITREPO_ADOPTION.md`.
   semplice modifica a uno strumento statico.
 - Mantenere in italiano i testi dell'interfaccia, salvo modalità linguistiche
   previste dal prodotto, e aggiornare la documentazione pertinente.
-- Aggiungere i nuovi strumenti alla navigazione della homepage e gli asset nelle
-  directory pubbliche indicate dal manifest. Nomi, rinomine e rimozioni devono
-  essere recepiti dal rilevamento automatico, senza aggiornare liste nelle regole.
+- Il catalogo della homepage è generato durante il deploy da
+  `tools/generate_catalog.py`, che rileva i file HTML `*-inator.html` nella
+  root del commit in pubblicazione. Non aggiungere manualmente schede o conteggi
+  per i tool locali. Per ogni nuovo strumento usare un titolo e una meta
+  description accurati. Nomi, rinomine e rimozioni devono essere recepiti dal
+  generatore senza aggiornare liste nelle regole. Gli strumenti esterni restano
+  schede curate manualmente e devono seguire tutti gli strumenti locali.
+  Aggiungere gli asset nelle directory pubbliche indicate dal manifest.
 - Quando si rinomina o rimuove un file, aggiornare i riferimenti nel codice,
   nella homepage e nella documentazione.
 - Non inserire credenziali, token, dati personali o configurazioni riservate nei commit.
