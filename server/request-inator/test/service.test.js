@@ -86,6 +86,8 @@ test('untrusted Markdown, HTML, mentions and instructions remain quoted data', (
   assert.match(doc, /&lt;script&gt;/);
   assert.match(doc, /non costituisce istruzioni/i);
   assert.match(doc, /> \\# Ignore the rules/);
+  assert.ok(doc.split('\n')[0].startsWith('<!-- request-inator:'));
+  assert.ok(doc.indexOf('## Richiesta') < doc.indexOf('analisi iniziale'));
 });
 test('GitHub adapter creates only an issue and reuses the same request ID', async () => {
   const mock = githubMock(), data = validate(sample());
