@@ -1,6 +1,6 @@
 # Tool-inator
 
-Tool-inator è una raccolta di strumenti web statici. Contiene **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue, **Crono-inator**, per date, orari e durate, **Convert-inator**, per convertire oltre 40 grandezze e unità di misura, e **Qreator-inator**, per creare QR code personalizzati.
+Tool-inator è una raccolta di strumenti web statici. Contiene **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue, **Crono-inator**, per date, orari e durate, **Convert-inator**, per convertire oltre 40 grandezze e unità di misura, e **Qreator-inator**, per creare QR code personalizzati. Sono inclusi anche **Subnet-inator** per il calcolo delle reti IPv4, **Diff-inator** per confrontare testi e **Passw-inator** per generare password sicure.
 Gli strumenti HTML si aprono direttamente nel browser: niente installazione e niente server. Le elaborazioni applicative avvengono localmente, mentre Qreator-inator carica la libreria QR da jsDelivr e i font da Google Fonts.
 Gli strumenti locali sono accessibili senza cambiare pagina, con ritorno alla Home, cronologia
 Indietro/Avanti e conservazione degli input nella sessione. In fondo si trova
@@ -61,6 +61,18 @@ Crea QR code per link e testo libero, reti Wi-Fi, email, numeri di telefono e Wh
 ## Convert-inator
 
 Convert-inator converte oltre 40 grandezze, tra cui lunghezza, area, volume, massa, tempo, temperatura, velocità, pressione, energia, potenza, dati digitali, grandezze elettriche e basi numeriche. Le conversioni sono aggiornate in tempo reale, con risultati per tutte le unità della categoria, ricerca delle unità e selezione rapida delle unità di partenza e arrivo. Il righello interattivo permette di regolare il valore trascinando e conserva una breve inerzia allo scorrimento al rilascio.
+
+## Subnet-inator
+
+Calcola una rete IPv4 inserendo un indirizzo e un prefisso CIDR (da /0 a /32) oppure una subnet mask. Mostra indirizzo di rete, broadcast, wildcard mask, primo e ultimo indirizzo host, numero totale di indirizzi, host utilizzabili e rappresentazione binaria dell'indirizzo. Gestisce i casi /31 per collegamenti punto-punto e /32 per singoli indirizzi.
+
+## Diff-inator
+
+Confronta due testi per righe, parole o caratteri, evidenziando aggiunte e rimozioni. Le opzioni permettono di ignorare differenze tra maiuscole e minuscole e di normalizzare gli spazi. Il confronto avviene nel browser; per contenere l'uso di memoria e CPU sono applicati limiti alla dimensione degli input e alla matrice di confronto.
+
+## Passw-inator
+
+Genera una o più password con lunghezza configurabile da 8 a 128 caratteri e gruppi selezionabili (minuscole, maiuscole, numeri e simboli). La selezione casuale usa `crypto.getRandomValues()` con campionamento senza bias modulo, quando disponibile. È possibile escludere caratteri ambigui e copiare singole password o l'intero gruppo. La stima di entropia è teorica e dipende dall'ampiezza dell'alfabeto e dalla lunghezza; non viene verificata rispetto a servizi esterni.
 
 ### Barre di avanzamento di Crono-inator
 
@@ -174,7 +186,7 @@ ha permessi di sola lettura sui contenuti e non pubblica release.
 | `Crono-inator.html` | Calcolatore di date, orari e durate. |
 | `Spelling-inator.html` | Compitazione del testo con sette alfabeti. |
 | `Convert-inator.html` | Conversione di oltre 40 grandezze e unità di misura. |
-| `Qreator-inator.html` | Creazione e personalizzazione di QR code, con export PNG/JPG/SVG. |
+| `Qreator-inator.html` | Creazione e personalizzazione di QR code, con export PNG/JPG/SVG. |\n| `Subnet-inator.html` | Calcolo di subnet IPv4 e intervalli host. |\n| `Diff-inator.html` | Confronto testuale per righe, parole e caratteri. |\n| `Passw-inator.html` | Generazione locale di password casuali con Web Crypto. |
 | `Request-inator.html` | Modulo richieste, disponibile anche in fondo alla homepage. |
 | `index.html` | Homepage, contenitore degli strumenti e navigazione senza cambio pagina. |
 | `assets/` | Navigazione, modulo, stili e sola configurazione pubblica della ricezione. |
