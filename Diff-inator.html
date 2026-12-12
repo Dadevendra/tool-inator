@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Confronta file e testi affiancati, individua le differenze riga per riga e genera un diff esportabile.">
+<title>Diff-inator</title>
+<style>
+:root{color-scheme:dark;--bg:#090d19;--panel:#141f37;--panel2:#1b2946;--line:rgba(151,177,235,.2);--text:#f2f5ff;--muted:#9aa8c5;--cyan:#66e4dc;--green:#81e3b6;--red:#ff8f9b;--yellow:#f4d58b;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% 0,rgba(80,105,207,.2),transparent 34rem),var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{width:min(1500px,calc(100% - 32px));margin:auto;padding:20px 0 48px}.home{display:inline-block;color:var(--muted);text-decoration:none;font-size:13px;margin:0 0 18px}.home:hover{color:var(--cyan)}.eyebrow{color:var(--cyan);font:700 11px var(--mono);letter-spacing:.15em;text-transform:uppercase}h1{font-size:clamp(34px,6vw,54px);letter-spacing:-.06em;line-height:1;margin:7px 0 10px}.lead{color:var(--muted);max-width:75ch;margin:0 0 22px}
+.panel{background:rgba(20,31,55,.9);border:1px solid var(--line);border-radius:15px;padding:14px;min-width:0}.toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:12px}.group{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.spacer{flex:1}.control{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.control input[type=checkbox]{accent-color:var(--cyan);width:15px;height:15px}.control select,.filename{background:#0b1428;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;min-width:0}
+button,.file-button{border:1px solid rgba(155,184,255,.3);border-radius:9px;padding:8px 12px;background:linear-gradient(110deg,#a9c1ff,#76dcd9);color:#0a1325;font-weight:800;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}button.secondary,.file-button.secondary{background:var(--panel2);color:var(--text);border-color:var(--line)}button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,.file-button:focus-within,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}.file-button input{display:none}
+.statusbar{display:flex;flex-wrap:wrap;gap:10px 18px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(8,14,27,.4);color:var(--muted);font-size:12px;margin-bottom:12px}.statusbar strong{color:var(--text);font-family:var(--mono);font-size:13px}.statusbar .added{color:var(--green)}.statusbar .removed{color:var(--red)}.statusbar .changed{color:var(--yellow)}
+.editors{display:grid;grid-template-columns:1fr 1fr;gap:10px}.editor{min-width:0;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#0b1428}.editor-head{display:flex;align-items:center;gap:8px;padding:9px 10px;background:#111c32;border-bottom:1px solid var(--line)}.editor-head b{font-size:12px}.editor-head .filename{flex:1;font-size:12px;padding:6px 8px}.editor-head .file-button{padding:6px 9px}.editor textarea{display:block;width:100%;height:220px;min-height:120px;resize:vertical;border:0;border-radius:0;background:#0b1428;color:var(--text);padding:12px;font:12px/1.55 var(--mono);tab-size:4;white-space:pre;overflow:auto;outline:none}
+.options{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.options .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.hint{color:var(--muted);font-size:11px}
+.results{margin-top:14px}.results-head{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:9px}.results-head h2{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0}.results-head .spacer{flex:1}.diff-viewport{border:1px solid var(--line);border-radius:11px;overflow:auto;max-height:70vh;background:#080f1f;overscroll-behavior:contain}
+.diff-grid{min-width:620px;font:12px/1.6 var(--mono)}.diff-row{display:grid;grid-template-columns:48px 1fr 48px 1fr;min-height:24px;border-bottom:1px solid rgba(151,177,235,.07)}.diff-row:last-child{border-bottom:0}.ln{padding:3px 7px;text-align:right;color:#71809f;background:rgba(20,31,55,.6);user-select:none;border-right:1px solid rgba(151,177,235,.12)}.code{padding:3px 9px;white-space:pre;min-width:0;overflow:visible}.gutter-right{border-left:1px solid rgba(151,177,235,.12)}.diff-row.equal .code{color:#c4cce0}.diff-row.delete .left-code,.diff-row.change .left-code{background:rgba(255,143,155,.13);color:#ffd0d5}.diff-row.insert .right-code,.diff-row.change .right-code{background:rgba(129,227,182,.13);color:#c8f7dc}.diff-row.delete .ln-left,.diff-row.change .ln-left{background:rgba(255,143,155,.1);color:var(--red)}.diff-row.insert .ln-right,.diff-row.change .ln-right{background:rgba(129,227,182,.1);color:var(--green)}.diff-row.change .left-code ins,.diff-row.change .right-code del{background:transparent}.inline-del{background:rgba(255,105,125,.3);text-decoration:line-through;text-decoration-color:#ff9ca8;border-radius:2px}.inline-add{background:rgba(74,208,143,.28);border-radius:2px}.blank{background:rgba(151,177,235,.035)}.diff-row.chunk-start{border-top:1px solid rgba(102,228,220,.25)}.diff-row.active{outline:1px solid var(--cyan);outline-offset:-1px}.empty{padding:28px;text-align:center;color:var(--muted)}.error{color:var(--red);font-size:12px;min-height:18px;margin:8px 2px 0}.footer{margin-top:18px;color:#7483a2;font-size:11px}.hidden{display:none!important}
+@media(max-width:760px){.wrap{width:calc(100% - 20px);padding-top:14px}.panel{padding:10px}.editors{grid-template-columns:1fr}.editor textarea{height:170px}.toolbar{gap:7px}.spacer{display:none}.diff-viewport{max-height:65vh}.diff-grid{min-width:570px}.options{gap:10px 13px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body><main class="wrap">
+<a class="home" href="./index.html" data-lab-home>← Tool-inator</a>
+<div class="eyebrow">Laboratorio Tool-inator</div><h1>Diff-inator</h1>
+<p class="lead">Confronto avanzato di file e testi, affianca le versioni, allinea le righe e individua ogni modifica. Tutto viene elaborato localmente nel browser.</p>
+<section class="panel">
+  <div class="toolbar">
+    <div class="group"><button id="compare">Confronta</button><button class="secondary" id="swap">⇄ Inverti</button><button class="secondary" id="clear">Pulisci</button></div>
+    <div class="spacer"></div>
+    <div class="group"><button class="secondary" id="prev" disabled>↑ Precedente</button><button class="secondary" id="next" disabled>↓ Successiva</button><button class="secondary" id="export" disabled>Esporta diff</button></div>
+  </div>
+  <div class="statusbar" id="stats" aria-live="polite"><span>Righe confrontate <strong>—</strong></span><span class="added">Aggiunte <strong>0</strong></span><span class="removed">Rimosse <strong>0</strong></span><span class="changed">Modificate <strong>0</strong></span><span>Differenze <strong>0</strong></span></div>
+  <div class="editors">
+    <div class="editor"><div class="editor-head"><b>Versione A</b><input class="filename" id="nameA" value="originale.txt" aria-label="Nome file originale"><label class="file-button secondary">Apri file<input type="file" id="fileA" accept=".txt,.cfg,.conf,.ini,.log,.json,.xml,.yaml,.yml,.csv,.js,.css,.html,.md,*/*"></label></div><textarea id="left" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Testo originale" placeholder="Incolla qui il testo originale..."></textarea></div>
+    <div class="editor"><div class="editor-head"><b>Versione B</b><input class="filename" id="nameB" value="modificato.txt" aria-label="Nome file modificato"><label class="file-button secondary">Apri file<input type="file" id="fileB" accept=".txt,.cfg,.conf,.ini,.log,.json,.xml,.yaml,.yml,.csv,.js,.css,.html,.md,*/*"></label></div><textarea id="right" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Testo modificato" placeholder="Incolla qui il testo modificato..."></textarea></div>
+  </div>
+  <div class="options">
+    <span class="label">Opzioni</span>
+    <label class="control"><input type="checkbox" id="ignoreSpace"> Ignora spazi</label>
+    <label class="control"><input type="checkbox" id="trimLines"> Ignora spazi a inizio/fine riga</label>
+    <label class="control"><input type="checkbox" id="ignoreCase"> Ignora maiuscole</label>
+    <label class="control"><input type="checkbox" id="ignoreBlank"> Ignora righe vuote</label>
+    <label class="control"><input type="checkbox" id="inlineDiff" checked> Evidenzia modifiche nella riga</label>
+    <label class="control"><input type="checkbox" id="syncScroll" checked> Scorrimento sincronizzato</label>
+    <label class="control"><input type="checkbox" id="onlyChanges"> Solo differenze</label>
+  </div>
+  <div class="error" id="error" role="alert"></div>
+</section>
+<section class="results">
+  <div class="results-head"><h2>Confronto affiancato</h2><div class="spacer"></div><span class="hint" id="position">Nessun confronto eseguito</span><button class="secondary" id="copyA" disabled>Copia A</button><button class="secondary" id="copyB" disabled>Copia B</button></div>
+  <div class="diff-viewport" id="viewport"><div class="empty" id="empty">Inserisci o carica due file, il confronto si aggiornerà automaticamente.</div><div class="diff-grid hidden" id="diff"></div></div>
+</section>
+<p class="footer">Elaborazione locale · I file non vengono caricati su alcun server. Scorciatoie, Ctrl + Invio per confrontare, Ctrl + Shift + Invio per invertire.</p>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const state={rows:[],chunks:[],active:-1,rendered:false,timer:0,scrolling:false};
+const controls=['ignoreSpace','trimLines','ignoreCase','ignoreBlank','inlineDiff','syncScroll','onlyChanges'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function normalized(s){let v=s;if($('ignoreCase').checked)v=v.toLocaleLowerCase();if($('ignoreSpace').checked)v=v.replace(/\s+/g,'');if($('trimLines').checked)v=v.trim();return v}
+function splitLines(s){return s.replace(/\r\n?/g,'\n').split('\n')}
+function myers(a,b){
+ const n=a.length,m=b.length,max=n+m,offset=max+1,v=new Int32Array(2*max+3);v.fill(-1);v[offset+1]=0;
+ const trace=[];
+ for(let d=0;d<=max;d++){
+  if(d>3000)throw new Error('Il confronto contiene troppe modifiche contemporanee. Prova a confrontare sezioni più piccole.');
+  trace.push(v.slice(offset-d-1,offset+d+2));
+  for(let k=-d;k<=d;k+=2){
+   const idx=offset+k;
+   let x=(k===-d||(k!==d&&v[idx-1]<v[idx+1]))?v[idx+1]:v[idx-1]+1;
+   let y=x-k;
+   while(x<n&&y<m&&a[x]===b[y]){x++;y++}
+   v[idx]=x;
+   if(x>=n&&y>=m){
+    let cx=n,cy=m,ops=[];
+    for(let depth=d;depth>=0;depth--){
+     const vv=trace[depth],kk=cx-cy,get=k=>vv[k+depth+1];
+     const prevK=(kk===-depth||(kk!==depth&&get(kk-1)<get(kk+1)))?kk+1:kk-1;
+     const prevX=get(prevK),prevY=prevX-prevK;
+     while(cx>prevX&&cy>prevY){ops.push({type:'equal',a:--cx,b:--cy})}
+     if(depth===0)break;
+     if(cx===prevX)ops.push({type:'insert',b:--cy});
+     else ops.push({type:'delete',a:--cx});
+    }
+    return ops.reverse();
+   }
+  }
+ }
+ return [];
+}
+function inlineMarkup(a,b){
+ if(!$('inlineDiff').checked)return [esc(a),esc(b)];
+ let p=0;while(p<a.length&&p<b.length&&a[p]===b[p])p++;
+ let s=0;while(s<a.length-p&&s<b.length-p&&a[a.length-1-s]===b[b.length-1-s])s++;
+ return [esc(a.slice(0,p))+'<span class="inline-del">'+esc(a.slice(p,a.length-s))+'</span>'+esc(a.slice(a.length-s)),esc(b.slice(0,p))+'<span class="inline-add">'+esc(b.slice(p,b.length-s))+'</span>'+esc(b.slice(b.length-s))];
+}
+function buildRows(a,b){
+ const left=a.map((text,index)=>({text,index})).filter(x=>!($('ignoreBlank').checked&&!x.text.trim()));
+ const right=b.map((text,index)=>({text,index})).filter(x=>!($('ignoreBlank').checked&&!x.text.trim()));
+ const aa=left.map(x=>normalized(x.text)),bb=right.map(x=>normalized(x.text));
+ // Limiti espliciti per evitare picchi di memoria su file patologici.
+ if(a.length+b.length>20000)throw new Error('File troppo grande per il confronto (limite 20.000 righe complessive).');
+ const ops=myers(aa,bb),rows=[];let ai=0,bi=0;
+ for(let i=0;i<ops.length;){
+  if(ops[i].type==='equal'){const l=left[ai],r=right[bi];rows.push({kind:'equal',a:l.text,b:r.text,la:l.index+1,lb:r.index+1});ai++;bi++;i++;continue}
+  const dels=[],ins=[];
+  while(i<ops.length&&ops[i].type!=='equal'){
+   if(ops[i].type==='delete')dels.push(left[ai++]);else ins.push(right[bi++]);i++;
+  }
+  const count=Math.max(dels.length,ins.length);
+  for(let j=0;j<count;j++){
+   const av=dels[j],bv=ins[j],kind=av!==undefined&&bv!==undefined?'change':av!==undefined?'delete':'insert';
+   rows.push({kind,a:av?.text,b:bv?.text,la:av?av.index+1:null,lb:bv?bv.index+1:null});
+  }
+ }
+ return rows;
+}
+function makeDiff(){
+ $('error').textContent='';
+ const a=splitLines($('left').value),b=splitLines($('right').value);
+ try{state.rows=buildRows(a,b)}catch(e){$('error').textContent=e.message;return}
+ state.chunks=[];let adds=0,dels=0,changes=0;
+ state.rows.forEach((r,i)=>{if(r.kind!=='equal'){if(!state.chunks.length||state.chunks[state.chunks.length-1].end!==i-1)state.chunks.push({start:i,end:i});else state.chunks[state.chunks.length-1].end=i;
+ if(r.kind==='insert')adds++;else if(r.kind==='delete')dels++;else changes++;}});
+ state.active=state.chunks.length?0:-1;state.rendered=true;
+ $('stats').innerHTML='<span>Righe allineate <strong>'+state.rows.length+'</strong></span><span class="added">Aggiunte <strong>'+adds+'</strong></span><span class="removed">Rimosse <strong>'+dels+'</strong></span><span class="changed">Modificate <strong>'+changes+'</strong></span><span>Differenze <strong>'+state.chunks.length+'</strong></span>';
+ $('position').textContent=state.chunks.length?'Differenza 1 di '+state.chunks.length:'Nessuna differenza';
+ ['export','prev','next','copyA','copyB'].forEach(id=>$(id).disabled=!state.rows.length);
+ $('prev').disabled=!state.chunks.length;$('next').disabled=!state.chunks.length;
+ render();
+}
+function render(){
+ const root=$('diff');root.replaceChildren();$('empty').classList.toggle('hidden',state.rows.length>0);root.classList.toggle('hidden',!state.rows.length);
+ if(!state.rows.length)return;
+ const only=$('onlyChanges').checked;
+ let previousChanged=false;
+ state.rows.forEach((r,index)=>{
+  if(only&&r.kind==='equal')return;
+  const row=document.createElement('div');row.className='diff-row '+r.kind+(r.kind!=='equal'&&!previousChanged?' chunk-start':'');row.dataset.index=index;
+  if(r.kind!=='equal')previousChanged=true;else previousChanged=false;
+  const left=document.createElement('div'),lc=document.createElement('div'),right=document.createElement('div'),rc=document.createElement('div');
+  left.className='ln ln-left';right.className='ln ln-right gutter-right';lc.className='code left-code';rc.className='code right-code';
+  left.textContent=r.la??'';right.textContent=r.lb??'';
+  if(r.a!==undefined&&r.b!==undefined&&r.kind==='change'){
+   const [lm,rm]=inlineMarkup(r.a,r.b);lc.innerHTML=lm;rc.innerHTML=rm;
+  }else{lc.textContent=r.a??'';rc.textContent=r.b??''}
+  if(r.a===undefined)lc.classList.add('blank');if(r.b===undefined)rc.classList.add('blank');
+  row.append(left,lc,right,rc);root.append(row);
+ });
+ updateActive();
+}
+function updateActive(){
+ const target=state.chunks[state.active];$('position').textContent=target?'Differenza '+(state.active+1)+' di '+state.chunks.length:(state.chunks.length?'Nessuna selezione':'Nessuna differenza');
+ $('prev').disabled=state.active<=0;$('next').disabled=state.active<0||state.active>=state.chunks.length-1;
+ document.querySelectorAll('.diff-row.active').forEach(e=>e.classList.remove('active'));
+ if(target){const el=$('diff').querySelector('[data-index="'+target.start+'"]');if(el){el.classList.add('active');el.scrollIntoView({block:'nearest'});}}
+}
+function navigate(delta){if(!state.chunks.length)return;state.active=Math.max(0,Math.min(state.chunks.length-1,state.active+delta));updateActive()}
+function schedule(){clearTimeout(state.timer);state.timer=setTimeout(makeDiff,220)}
+function loadFile(input,side){const file=input.files&&input.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{$(side).value=String(reader.result??'');$('name'+(side==='left'?'A':'B')).value=file.name;schedule();input.value=''};reader.onerror=()=>{$('error').textContent='Impossibile leggere il file selezionato.'};reader.readAsText(file)}
+async function copyText(value){try{await navigator.clipboard.writeText(value)}catch{const t=document.createElement('textarea');t.value=value;document.body.append(t);t.select();document.execCommand('copy');t.remove()}}
+function unified(){
+ const a=splitLines($('left').value),b=splitLines($('right').value),aa=a.map(normalized),bb=b.map(normalized),ops=myers(aa,bb);
+ let out='--- '+$('nameA').value+'\n+++ '+$('nameB').value+'\n@@ -1,'+a.length+' +1,'+b.length+' @@\n',ai=1,bi=1;
+ for(const op of ops){if(op.type==='equal'){out+=' '+a[op.a]+'\n';ai++;bi++}else if(op.type==='delete'){out+='-'+a[op.a]+'\n';ai++}else{out+='+'+b[op.b]+'\n';bi++}}
+ return out;
+}
+function download(){const blob=new Blob([unified()],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='diff-inator.patch';a.click();URL.revokeObjectURL(url)}
+$('compare').addEventListener('click',makeDiff);$('left').addEventListener('input',schedule);$('right').addEventListener('input',schedule);
+controls.forEach(id=>$(id).addEventListener('change',()=>{if(id==='onlyChanges'&&state.rendered)render();else if(state.rendered)schedule()}));
+$('swap').addEventListener('click',()=>{const v=$('left').value;$('left').value=$('right').value;$('right').value=v;const n=$('nameA').value;$('nameA').value=$('nameB').value;$('nameB').value=n;schedule()});
+$('clear').addEventListener('click',()=>{$('left').value='';$('right').value='';state.rows=[];state.chunks=[];state.rendered=false;$('diff').replaceChildren();$('diff').classList.add('hidden');$('empty').classList.remove('hidden');$('empty').textContent='Inserisci o carica due file, il confronto si aggiornerà automaticamente.';$('stats').innerHTML='<span>Righe confrontate <strong>—</strong></span><span class="added">Aggiunte <strong>0</strong></span><span class="removed">Rimosse <strong>0</strong></span><span class="changed">Modificate <strong>0</strong></span><span>Differenze <strong>0</strong></span>';$('position').textContent='Nessun confronto eseguito';['export','prev','next','copyA','copyB'].forEach(id=>$(id).disabled=true);$('error').textContent=''});
+$('prev').addEventListener('click',()=>navigate(-1));$('next').addEventListener('click',()=>navigate(1));$('export').addEventListener('click',download);
+$('copyA').addEventListener('click',()=>copyText($('left').value));$('copyB').addEventListener('click',()=>copyText($('right').value));
+$('fileA').addEventListener('change',e=>loadFile(e.target,'left'));$('fileB').addEventListener('change',e=>loadFile(e.target,'right'));
+let syncLock=false;
+$('viewport').addEventListener('scroll',()=>{if(!$('syncScroll').checked||syncLock)return;syncLock=true;const x=$('viewport');$('left').scrollTop=x.scrollTop;$('right').scrollTop=x.scrollTop;syncLock=false},{passive:true});
+$('left').addEventListener('scroll',()=>{if(!$('syncScroll').checked||syncLock)return;syncLock=true;$('right').scrollTop=$('left').scrollTop;syncLock=false},{passive:true});
+$('right').addEventListener('scroll',()=>{if(!$('syncScroll').checked||syncLock)return;syncLock=true;$('left').scrollTop=$('right').scrollTop;syncLock=false},{passive:true});
+document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();if(e.shiftKey)$('swap').click();else makeDiff()}});
+})();
+</script>
+<script src="./assets/tool-navigation.js"></script>
+</body></html>
