@@ -3,6 +3,7 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-12-04",
   "workers_dev": true,
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": true } },
   "vars": {
     "ACCEPT_REQUESTS": "false",
     "ALLOWED_ORIGIN": "https://dadevendra.github.io",
