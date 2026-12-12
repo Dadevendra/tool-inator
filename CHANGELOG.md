@@ -8,7 +8,7 @@
 - Aggiunto Qreator-inator per creare QR code personalizzati per link, testo, Wi-Fi, email, telefono e WhatsApp, con colori, logo ed export PNG/JPG/SVG.
 - Homepage riordinata con Spelling-inator sempre al primo posto e strumenti online prima dei collegamenti GitHub; il contatore ora viene calcolato automaticamente dalle schede presenti.
 - Aggiunto Convert-inator, con conversione di oltre 40 grandezze e unità, ricerca e righello interattivo con breve inerzia al rilascio.
-- Request-inator in fondo alla homepage, chiuso inizialmente, con una domanda libera, consenso e pagina autonoma.
+- Request-inator in fondo alla homepage, chiuso inizialmente, con una domanda libera senza lunghezza minima, consenso e pagina autonoma.
 - Servizio dedicato predisposto per invii senza account GitHub: Turnstile,
   validazione, quote persistenti, idempotenza, token GitHub App limitato a Issues e un'issue
   per richiesta con analisi iniziale di priorità, fattibilità ed evidenze.

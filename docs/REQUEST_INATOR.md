@@ -113,7 +113,7 @@ Non inserire mai un PAT, una chiave privata o la secret key Turnstile negli asse
   è rifiutato. Un invio distinto con nuovo ID è una nuova richiesta: i duplicati
   semantici sono esaminati dal referente.
 - L'ID stabile è inserito nel titolo e in un marker del corpo dell'issue. Dopo un errore ambiguo, il retry controlla le issue aperte e chiuse prima di creare; le PR sono ignorate. Conservare il marker per consentire il recupero. Non esiste una garanzia transazionale fra GitHub e il Durable Object: la verifica dipende dalla visibilità dell'issue nell'API. Nessuna scrittura di contenuti Git o apertura di PR.
-- Limite body di 18 KB, testo da 20 a 4000 caratteri, consenso alla pubblicazione,
+- Limite body di 18 KB, testo non vuoto fino a 4000 caratteri, consenso alla pubblicazione,
   honeypot, timeout verso i provider e nessun caricamento dei link forniti.
   Errori al client senza token o risposte interne di GitHub.
 - Il testo accettato è pubblico su GitHub. Non viene

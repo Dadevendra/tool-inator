@@ -69,7 +69,7 @@ async function useNetwork(fixture, callback, captcha = {}) {
 }
 
 test('validation rejects malformed, excessive or unpublished requests', () => {
-  for (const invalid of [null, [], sample({request: 'short'}), sample({request: 'x'.repeat(4001)}),
+  for (const invalid of [null, [], sample({request: '   '}), sample({request: 'x'.repeat(4001)}),
     sample({consent: false}), sample({website: 'spam'}), sample({requestId: '../../main'})]) {
     assert.throws(() => validate(invalid));
   }

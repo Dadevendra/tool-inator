@@ -10,7 +10,7 @@
   const forms = [];
   document.querySelectorAll('[data-request-form]').forEach((host, index) => {
     host.innerHTML = `<form class="request-form">
-      <label>Cosa vorresti aggiungere o migliorare? <textarea name="request" required minlength="20" maxlength="4000" placeholder="Descrivi la tua idea o il problema da risolvere."></textarea></label>
+      <label>Cosa vorresti aggiungere o migliorare? <textarea name="request" required maxlength="4000" placeholder="Descrivi la tua idea o il problema da risolvere."></textarea></label>
       <label class="request-trap" aria-hidden="true">Lascia vuoto <input name="website" tabindex="-1" autocomplete="off"></label>
       <label class="request-consent"><input name="consent" type="checkbox" required><span>Accetto la pubblicazione del testo su GitHub. Non inserirò dati personali, riservati o segnalazioni di sicurezza sensibili.</span></label>
       <small>Nessun account richiesto. Invio protetto da Cloudflare Turnstile; la richiesta sarà valutata prima dello sviluppo.</small>

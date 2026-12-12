@@ -6,7 +6,7 @@ export function validate(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new InputError('Richiesta non valida.');
   if (typeof data.request !== 'string') throw new InputError('Testo della richiesta non valido.');
   const request = data.request.trim().replace(/\r\n?/g, '\n');
-  if (request.length < 20 || request.length > 4000 || /[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(request)) throw new InputError('Inserisci un testo da 20 a 4000 caratteri.');
+  if (!request || request.length > 4000 || /[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(request)) throw new InputError('Inserisci un testo di massimo 4000 caratteri.');
   if (data.consent !== true) throw new InputError('Conferma la pubblicazione della richiesta.');
   if (data.website) throw new InputError('Invio non accettato.');
   if (typeof data.requestId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(data.requestId)) throw new InputError('Identificativo di invio non valido.');
