@@ -44,7 +44,12 @@ def generate_catalog(site_root: Path) -> int:
         raise FileNotFoundError(f"Homepage non trovata: {index_path}")
     source = index_path.read_text(encoding="utf-8")
 
-    tools = {path.name: _metadata(path) for path in site_root.glob("*-inator.html") if path.is_file()}
+    # Request-inator is an intake channel, not a catalog tool.
+    tools = {
+        path.name: _metadata(path)
+        for path in site_root.glob("*-inator.html")
+        if path.is_file() and path.name != "Request-inator.html"
+    }
     if not tools:
         raise ValueError("Nessun file *-inator.html trovato nella root del sito.")
     if "Spelling-inator.html" not in tools:
