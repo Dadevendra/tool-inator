@@ -80,6 +80,8 @@ jobs:
               destination.parent.mkdir(parents=True, exist_ok=True)
               destination.write_bytes(content)
           PYTHON
+            # Generate the catalog for this exact staged commit, including PR previews.
+            python repo/tools/generate_catalog.py "$2"
           }
 
           stage_site "$(git -C repo rev-parse HEAD)" "$src"

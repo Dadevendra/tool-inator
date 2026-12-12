@@ -1,7 +1,10 @@
 # Tool-inator
 
-Tool-inator è una raccolta di strumenti web statici. Contiene **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue, **Crono-inator**, per date, orari e durate, **Convert-inator**, per convertire oltre 40 grandezze e unità di misura, e **Qreator-inator**, per creare QR code personalizzati.
+Tool-inator è una raccolta di strumenti web statici. Contiene **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue, **Crono-inator**, per date, orari e durate, **Convert-inator**, per convertire oltre 40 grandezze e unità di misura, e **Qreator-inator**, per creare QR code personalizzati. Sono inclusi anche **Subnet-inator** per il calcolo delle reti IPv4, **Diff-inator** per confrontare file e testi affiancati e **Passw-inator** per generare password sicure.
 Gli strumenti HTML si aprono direttamente nel browser: niente installazione e niente server. Le elaborazioni applicative avvengono localmente, mentre Qreator-inator carica la libreria QR da jsDelivr e i font da Google Fonts.
+Gli strumenti locali sono accessibili senza cambiare pagina, con ritorno alla Home, cronologia
+Indietro/Avanti e conservazione degli input nella sessione. In fondo si trova
+**Request-inator**, per proporre nuove funzioni senza account GitHub.
 
 La homepage rimanda anche a tre strumenti che hanno un repository proprio e non fanno parte dei file di questa raccolta:
 
@@ -24,8 +27,8 @@ un'anteprima di ogni PR aperta da un branch della repository in
 `/pr-preview/pr-<numero>/`, per provarla senza integrarla su `main`
 ([dettagli](docs/DEVELOPMENT.md#anteprime-delle-pull-request)). Non sono presenti tag,
 release versionate al momento dell'introduzione della struttura di rilascio.
-Sono disponibili test automatici del packaging; mancano test funzionali automatici
-degli strumenti. Le funzioni elencate sotto sono
+Sono disponibili test automatici del packaging, del servizio richieste e della
+navigazione/modulo nel browser; non coprono tutti i calcoli degli strumenti. Le funzioni elencate sotto sono
 implementate nel file HTML; questo non equivale a una validazione completa su
 tutti i browser.
 
@@ -59,6 +62,18 @@ Crea QR code per link e testo libero, reti Wi-Fi, email, numeri di telefono e Wh
 
 Convert-inator converte oltre 40 grandezze, tra cui lunghezza, area, volume, massa, tempo, temperatura, velocità, pressione, energia, potenza, dati digitali, grandezze elettriche e basi numeriche. Le conversioni sono aggiornate in tempo reale, con risultati per tutte le unità della categoria, ricerca delle unità e selezione rapida delle unità di partenza e arrivo. Il righello interattivo permette di regolare il valore trascinando e conserva una breve inerzia allo scorrimento al rilascio.
 
+## Subnet-inator
+
+Calcola una rete IPv4 inserendo un indirizzo e un prefisso CIDR (da /0 a /32) oppure una subnet mask. Mostra indirizzo di rete, broadcast, wildcard mask, primo e ultimo indirizzo host, numero totale di indirizzi, host utilizzabili e rappresentazione binaria dell'indirizzo. Gestisce i casi /31 per collegamenti punto-punto e /32 per singoli indirizzi.
+
+## Diff-inator
+
+Confronta due testi per righe, parole o caratteri, evidenziando aggiunte e rimozioni. Le opzioni permettono di ignorare differenze tra maiuscole e minuscole e di normalizzare gli spazi. Il confronto avviene nel browser; per contenere l'uso di memoria e CPU sono applicati limiti alla dimensione degli input e alla matrice di confronto.
+
+## Passw-inator
+
+Genera una o più password con lunghezza configurabile da 8 a 128 caratteri e gruppi selezionabili (minuscole, maiuscole, numeri e simboli). La selezione casuale usa `crypto.getRandomValues()` con campionamento senza bias modulo, quando disponibile. È possibile escludere caratteri ambigui e copiare singole password o l'intero gruppo. La stima di entropia è teorica e dipende dall'ampiezza dell'alfabeto e dalla lunghezza; non viene verificata rispetto a servizi esterni.
+
 ### Barre di avanzamento di Crono-inator
 
 In testa alla pagina, quanto è passato dell'anno in corso: percentuale a quattro
@@ -72,12 +87,27 @@ giorni del cambio dell'ora tornano da soli: il primo trimestre 2024 dura
 
 ## Come si usa
 
-Apri `Crono-inator.html` per date e orari, `Spelling-inator.html` per compitare un testo oppure `Convert-inator.html` per convertire unità di misura. Tutti funzionano direttamente nel browser.
+Apri `index.html` e seleziona uno strumento: si carica all'interno della raccolta.
+Il logo **Tool-inator** torna al catalogo mantenendo gli input; i comandi Indietro/Avanti del
+browser funzionano anche fra le schede interne. Puoi condividere l'URL dell'index
+con lo strumento e la scheda selezionati. Un reload ricrea gli input iniziali.
+I file HTML degli strumenti restano apribili direttamente, con un link Home. `Qreator-inator.html` richiede una connessione per caricare la libreria QR e i font esterni.
+Conservare la directory `assets/` accanto agli HTML, anche quando si usa `file://`.
 
 Per i pacchetti versionati, quando pubblicati nella sezione **Releases**, scaricare
 `tool-inator-v<versione>.zip`, estrarlo e aprire `index.html` nella cartella estratta.
 La [guida alle release](releases/README.md) descrive preparazione, verifica e
 pubblicazione riservata a Davide; questa struttura non assegna la prima versione.
+
+## Request-inator
+
+Il modulo in fondo alla homepage si apre solo su richiesta e raccoglie un testo libero con consenso alla pubblicazione. Non serve un account o un'e-mail. Ogni richiesta accettata produce un'issue con priorità provvisoria, fattibilità ed evidenze da valutare. L'identità resta anonima; lo sviluppo e l'eventuale PR richiedono una decisione del proprietario.
+
+**Il servizio di ricezione deve essere configurato e attivato prima dell'uso.**
+Fino ad allora il modulo mostra “Invio in attivazione”. È predisposto un servizio
+Cloudflare separato con Turnstile, quote e credenziali GitHub sul server:
+[configurazione e collaudo](docs/REQUEST_INATOR.md). Il merge di questa funzione
+non effettua un deploy del servizio e non abilita automaticamente gli invii.
 
 ## Dettagli di calcolo
 
@@ -123,7 +153,8 @@ non è disponibile una matrice automatizzata di compatibilità.
 ## Sviluppo, test e struttura
 
 Per usare localmente la raccolta non serve una build o installare pacchetti applicativi.
-Ogni strumento rimane in un file HTML autonomo, con CSS e JavaScript incorporati.
+Ogni strumento rimane un documento HTML autonomo; navigazione e modulo condividono
+piccoli asset locali, senza framework o build applicativa.
 La scelta del file singolo è documentata in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 Per avviare un server locale opzionale, dalla radice della repository con Python 3:
@@ -155,8 +186,11 @@ ha permessi di sola lettura sui contenuti e non pubblica release.
 | `Crono-inator.html` | Calcolatore di date, orari e durate. |
 | `Spelling-inator.html` | Compitazione del testo con sette alfabeti. |
 | `Convert-inator.html` | Conversione di oltre 40 grandezze e unità di misura. |
-| `Qreator-inator.html` | Creazione e personalizzazione di QR code, con export PNG/JPG/SVG. |
-| `index.html` | Homepage con collegamenti agli strumenti disponibili. |
+| `Qreator-inator.html` | Creazione e personalizzazione di QR code, con export PNG/JPG/SVG. |\n| `Subnet-inator.html` | Calcolo di subnet IPv4 e intervalli host. |\n| `Diff-inator.html` | Confronto affiancato di file e testi con navigazione delle differenze ed export diff. |\n| `Passw-inator.html` | Generazione locale di password casuali con Web Crypto. |
+| `Request-inator.html` | Modulo richieste, disponibile anche in fondo alla homepage. |
+| `index.html` | Homepage, contenitore degli strumenti e navigazione senza cambio pagina. |
+| `assets/` | Navigazione, modulo, stili e sola configurazione pubblica della ricezione. |
+| `server/request-inator/` | Servizio dedicato per richieste senza account e apertura di issue. |
 | `docs/` | Architettura, sviluppo, roadmap, triage e adozione della baseline. |
 | `AGENTS.md` e `CLAUDE.md` | Istruzioni degli assistenti di sviluppo. |
 | `CONTRIBUTING.md` | Regole per utenti, branch, PR e collaborazione tra agenti. |

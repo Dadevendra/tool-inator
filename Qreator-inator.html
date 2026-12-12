@@ -247,10 +247,12 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .8; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
+<link rel="stylesheet" href="./assets/tool-navigation.css">
+<script src="./assets/tool-navigation.js" defer></script>
 </head>
 <body>
 <div class="wrap">
-  <a class="lab-home" href="./index.html">← Tool-inator</a>
+  <a class="lab-home" data-lab-home href="./index.html#tools">← Tool-inator</a>
   <div class="brand"><i aria-hidden="true"></i>Qreator-inator</div>
   <h1>QR code <span>con il tuo stile</span></h1>
   <p class="lead">Scrivi un link o un testo, scegli forme e colori, aggiungi il tuo logo e scarica in PNG, JPG o SVG.</p>

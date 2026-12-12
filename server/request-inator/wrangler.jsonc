@@ -1,0 +1,22 @@
+{
+  "name": "tool-inator-requests",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-04",
+  // GitHub calls use redirect: "error", which requires this flag at runtime.
+  "compatibility_flags": ["fetch_redirect_error"],
+  "workers_dev": true,
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": true } },
+  "vars": {
+    "ACCEPT_REQUESTS": "false",
+    "ALLOWED_ORIGIN": "https://dadevendra.github.io",
+    "GITHUB_REPOSITORY": "Dadevendra/tool-inator",
+    "REQUEST_OWNER": "Dadevendra",
+    "GITHUB_APP_ID": "6131120",
+    "GITHUB_INSTALLATION_ID": "192155227",
+    "MAX_REQUESTS_PER_DAY": "30"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "REQUEST_INBOX", "class_name": "RequestInbox" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RequestInbox"] }]
+}
