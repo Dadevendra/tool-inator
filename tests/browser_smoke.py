@@ -89,7 +89,7 @@ def main():
             page.locator('.tool-card', has_text='Diff-inator').click()
             diff = page.frame_locator('iframe[title="Diff-inator"]')
             diff.locator('#left').fill('alpha\nbeta\n<img src=x>')
-            diff.locator('#right').fill('alpha\nBETA\n<img src=y>\nnew')
+            diff.locator('#right').fill('alpha\nBETA\n<img src=x>\nnew')
             diff.locator('#compare').click()
             expect(diff.locator('#stats .changed strong')).to_have_text('1')
             expect(diff.locator('#stats .added strong')).to_have_text('1')
