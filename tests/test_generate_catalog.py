@@ -1,8 +1,13 @@
 import tempfile
 import unittest
 from pathlib import Path
+import importlib.util
 
-from tools.generate_catalog import generate_catalog
+SCRIPT = Path(__file__).resolve().parents[1] / "tools/generate_catalog.py"
+SPEC = importlib.util.spec_from_file_location("generate_catalog", SCRIPT)
+catalog = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(catalog)
+generate_catalog = catalog.generate_catalog
 
 
 class GenerateCatalogTests(unittest.TestCase):
