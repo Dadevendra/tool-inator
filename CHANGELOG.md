@@ -4,6 +4,7 @@
 
 ### Added
 
+- Aggiunti Subnet-inator per il calcolo IPv4/CIDR, Diff-inator per confrontare testi e Passw-inator per generare password con Web Crypto. I tre strumenti sono autonomi, lavorano localmente e sono integrati nel catalogo della homepage.
 - Aggiunto Qreator-inator per creare QR code personalizzati per link, testo, Wi-Fi, email, telefono e WhatsApp, con colori, logo ed export PNG/JPG/SVG.
 - Homepage riordinata con Spelling-inator sempre al primo posto e strumenti online prima dei collegamenti GitHub; il contatore ora viene calcolato automaticamente dalle schede presenti.
 - Aggiunto Convert-inator, con conversione di oltre 40 grandezze e unità, ricerca e righello interattivo con breve inerzia al rilascio.
