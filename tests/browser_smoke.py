@@ -74,6 +74,41 @@ def main():
                 expect(frame.locator('[data-lab-home]')).to_be_hidden()
                 page.get_by_role('link', name='Tool-inator, homepage').click()
                 expect(page.locator('#homeView')).to_be_visible()
+            # Subnet-inator: IPv4 network boundaries and RFC 3021 handling.
+            page.get_by_role('link', name='Tool-inator, homepage').click()
+            page.locator('.tool-card', has_text='Subnet-inator').click()
+            subnet = page.frame_locator('iframe[title="Subnet-inator"]')
+            expect(subnet.locator('#results')).to_contain_text('192.168.1.0')
+            expect(subnet.locator('#results')).to_contain_text('192.168.1.255')
+            subnet.locator('#prefix').fill('31')
+            subnet.locator('#calc').click()
+            expect(subnet.locator('#results')).to_contain_text('2', use_inner_text=True)
+            page.get_by_role('link', name='Tool-inator, homepage').click()
+
+            # Diff-inator: line alignment, change counts and escaped user content.
+            page.locator('.tool-card', has_text='Diff-inator').click()
+            diff = page.frame_locator('iframe[title="Diff-inator"]')
+            diff.locator('#left').fill('alpha\\nbeta\\n<img src=x>')
+            diff.locator('#right').fill('alpha\\nBETA\\n<img src=y>\\nnew')
+            diff.locator('#compare').click()
+            expect(diff.locator('#stats .changed strong')).to_have_text('1')
+            expect(diff.locator('#stats .added strong')).to_have_text('1')
+            expect(diff.locator('#diff img')).to_have_count(0)
+            page.get_by_role('link', name='Tool-inator, homepage').click()
+
+            # Passw-inator: every selected character class must be represented.
+            page.locator('.tool-card', has_text='Passw-inator').click()
+            password = page.frame_locator('iframe[title="Passw-inator"]')
+            password.locator('#count').select_option('1')
+            password.locator('#generate').click()
+            generated = password.locator('#output .password code').inner_text()
+            assert len(generated) == 20
+            assert __import__('re').search(r'[a-z]', generated)
+            assert __import__('re').search(r'[A-Z]', generated)
+            assert __import__('re').search(r'\\d', generated)
+            assert __import__('re').search(r'[^A-Za-z0-9]', generated)
+            page.get_by_role('link', name='Tool-inator, homepage').click()
+
             page.goto(f'{base}/index.html#tool=../../outside.html')
             expect(page.locator('#homeView')).to_be_visible()
             expect(page.locator('#toolView')).to_be_hidden()
@@ -124,7 +159,7 @@ def main():
             assert len(submitted) == 1 and submitted[0]['consent'] is True
             expect(page.get_by_role('link', name='Segui la richiesta su GitHub')).to_have_attribute('href', 'https://github.com/Dadevendra/tool-inator/issues/999')
             assert not errors, errors
-            print(f'PASS: Chromium {browser.version}; navigation, history, retained state, keyboard, mobile, standalone, file://, regional spelling, Qreator embedded, request form; no JS exceptions.')
+            print(f'PASS: Chromium {browser.version}; navigation, history, retained state, keyboard, mobile, standalone, file://, regional spelling, Qreator, Subnet, Diff, Passw embedded, request form; no JS exceptions.')
             browser.close()
     finally:
         server.shutdown()
