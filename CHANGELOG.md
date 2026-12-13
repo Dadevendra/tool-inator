@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Allineato `ACCEPT_REQUESTS` a `true` in `server/request-inator/wrangler.jsonc` e aggiornata la documentazione di Request-inator: il servizio è attivo e un deploy dal repository non sospende più la ricezione in silenzio.
+
 ### Added
 
 - Aggiunti Subnet-inator per il calcolo IPv4/CIDR, Diff-inator per confrontare testi e Passw-inator per generare password con Web Crypto. I tre strumenti sono autonomi, lavorano localmente e sono integrati nel catalogo della homepage.
