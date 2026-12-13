@@ -6,9 +6,11 @@ Il modulo è in fondo a `index.html` ed è disponibile anche come `Request-inato
 Il visitatore non deve avere un account GitHub né fornire un indirizzo e-mail.
 Il modulo in homepage è chiuso all'apertura; contiene una sola domanda libera e il consenso alla pubblicazione. Ogni invio accettato crea un'issue pubblica con triage iniziale. Il browser mostra conferma solo dopo la risposta GitHub. Nessun branch, commit o PR viene creato dal servizio.
 
-Il servizio è predisposto, **non attivato**: la configurazione pubblica contiene
-endpoint e site key vuoti e `ACCEPT_REQUESTS` è `false`. Il modulo lo dichiara e
-disabilita l'invio. Il merge della PR da solo non attiva la ricezione.
+Il servizio è **attivo**: la configurazione pubblica contiene endpoint e site
+key reali e `ACCEPT_REQUESTS` è `true` in `wrangler.jsonc`, in linea con il
+Worker distribuito, così un deploy dal repository mantiene la ricezione aperta.
+Per sospendere gli invii, impostare `ACCEPT_REQUESTS` a `false` e ridistribuire
+(vedere "Sospensione e ripristino").
 
 ## Componenti
 

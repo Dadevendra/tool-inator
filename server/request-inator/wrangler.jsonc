@@ -7,7 +7,7 @@
   "workers_dev": true,
   "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": true } },
   "vars": {
-    "ACCEPT_REQUESTS": "false",
+    "ACCEPT_REQUESTS": "true",
     "ALLOWED_ORIGIN": "https://dadevendra.github.io",
     "GITHUB_REPOSITORY": "Dadevendra/tool-inator",
     "REQUEST_OWNER": "Dadevendra",
