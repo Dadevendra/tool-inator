@@ -7,11 +7,12 @@ Indietro/Avanti e conservazione degli input nella sessione. In fondo alla homepa
 per proporre nuove funzioni e segnalare problemi senza account GitHub. Non è un tool
 e non rientra nel conteggio degli strumenti.
 
-La homepage rimanda anche a tre strumenti che hanno un repository proprio e non fanno parte dei file di questa raccolta. Nel catalogo sono raggruppati nella categoria **External-Inator**:
+La homepage rimanda anche a quattro strumenti che hanno un repository proprio e non fanno parte dei file di questa raccolta. Nel catalogo sono raggruppati nella categoria **External-Inator**:
 
 - **FileTrasf-inator**, un programma per Windows che copia file fra il PC e gli apparati di rete via SCP ([repository](https://github.com/FrancescoFdd5/FileTrasf-inator)).
 - **Planim-inator**, un editor di planimetrie nel browser: muri, stanze, arredi in scala reale ed esportazione in PNG o SVG. Si apre dal [suo sito](https://francescofdd5.github.io/Planim-inator/) ([repository](https://github.com/FrancescoFdd5/Planim-inator)).
 - **FabricIP-inator**, un programma per Windows che costruisce la mappa di una rete Cisco leggendo CDP e LLDP via SSH o telnet: mappa interattiva, diagramma draw.io e inventario in CSV ([repository](https://github.com/FrancescoFdd5/FabricIP-inator)).
+- **Balilla-inator**, l'app Balilla (FrontEnd Balilla) per Android per le partite di calcio balilla tra amici: ingresso con QR, risultato firmato con passkey da ogni giocatore e classifica Elo. Si scarica dal [suo sito](https://matiz311.github.io/FrontEndBalilla/) ([repository](https://github.com/matiz311/FrontEndBalilla)).
 
 ## Convenzione dei nomi
 

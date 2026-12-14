@@ -5,6 +5,7 @@
 ### Changed
 
 - Le schede della homepage che rimandano ad altre repository (Planim-inator, FileTrasf-inator, FabricIP-inator) ora hanno la categoria `External-Inator`.
+- Aggiunta alla homepage la scheda esterna Balilla-inator, che rimanda al sito dell'app Balilla (repository FrontEndBalilla), nella categoria `External-Inator`.
 
 ### Fixed
 
