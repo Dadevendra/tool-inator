@@ -7,7 +7,7 @@ Indietro/Avanti e conservazione degli input nella sessione. In fondo alla homepa
 per proporre nuove funzioni e segnalare problemi senza account GitHub. Non è un tool
 e non rientra nel conteggio degli strumenti.
 
-La homepage rimanda anche a tre strumenti che hanno un repository proprio e non fanno parte dei file di questa raccolta:
+La homepage rimanda anche a tre strumenti che hanno un repository proprio e non fanno parte dei file di questa raccolta. Nel catalogo sono raggruppati nella categoria **External-Inator**:
 
 - **FileTrasf-inator**, un programma per Windows che copia file fra il PC e gli apparati di rete via SCP ([repository](https://github.com/FrancescoFdd5/FileTrasf-inator)).
 - **Planim-inator**, un editor di planimetrie nel browser: muri, stanze, arredi in scala reale ed esportazione in PNG o SVG. Si apre dal [suo sito](https://francescofdd5.github.io/Planim-inator/) ([repository](https://github.com/FrancescoFdd5/Planim-inator)).
