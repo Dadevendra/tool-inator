@@ -19,7 +19,7 @@
       --line:rgba(243,236,218,.18); --muted:#b9c9dc;
     }
     *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
+    html{scroll-behavior:smooth;overflow-x:clip}
     body{margin:0;min-height:100vh;overflow-x:hidden;color:var(--paper);
       font:16px/1.55 Archivo,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
       background:
@@ -49,8 +49,8 @@
     .timezone-copy:hover{border-color:var(--acid)}
     :focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 
-    .marquee{margin:26px -4vw 0;background:var(--orange);color:#1c0d04;overflow:hidden;
-      border-top:2px solid var(--paper);border-bottom:2px solid var(--paper);transform:rotate(-.4deg) scale(1.02)}
+    .marquee{margin:26px 0 0;background:var(--orange);color:#1c0d04;overflow:hidden;
+      border-top:2px solid var(--paper);border-bottom:2px solid var(--paper);transform:rotate(-.4deg)}
     .marquee-track{display:flex;width:max-content;white-space:nowrap;padding:8px 0;
       font:700 12px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;animation:scroll 26s linear infinite}
     .marquee-track span{padding:0 14px}
@@ -70,7 +70,7 @@
       text-decoration:none;font-weight:900;font-size:14px;text-transform:uppercase;letter-spacing:.05em;transition:transform .15s,box-shadow .15s}
     .button:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 rgba(0,0,0,.5)}
     .microcopy{color:var(--muted);font-size:12px}
-    .schematic{position:relative;border:2px solid var(--line);padding:28px;min-height:330px;background:rgba(14,47,85,.55)}
+    .schematic{position:relative;overflow:hidden;border:2px solid var(--line);padding:28px;min-height:330px;background:rgba(14,47,85,.55)}
     .schematic figcaption{display:flex;justify-content:space-between;color:var(--muted);
       font:11px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
     .core{position:absolute;inset:0;display:grid;place-items:center;font-family:Anton,sans-serif;
