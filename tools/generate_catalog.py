@@ -1,17 +1,36 @@
 #!/usr/bin/env python3
-"""Generate missing local tool cards in the staged GitHub Pages site."""
+"""Generate missing local tool cards in the staged GitHub Pages site.
+
+Cards may be legacy ``<a class="tool-card">`` links or the current
+``<article class="card tool-card">`` / ``<article class="ext tool-card">``
+elements with an inner link. Local and external cards live in separate
+sections (the external ones inside the Dott. Vesper panel), so this script
+only ever edits individual card elements: it never replaces the span
+between the first and last card, which would delete everything in between.
+"""
 from __future__ import annotations
 
 import html
 import re
 from pathlib import Path
 
-CARD_RE = re.compile(r'<a\b(?=[^>]*\bclass=["\'][^"\']*\btool-card\b)([^>]*)>(.*?)</a\s*>', re.I | re.S)
+CARD_RE = re.compile(
+    r'<(a|article)\b(?=[^>]*\bclass=["\'][^"\']*\btool-card\b)([^>]*)>(.*?)</\1\s*>',
+    re.I | re.S,
+)
 HREF_RE = re.compile(r'\bhref=["\']([^"\']+)["\']', re.I)
-TITLE_RE = re.compile(r'<title[^>]*>(.*?)</title\s*>', re.I | re.S)
+TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title\s*>", re.I | re.S)
 DESCRIPTION_RE = re.compile(r'<meta\s+name=["\']description["\']\s+content=["\'](.*?)["\']', re.I | re.S)
 # Match the id attribute regardless of its position among the span attributes.
-COUNT_RE = re.compile(r'(<span\b(?=[^>]*\bid\s*=\s*["\']toolCount["\'])[^>]*>).*?(</span\s*>)', re.I | re.S)
+COUNT_RE = re.compile(
+    r'(<span\b(?=[^>]*\bid\s*=\s*["\']toolCount["\'])[^>]*>)(.*?)(</span\s*>)',
+    re.I | re.S,
+)
+# Spec-strip counters, keyed by their visible label.
+SPEC_RE = re.compile(
+    r'(<b\b[^>]*\bdata-count=["\'])\d+(["\'][^>]*>)\d+(<i>\.</i></b>\s*<span>)([^<]+)(</span>)',
+    re.I,
+)
 
 
 def _metadata(path: Path) -> tuple[str, str]:
@@ -24,10 +43,22 @@ def _metadata(path: Path) -> tuple[str, str]:
     return title, description
 
 
-def _card(filename: str, title: str, description: str) -> str:
+def _card(filename: str, title: str, description: str, *, article: bool = False, exp: int = 1) -> str:
     safe_file = html.escape(filename, quote=True)
     safe_title = html.escape(title)
     safe_description = html.escape(description)
+    if article:
+        search = html.escape(f"{title} {description}".lower(), quote=True)
+        return f'''        <article class="card tool-card" tabindex="-1" data-cat="Strumento" data-search="{search}">
+          <a class="card-link" data-tool href="./{safe_file}" aria-label="Apri {safe_title}"></a>
+          <span class="tape" aria-hidden="true"></span>
+          <div class="card-top"><span class="exp">EXP<i>-</i>{exp:03d}</span><span class="state">Operativo</span></div>
+          <div class="card-body"><div><h3>{safe_title}</h3>
+          <span class="cat" style="display:block">Strumento · Browser</span></div>
+          <p>{safe_description}</p></div>
+          <div class="card-foot"><span class="open">Apri fascicolo <b>→</b></span>
+          <span class="barcode" aria-hidden="true"></span></div>
+        </article>'''
     return f'''        <a class="tool-card" data-tool href="./{safe_file}">
           <div class="card-top"><span class="tool-icon" aria-hidden="true">◇</span><span class="online">ONLINE</span></div>
           <div class="category">Strumento · Browser</div>
@@ -36,6 +67,12 @@ def _card(filename: str, title: str, description: str) -> str:
           <div class="features"><span>HTML autonomo</span><span>Pronto all'uso</span></div>
           <div class="card-action"><span>Attiva l'invenzione</span><span aria-hidden="true">↗</span></div>
         </a>'''
+
+
+def _card_href(match: re.Match) -> str:
+    # Legacy cards carry href on the card itself; article cards on the inner link.
+    href_match = HREF_RE.search(match.group(2)) or HREF_RE.search(match.group(3))
+    return href_match.group(1) if href_match else ""
 
 
 def generate_catalog(site_root: Path) -> int:
@@ -59,46 +96,100 @@ def generate_catalog(site_root: Path) -> int:
     if not matches:
         raise ValueError("Nessuna scheda .tool-card trovata nella homepage.")
 
-    existing: set[str] = set()
-    retained: list[str] = []
-    external: list[str] = []
+    local: list[tuple[re.Match, str]] = []  # retained local cards, in page order
+    external_count = 0
+    edits: list[tuple[int, int, str]] = []  # (start, end, replacement)
     for match in matches:
-        attrs, body = match.group(1), match.group(2)
-        href_match = HREF_RE.search(attrs)
-        href = href_match.group(1) if href_match else ""
-        local_name = href.removeprefix("./")
-        is_local_tool = bool(re.fullmatch(r"[^/]+-inator\.html", local_name))
-        if is_local_tool:
-            if local_name not in tools:
-                continue
-            existing.add(local_name)
-            retained.append(match.group(0))
+        local_name = _card_href(match).removeprefix("./")
+        if re.fullmatch(r"[^/]+-inator\.html", local_name):
+            if local_name in tools:
+                local.append((match, local_name))
+            else:
+                # Card for a deleted tool: remove only that card.
+                edits.append((match.start(), match.end(), ""))
         else:
-            external.append(match.group(0))
+            external_count += 1
+
+    existing = {name for _, name in local}
+    article_style = any(match.group(1).lower() == "article" for match, _ in local) or (
+        not local and any(match.group(1).lower() == "article" for match in matches)
+    )
 
     # Keep authored cards and their descriptions. Discover only newly added files.
     missing = sorted(set(tools) - existing - {"Spelling-inator.html"})
-    generated = [_card(name, *tools[name]) for name in missing]
+    generated = [
+        _card(name, *tools[name], article=article_style, exp=len(local) + offset + 1)
+        for offset, name in enumerate(missing)
+    ]
 
-    # Spelling-inator is always first. All local tools precede external destinations.
-    spelling_cards = [card for card in retained if 'href="./Spelling-inator.html"' in card]
-    if not spelling_cards:
-        spelling_cards = [_card("Spelling-inator.html", *tools["Spelling-inator.html"])]
-        existing.add("Spelling-inator.html")
-        retained = [card for card in retained if 'href="./Spelling-inator.html"' not in card]
-    local_cards = [card for card in retained if 'href="./Spelling-inator.html"' not in card]
-    ordered_cards = spelling_cards[:1] + local_cards + generated + external
+    insertions: dict[int, list[str]] = {}
 
-    first = matches[0].start()
-    last = matches[-1].end()
-    # The catalog is a contiguous list of cards in the grid.
-    replacement = "\n" + "\n".join(ordered_cards) + "\n      "
-    source = source[:first] + replacement + source[last:]
+    def insert(position: int, card: str) -> None:
+        insertions.setdefault(position, []).append(card)
 
-    count = len(ordered_cards)
-    source, substitutions = COUNT_RE.subn(lambda m: m.group(1) + str(count).zfill(2) + m.group(2), source, count=1)
+    # Spelling-inator is always the first local card.
+    spelling = next((match for match, name in local if name == "Spelling-inator.html"), None)
+    if spelling is None:
+        card = _card("Spelling-inator.html", *tools["Spelling-inator.html"], article=article_style, exp=1)
+        anchor = local[0][0].start() if local else matches[0].start()
+        insert(anchor, card)
+        generated_count = len(generated) + 1
+    else:
+        generated_count = len(generated)
+        if local[0][1] != "Spelling-inator.html":
+            edits.append((spelling.start(), spelling.end(), ""))
+            insert(local[0][0].start(), spelling.group(0))
+
+    # New local cards go at the end of the local grid, before whatever
+    # section follows it (e.g. the Vesper external panel), never inside it.
+    if generated:
+        if local:
+            insert(local[-1][0].end(), "\n" + "\n".join(generated))
+        else:
+            # Only the generated Spelling card precedes them, same anchor.
+            for card in generated:
+                insert(matches[0].start(), card)
+
+    for position, cards in insertions.items():
+        text = "\n".join(cards)
+        if not text.startswith("\n"):
+            text += "\n"
+        edits.append((position, position, text))
+
+    for start, end, replacement in sorted(edits, key=lambda edit: edit[0], reverse=True):
+        source = source[:start] + replacement + source[end:]
+
+    local_count = len(local) + generated_count
+    count = local_count + external_count
+
+    def count_text(match: re.Match) -> str:
+        inner = match.group(2).strip()
+        if re.fullmatch(r"\d+", inner):
+            text = str(count).zfill(2)
+        elif re.match(r"\d+\s", inner):
+            text = re.sub(r"^\d+", str(count), inner)
+        elif inner:
+            text = f"{count} {inner[0].lower()}{inner[1:]}"
+        else:
+            text = str(count).zfill(2)
+        return match.group(1) + text + match.group(3)
+
+    source, substitutions = COUNT_RE.subn(count_text, source, count=1)
     if substitutions != 1:
         raise ValueError("Elemento #toolCount non trovato nella homepage.")
+
+    def spec_text(match: re.Match) -> str:
+        label = match.group(4).strip().lower()
+        if label.startswith("strumenti nel laboratorio"):
+            value = local_count
+        elif "vesper" in label:
+            value = external_count
+        else:
+            return match.group(0)
+        return f"{match.group(1)}{value}{match.group(2)}{value:02d}{match.group(3)}{match.group(4)}{match.group(5)}"
+
+    source = SPEC_RE.sub(spec_text, source)
+
     index_path.write_text(source, encoding="utf-8")
     return count
 
