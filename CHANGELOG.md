@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed
+
+- Le schede della homepage che rimandano ad altre repository (Planim-inator, FileTrasf-inator, FabricIP-inator) ora hanno la categoria `External-Inator`.
+- Aggiunta alla homepage la scheda esterna Balilla-inator, che rimanda al sito dell'app Balilla (repository FrontEndBalilla), nella categoria `External-Inator`.
+
 ### Fixed
 
 - Allineato `ACCEPT_REQUESTS` a `true` in `server/request-inator/wrangler.jsonc` e aggiornata la documentazione di Request-inator: il servizio è attivo e un deploy dal repository non sospende più la ricezione in silenzio.
