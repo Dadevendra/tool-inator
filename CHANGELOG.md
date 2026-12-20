@@ -12,6 +12,7 @@
 
 ### Fixed
 
+- Il generatore del catalogo (`tools/generate_catalog.py`) ora riconosce le schede `<article class="card tool-card">` locali e `<article class="ext tool-card">` esterne della nuova homepage e modifica solo le singole schede: i nuovi strumenti vengono inseriti nella griglia locale senza cancellare la sezione del Dott. Vesper tra le due griglie, che prima poteva sparire dal sito pubblicato, e il deploy Pages non fallisce più con «Nessuna scheda .tool-card trovata».
 - Allineato `ACCEPT_REQUESTS` a `true` in `server/request-inator/wrangler.jsonc` e aggiornata la documentazione di Request-inator: il servizio è attivo e un deploy dal repository non sospende più la ricezione in silenzio.
 
 ### Added

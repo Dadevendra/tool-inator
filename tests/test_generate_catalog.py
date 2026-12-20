@@ -100,5 +100,55 @@ class GenerateCatalogTests(unittest.TestCase):
             self.assertNotIn('href="./Request-inator.html"', result)
 
 
+    def test_article_cards_keep_vesper_section_and_insert_locally(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for name in ("Spelling-inator", "Crono-inator", "Nuovo-inator", "Request-inator"):
+                self.make_tool(root, name)
+            (root / "index.html").write_text(
+                '<div class="specs">'
+                '<div class="spec"><b data-count="9">09<i>.</i></b><span>Strumenti nel laboratorio</span></div>'
+                '<div class="spec"><b data-count="9">09<i>.</i></b><span>In prestito dal Dott. Vesper</span></div>'
+                '</div>'
+                '<span id="toolCount">Strumenti pronti all\'uso</span>'
+                '<div class="grid" id="grid">'
+                '<article class="card tool-card" tabindex="-1">'
+                '<a class="card-link" data-tool href="./Crono-inator.html"></a><h3>Crono-inator</h3></article>'
+                '<article class="card tool-card" tabindex="-1">'
+                '<a class="card-link" data-tool href="./Spelling-inator.html"></a><h3>Spelling-inator</h3></article>'
+                '<article class="card tool-card" tabindex="-1">'
+                '<a class="card-link" data-tool href="./Removed-inator.html"></a><h3>Removed-inator</h3></article>'
+                '</div>'
+                '<section id="esterni"><div class="vesper-panel"><h2>Il laboratorio del Dott. Vesper</h2>'
+                '<img src="./assets/vesper-foto-archivio.jpg">'
+                '<div class="ext-grid" id="extGrid">'
+                '<article class="ext tool-card" tabindex="-1">'
+                '<a class="card-link" href="https://example.com/Planim-inator/"></a><h3>Planim-inator</h3></article>'
+                '</div><p>p.s. non toccate il pulsante rosso</p></div></section>',
+                encoding="utf-8",
+            )
+
+            count = generate_catalog(root)
+            result = (root / "index.html").read_text(encoding="utf-8")
+
+            self.assertEqual(count, 4)
+            # Spelling moved first, new tool generated in the local grid.
+            self.assertLess(result.index('href="./Spelling-inator.html"'), result.index('href="./Crono-inator.html"'))
+            self.assertLess(result.index('href="./Nuovo-inator.html"'), result.index('id="esterni"'))
+            self.assertIn('<article class="card tool-card"', result)
+            self.assertIn("Descrizione di Nuovo-inator.", result)
+            self.assertNotIn("Removed-inator", result)
+            self.assertNotIn('href="./Request-inator.html"', result)
+            # The whole Vesper section survives untouched.
+            self.assertIn("Il laboratorio del Dott. Vesper", result)
+            self.assertIn("vesper-foto-archivio.jpg", result)
+            self.assertIn("pulsante rosso", result)
+            self.assertLess(result.index('id="esterni"'), result.index("Planim-inator"))
+            # Counters: total in #toolCount, local/external in the spec strip.
+            self.assertIn('<span id="toolCount">4 strumenti pronti all\'uso</span>', result)
+            self.assertIn('<b data-count="3">03<i>.</i></b><span>Strumenti nel laboratorio</span>', result)
+            self.assertIn('<b data-count="1">01<i>.</i></b><span>In prestito dal Dott. Vesper</span>', result)
+
+
 if __name__ == "__main__":
     unittest.main()
