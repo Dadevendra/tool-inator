@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Overhaul grafico della homepage in chiave blueprint da laboratorio: carta millimetrata su blu inchiostro, marquee, schede tecniche per gli strumenti locali e sezione External-Inator come laboratorio del Dott. Vesper (viola/verde acido, foto d'archivio in bianco e nero, destinazione esterna dichiarata sulle schede). Contenuti, link e Request-inator invariati.
 - Le schede della homepage che rimandano ad altre repository (Planim-inator, FileTrasf-inator, FabricIP-inator) ora hanno la categoria `External-Inator`.
 - Aggiunta alla homepage la scheda esterna Balilla-inator, che rimanda al sito dell'app Balilla (repository FrontEndBalilla), nella categoria `External-Inator`.
 
