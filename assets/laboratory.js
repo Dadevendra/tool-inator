@@ -53,7 +53,7 @@
       document.title = 'Tool-inator · Il laboratorio degli -inator';
       if (wasOpen) {
         window.scrollTo({top: homeScroll, behavior: 'instant'});
-        if (lastLink) lastLink.focus({preventScroll: true});
+        if (lastLink) (lastLink.closest('.tool-card') || lastLink).focus({preventScroll: true});
       }
       return;
     }
