@@ -109,7 +109,7 @@ def main():
             assert first_code.evaluate('(el) => el.scrollWidth <= el.clientWidth + 1')
 
             # Export is a plain-text .txt file, not a patch download.
-            with diff.expect_download() as download_info:
+            with page.expect_download() as download_info:
                 diff.locator('#export').click()
             exported = download_info.value
             assert exported.suggested_filename == 'diff-inator.txt'
