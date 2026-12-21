@@ -97,6 +97,27 @@ def main():
             expect(diff.locator('#stats .changed strong')).to_have_text('1')
             expect(diff.locator('#stats .added strong')).to_have_text('1')
             expect(diff.locator('#diff img')).to_have_count(0)
+
+            # Long uninterrupted strings must wrap inside their own diff column.
+            long_token = 'https://example.invalid/' + 'A' * 180
+            diff.locator('#left').fill(long_token + '\\nold')
+            diff.locator('#right').fill(long_token + '\\nnew')
+            diff.locator('#compare').click()
+            first_code = diff.locator('.diff-row .code').first
+            expect(first_code).to_have_css('white-space', 'pre-wrap')
+            expect(first_code).to_have_css('overflow-wrap', 'anywhere')
+            assert first_code.evaluate('(el) => el.scrollWidth <= el.clientWidth + 1')
+
+            # Export is a plain-text .txt file, not a patch download.
+            with diff.expect_download() as download_info:
+                diff.locator('#export').click()
+            exported = download_info.value
+            assert exported.suggested_filename == 'diff-inator.txt'
+            exported_path = exported.path()
+            assert exported_path is not None
+            exported_text = __import__('pathlib').Path(exported_path).read_text(encoding='utf-8')
+            assert exported_text.startswith('--- originale.txt\\n+++ modificato.txt\\n')
+            assert 'old' in exported_text and 'new' in exported_text
             page.get_by_role('link', name='Tool-inator, homepage').click()
 
             # Passw-inator: every selected character class must be represented.
