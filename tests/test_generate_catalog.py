@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -46,23 +47,42 @@ class GenerateCatalogTests(unittest.TestCase):
             self.assertIn('<span id="toolCount">05</span>', result)
             self.assertIn("Descrizione di Diff-inator.", result)
 
-    def test_uses_icon_declared_by_tool(self) -> None:
+    def test_uses_card_data_declared_by_tool(self) -> None:
         icon = '<svg viewBox="0 0 52 52"><path class="acc" d="M1 1h9"/></svg>'
+        template = ('<template id="tool-card" data-categories="Immagini · Prova &amp; test" '
+                    f'data-features="Uno · &lt;/script&gt;" data-use="Esempio">{icon}</template>')
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            for name in ("Spelling-inator", "Plain-inator", "Icon-inator"):
+            for name in ("Spelling-inator", "Plain-inator", "Card-inator"):
                 self.make_tool(root, name)
-            page = root / "Icon-inator.html"
-            page.write_text(page.read_text(encoding="utf-8").replace(
-                "</head>", f'<template id="card-icon">{icon}</template></head>'), encoding="utf-8")
+            page = root / "Card-inator.html"
+            page.write_text(page.read_text(encoding="utf-8").replace("</head>", template + "</head>"), encoding="utf-8")
             (root / "index.html").write_text(
+                '<div id="chips" role="group"><button data-cat="Tutti">Tutti</button></div>'
                 '<article class="card tool-card"><a data-tool href="./Spelling-inator.html"></a></article>'
-                '<span id="toolCount">01</span>', encoding="utf-8")
+                '<span id="toolCount">01</span><script>var TOOLS={"spelling": {}};</script>', encoding="utf-8")
             generate_catalog(root)
             result = (root / "index.html").read_text(encoding="utf-8")
-            self.assertEqual(result.count('<span class="icon"'), 1)
-            card = result[result.index('href="./Icon-inator.html"'):]
-            self.assertIn(f'<span class="icon" aria-hidden="true">{icon}</span>', card[:card.index("</article>")])
+            cards = {match.group(3).split('href="./')[1].split('"')[0]: match.group(0)
+                     for match in catalog.CARD_RE.finditer(result)}
+            card, plain = cards["Card-inator.html"], cards["Plain-inator.html"]
+            self.assertIn(f'<span class="icon" aria-hidden="true">{icon}</span>', card)
+            self.assertIn('data-cat="Immagini"', card)
+            self.assertIn("Immagini · Prova &amp; test", card)
+            self.assertIn('Card<span class="dash">-</span>inator', card)
+            self.assertIn('data-sheet="card"', card)
+            self.assertNotIn('class="icon"', plain)
+            self.assertNotIn("data-sheet", plain)
+            self.assertEqual(result.count('class="chip" data-cat="Immagini"'), 1)
+            script = result.split("var TOOLS=")[1].split(";</script>")[0]
+            sheet = json.loads(script)["card"]
+            self.assertEqual(sheet["feats"], "Uno · </script>")
+            self.assertEqual(sheet["cats"], ["Immagini", "Prova & test"])
+            self.assertEqual(sheet["uso"], "Esempio")
+
+            # A second run keeps the page unchanged.
+            generate_catalog(root)
+            self.assertEqual((root / "index.html").read_text(encoding="utf-8"), result)
 
     def test_removes_cards_for_deleted_tools(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

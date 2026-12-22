@@ -18,7 +18,7 @@
 
 ### Added
 
-- Icona di Layer-inator nella scheda della homepage. Le schede generate usano l'icona che lo strumento dichiara con `<template id="card-icon">` (SVG 52×52, classe `acc` per il tratto arancione).
+- Scheda di Layer-inator in homepage allineata alle altre: icona, categoria con filtro Immagini, trattino colorato e scheda tecnica. I dati sono dichiarati dallo strumento in `<template id="tool-card">` e usati dal generatore del catalogo.
 - Aggiunto Layer-inator: rimozione dello sfondo, soggetto in primo piano separazione degli oggetti che lo compongono e scomposizione in livelli per profondità (foto) o per colore (grafica), con pennello di correzione, vista esplosa ed export PNG, ZIP e PSD. I modelli U²-Net, MiDaS e MobileSAM sono in `assets/layer-inator/` (circa 46 MB); `tools/pack_layer_models.py` li rigenera dagli originali.
 - Aggiunti Subnet-inator per il calcolo IPv4/CIDR, Diff-inator per confrontare testi e Passw-inator per generare password con Web Crypto. I tre strumenti sono autonomi, lavorano localmente e sono integrati nel catalogo della homepage.
 - Aggiunto Qreator-inator per creare QR code personalizzati per link, testo, Wi-Fi, email, telefono e WhatsApp, con colori, logo ed export PNG/JPG/SVG.

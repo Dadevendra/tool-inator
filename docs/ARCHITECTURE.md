@@ -67,8 +67,10 @@ Gli alfa dei livelli sono calcolati perché la loro sovrapposizione ricomponga
 l'immagine; ai bordi del soggetto la pulizia del colore introduce piccole differenze.
 
 Le schede create da `tools/generate_catalog.py` leggono titolo e descrizione dalla
-pagina dello strumento e, se presente, l'icona in `<template id="card-icon">`: un SVG
-con `viewBox="0 0 52 52"`, stile ereditato dalla homepage e classe `acc` per l'accento.
+pagina dello strumento e, se presente, `<template id="tool-card">`: `data-categories`
+(la prima diventa un filtro), `data-features` e `data-use` per la scheda tecnica, più
+un'icona SVG con `viewBox="0 0 52 52"`, stile ereditato dalla homepage e classe `acc`
+per l'accento. Senza `data-features` la scheda tecnica non viene creata.
 
 ## Persistenza e interfacce
 

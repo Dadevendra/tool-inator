@@ -11,6 +11,7 @@ between the first and last card, which would delete everything in between.
 from __future__ import annotations
 
 import html
+import json
 import re
 from pathlib import Path
 
@@ -21,11 +22,16 @@ CARD_RE = re.compile(
 HREF_RE = re.compile(r'\bhref=["\']([^"\']+)["\']', re.I)
 TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title\s*>", re.I | re.S)
 DESCRIPTION_RE = re.compile(r'<meta\s+name=["\']description["\']\s+content=["\'](.*?)["\']', re.I | re.S)
-# Optional card icon declared by the tool page, drawn on a 52x52 grid.
-ICON_RE = re.compile(
-    r'<template\b[^>]*\bid=["\']card-icon["\'][^>]*>\s*(<svg\b.*?</svg\s*>)\s*</template\s*>',
+# Optional card data declared by the tool page: a 52x52 icon plus data-categories,
+# data-features and data-use ("·" separates the values shown in lists).
+TOOL_CARD_RE = re.compile(
+    r'<template\b(?=[^>]*\bid="tool-card")([^>]*)>\s*(<svg\b.*?</svg\s*>)?\s*</template\s*>',
     re.I | re.S,
 )
+CARD_DATA_RE = re.compile(r'\bdata-(categories|features|use)="([^"]*)"', re.I)
+# Homepage anchors for the technical sheets and the category filters.
+SHEETS_MARKER = "var TOOLS={"
+CHIPS_RE = re.compile(r'(<div id="chips"[^>]*>)(.*?)(</div>)', re.S)
 # Match the id attribute regardless of its position among the span attributes.
 COUNT_RE = re.compile(
     r'(<span\b(?=[^>]*\bid\s*=\s*["\']toolCount["\'])[^>]*>)(.*?)(</span\s*>)',
@@ -38,32 +44,66 @@ SPEC_RE = re.compile(
 )
 
 
-def _metadata(path: Path) -> tuple[str, str, str]:
+def _metadata(path: Path) -> tuple[str, str, dict[str, str]]:
     source = path.read_text(encoding="utf-8")
     title_match = TITLE_RE.search(source)
     description_match = DESCRIPTION_RE.search(source)
     title = html.unescape(re.sub(r"\s+", " ", title_match.group(1)).strip()) if title_match else path.stem
     description = html.unescape(description_match.group(1)).strip() if description_match else f"Apri {title} nel browser."
     description = re.sub(r"\s+", " ", description)
-    icon_match = ICON_RE.search(source)
-    return title, description, icon_match.group(1) if icon_match else ""
+    declared: dict[str, str] = {}
+    card_match = TOOL_CARD_RE.search(source)
+    if card_match:
+        declared = {key.lower(): html.unescape(value).strip() for key, value in CARD_DATA_RE.findall(card_match.group(1))}
+        declared["icon"] = card_match.group(2) or ""
+    return title, description, declared
 
 
-def _card(filename: str, title: str, description: str, icon: str = "", *, article: bool = False, exp: int = 1) -> str:
+def _categories(declared: dict[str, str]) -> list[str]:
+    return [item.strip() for item in declared.get("categories", "").split("·") if item.strip()] or ["Strumento", "Browser"]
+
+
+def _sheet_id(filename: str) -> str:
+    return filename.removesuffix("-inator.html").lower()
+
+
+def _sheet(filename: str, description: str, declared: dict[str, str], exp: int) -> str:
+    categories = _categories(declared)
+    entry = {
+        "id": _sheet_id(filename), "exp": f"EXP-{exp:03d}", "name": filename.removesuffix("-inator.html"),
+        "href": f"./{filename}", "cats": categories, "cat": categories[0], "desc": description,
+        "feats": declared["features"], "uso": declared.get("use", ""), "external": False,
+    }
+    # The entry lands inside an inline script: "</" must not close it.
+    text = json.dumps(entry, ensure_ascii=False).replace("</", "<\\/")
+    return f"{json.dumps(entry['id'])}: {text}, "
+
+
+def _card(filename: str, title: str, description: str, declared: dict[str, str] | None = None, *,
+          article: bool = False, exp: int = 1, sheet: bool = False) -> str:
+    declared = declared or {}
     safe_file = html.escape(filename, quote=True)
     safe_title = html.escape(title)
     safe_description = html.escape(description)
     if article:
-        search = html.escape(f"{title} {description}".lower(), quote=True)
+        categories = _categories(declared)
+        search = html.escape(" ".join([title, *categories, description]).lower(), quote=True)
+        category = html.escape(categories[0], quote=True)
+        heading = re.sub(r"-inator$", '<span class="dash">-</span>inator', safe_title)
+        icon = declared.get("icon")
         icon_markup = f'\n          <span class="icon" aria-hidden="true">{icon}</span>' if icon else ""
-        return f'''        <article class="card tool-card" tabindex="-1" data-cat="Strumento" data-search="{search}">
+        sheet_markup = (
+            f'\n          <button type="button" class="sheet-btn" data-sheet="{html.escape(_sheet_id(filename), quote=True)}">'
+            'Scheda tecnica</button>' if sheet and declared.get("features") else ""
+        )
+        return f'''        <article class="card tool-card" tabindex="-1" data-cat="{category}" data-search="{search}">
           <a class="card-link" data-tool href="./{safe_file}" aria-label="Apri {safe_title}"></a>
           <span class="tape" aria-hidden="true"></span>
           <div class="card-top"><span class="exp">EXP<i>-</i>{exp:03d}</span><span class="state">Operativo</span></div>
-          <div class="card-body"><div><h3>{safe_title}</h3>
-          <span class="cat" style="display:block">Strumento · Browser</span></div>{icon_markup}
+          <div class="card-body"><div><h3>{heading}</h3>
+          <span class="cat" style="display:block">{html.escape(" · ".join(categories))}</span></div>{icon_markup}
           <p>{safe_description}</p></div>
-          <div class="card-foot"><span class="open">Apri fascicolo <b>→</b></span>
+          <div class="card-foot"><span class="open">Apri fascicolo <b>→</b></span>{sheet_markup}
           <span class="barcode" aria-hidden="true"></span></div>
         </article>'''
     return f'''        <a class="tool-card" data-tool href="./{safe_file}">
@@ -125,7 +165,7 @@ def generate_catalog(site_root: Path) -> int:
     # Keep authored cards and their descriptions. Discover only newly added files.
     missing = sorted(set(tools) - existing - {"Spelling-inator.html"})
     generated = [
-        _card(name, *tools[name], article=article_style, exp=len(local) + offset + 1)
+        _card(name, *tools[name], article=article_style, exp=len(local) + offset + 1, sheet=SHEETS_MARKER in source)
         for offset, name in enumerate(missing)
     ]
 
@@ -165,6 +205,19 @@ def generate_catalog(site_root: Path) -> int:
 
     for start, end, replacement in sorted(edits, key=lambda edit: edit[0], reverse=True):
         source = source[:start] + replacement + source[end:]
+
+    # Technical sheets and category filters for the generated cards.
+    for offset, name in enumerate(missing if article_style else []):
+        _, description, declared = tools[name]
+        if not declared.get("features"):
+            continue
+        source = source.replace(
+            SHEETS_MARKER, SHEETS_MARKER + _sheet(name, description, declared, len(local) + offset + 1), 1)
+        category = html.escape(_categories(declared)[0], quote=True)
+        chips = CHIPS_RE.search(source)
+        if chips and f'data-cat="{category}"' not in chips.group(2):
+            chip = f'<button type="button" class="chip" data-cat="{category}" aria-pressed="false">{category}</button>'
+            source = source[:chips.end(2)] + chip + source[chips.end(2):]
 
     local_count = len(local) + generated_count
     count = local_count + external_count
