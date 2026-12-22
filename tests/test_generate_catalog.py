@@ -46,6 +46,24 @@ class GenerateCatalogTests(unittest.TestCase):
             self.assertIn('<span id="toolCount">05</span>', result)
             self.assertIn("Descrizione di Diff-inator.", result)
 
+    def test_uses_icon_declared_by_tool(self) -> None:
+        icon = '<svg viewBox="0 0 52 52"><path class="acc" d="M1 1h9"/></svg>'
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for name in ("Spelling-inator", "Plain-inator", "Icon-inator"):
+                self.make_tool(root, name)
+            page = root / "Icon-inator.html"
+            page.write_text(page.read_text(encoding="utf-8").replace(
+                "</head>", f'<template id="card-icon">{icon}</template></head>'), encoding="utf-8")
+            (root / "index.html").write_text(
+                '<article class="card tool-card"><a data-tool href="./Spelling-inator.html"></a></article>'
+                '<span id="toolCount">01</span>', encoding="utf-8")
+            generate_catalog(root)
+            result = (root / "index.html").read_text(encoding="utf-8")
+            self.assertEqual(result.count('<span class="icon"'), 1)
+            card = result[result.index('href="./Icon-inator.html"'):]
+            self.assertIn(f'<span class="icon" aria-hidden="true">{icon}</span>', card[:card.index("</article>")])
+
     def test_removes_cards_for_deleted_tools(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

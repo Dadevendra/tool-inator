@@ -66,6 +66,10 @@ insieme almeno l'85%. Altrimenti il soggetto resta intero.
 Gli alfa dei livelli sono calcolati perché la loro sovrapposizione ricomponga
 l'immagine; ai bordi del soggetto la pulizia del colore introduce piccole differenze.
 
+Le schede create da `tools/generate_catalog.py` leggono titolo e descrizione dalla
+pagina dello strumento e, se presente, l'icona in `<template id="card-icon">`: un SVG
+con `viewBox="0 0 52 52"`, stile ereditato dalla homepage e classe `acc` per l'accento.
+
 ## Persistenza e interfacce
 
 La preferenza del tema di Crono-inator è conservata in `localStorage` con chiave `calcdate-theme`; Spelling-inator conserva la modalità linguistica con chiave `spell-mode`. I calcolatori non inviano i dati inseriti a API applicative remote. Qreator-inator carica la libreria QR da jsDelivr, ma genera i codici nel browser e non persiste contenuti o loghi. Layer-inator carica il motore da jsDelivr, non invia le immagini e non le conserva. Nell'index l'hash identifica strumento e

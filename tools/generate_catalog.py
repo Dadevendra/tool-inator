@@ -21,6 +21,11 @@ CARD_RE = re.compile(
 HREF_RE = re.compile(r'\bhref=["\']([^"\']+)["\']', re.I)
 TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title\s*>", re.I | re.S)
 DESCRIPTION_RE = re.compile(r'<meta\s+name=["\']description["\']\s+content=["\'](.*?)["\']', re.I | re.S)
+# Optional card icon declared by the tool page, drawn on a 52x52 grid.
+ICON_RE = re.compile(
+    r'<template\b[^>]*\bid=["\']card-icon["\'][^>]*>\s*(<svg\b.*?</svg\s*>)\s*</template\s*>',
+    re.I | re.S,
+)
 # Match the id attribute regardless of its position among the span attributes.
 COUNT_RE = re.compile(
     r'(<span\b(?=[^>]*\bid\s*=\s*["\']toolCount["\'])[^>]*>)(.*?)(</span\s*>)',
@@ -33,28 +38,30 @@ SPEC_RE = re.compile(
 )
 
 
-def _metadata(path: Path) -> tuple[str, str]:
+def _metadata(path: Path) -> tuple[str, str, str]:
     source = path.read_text(encoding="utf-8")
     title_match = TITLE_RE.search(source)
     description_match = DESCRIPTION_RE.search(source)
     title = html.unescape(re.sub(r"\s+", " ", title_match.group(1)).strip()) if title_match else path.stem
     description = html.unescape(description_match.group(1)).strip() if description_match else f"Apri {title} nel browser."
     description = re.sub(r"\s+", " ", description)
-    return title, description
+    icon_match = ICON_RE.search(source)
+    return title, description, icon_match.group(1) if icon_match else ""
 
 
-def _card(filename: str, title: str, description: str, *, article: bool = False, exp: int = 1) -> str:
+def _card(filename: str, title: str, description: str, icon: str = "", *, article: bool = False, exp: int = 1) -> str:
     safe_file = html.escape(filename, quote=True)
     safe_title = html.escape(title)
     safe_description = html.escape(description)
     if article:
         search = html.escape(f"{title} {description}".lower(), quote=True)
+        icon_markup = f'\n          <span class="icon" aria-hidden="true">{icon}</span>' if icon else ""
         return f'''        <article class="card tool-card" tabindex="-1" data-cat="Strumento" data-search="{search}">
           <a class="card-link" data-tool href="./{safe_file}" aria-label="Apri {safe_title}"></a>
           <span class="tape" aria-hidden="true"></span>
           <div class="card-top"><span class="exp">EXP<i>-</i>{exp:03d}</span><span class="state">Operativo</span></div>
           <div class="card-body"><div><h3>{safe_title}</h3>
-          <span class="cat" style="display:block">Strumento · Browser</span></div>
+          <span class="cat" style="display:block">Strumento · Browser</span></div>{icon_markup}
           <p>{safe_description}</p></div>
           <div class="card-foot"><span class="open">Apri fascicolo <b>→</b></span>
           <span class="barcode" aria-hidden="true"></span></div>
