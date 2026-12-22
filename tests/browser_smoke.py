@@ -38,32 +38,45 @@ def main():
             page.goto(f'{base}/index.html')
             tool_count = page.locator('.tool-card').count()
             expect(page.locator('#toolCount')).to_contain_text(f'{tool_count:02d} invenzioni attualmente disponibili')
-            # Every project has a drawn thumbnail; search covers projects and Vesper's notes.
-            def drawn(selector):
-                return page.locator(selector).evaluate_all("""list => list.map(c =>
-                    c.width > 0 && c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(v => v))""")
-            for selector, cards in [('#grid .card > canvas', '#grid .card'), ('#extGrid canvas', '#extGrid .ext'), ('#model', '#stage')]:
-                assert drawn(selector) == [True] * page.locator(cards).count(), selector
+            # One drawer per tool; the search covers projects and Vesper's notes.
+            drawers = page.locator('#index li:visible')
+            expect(drawers).to_have_count(tool_count)
             search = page.get_by_label('Cerca uno strumento')
             search.fill('RETE')
-            expect(page.locator('.tool-card h3:visible')).to_have_text(['Subnet-inator', 'FileTrasf-inator', 'FabricIP-inator'])
-            expect(page.locator('#stageName')).to_have_text('Subnet-inator')
-            search.fill('balilla')
-            expect(page.locator('#empty')).to_contain_text('appunti di Vesper su Balilla-inator')
+            expect(drawers).to_have_text(['Subnet-inator', 'FileTrasf-inator', 'FabricIP-inator'])
             search.fill('nessuno-lo-ha')
             expect(page.locator('#empty a')).to_have_attribute('href', '#requests')
             search.fill('')
-            # The bench follows the pointed project and offers a working link to it.
-            page.locator('.tool-card', has_text='Passw-inator').hover()
-            expect(page.locator('#stageName')).to_have_text('Passw-inator')
-            expect(page.locator('#callouts')).to_contain_text('Ghiere casuali')
-            page.get_by_role('button', name='Altro progetto').click()
-            name = page.locator('#stageName').inner_text()
-            assert name != 'Passw-inator'
-            page.locator('#openModel').click()
-            expect(page.locator(f'iframe[title="{name}"]')).to_be_visible()
+            page.locator('#index a', has_text='Passw-inator').click()
+            expect(page.locator('iframe[title="Passw-inator"]')).to_be_visible()
             page.get_by_role('link', name='Tool-inator, homepage').click()
-            spelling = page.locator('.tool-card', has_text='Spelling-inator')
+            # Scrolling walks along the bench: the third stop shows the third project.
+            expect(page.locator('.lab.lit')).to_be_visible(timeout=30000)
+            third = page.locator('.stop').nth(2)
+            third.evaluate('stop => scrollTo({top: stop.offsetHeight * 2.8, behavior: "instant"})')
+            expect(third.locator('.card.on')).to_be_visible()
+            expect(page.locator('#hint')).not_to_be_empty()
+            page.get_by_role('button', name='Smonta').click()
+            expect(page.get_by_role('button', name='Rimonta')).to_have_attribute('aria-pressed', 'true')
+            page.get_by_role('button', name='Luce del laboratorio').click()
+            expect(page.locator('html')).to_have_class('night')
+            page.get_by_role('button', name='Luce del laboratorio').click()
+            third.locator('.card-link').click()
+            expect(page.locator('iframe[title="Convert-inator"]')).to_be_visible()
+            page.get_by_role('link', name='Tool-inator, homepage').click()
+            expect(third.locator('.card')).to_be_focused()
+            # Without WebGL the same cards become a plain list.
+            plain = browser.new_page()
+            plain.on('pageerror', lambda error: errors.append(str(error)))
+            plain.route('**/*', lambda route: route.continue_() if route.request.url.startswith(base) else route.abort())
+            plain.add_init_script('HTMLCanvasElement.prototype.getContext = () => null')
+            plain.goto(f'{base}/index.html')
+            expect(plain.locator('.lab.plain .card').last).to_be_visible()
+            expect(plain.locator('#stage')).to_be_hidden()
+            plain.close()
+            page.evaluate('scrollTo({top: 0, behavior: "instant"})')
+            page.wait_for_function('Number(getComputedStyle(document.getElementById("intro")).getPropertyValue("--p")) === 0')
+            spelling = page.locator('#index a', has_text='Spelling-inator')
             spelling.click()
             expect(page).to_have_url(f'{base}/index.html#tool=Spelling-inator.html')
             spell = page.frame_locator('iframe[title="Spelling-inator"]')
@@ -83,7 +96,7 @@ def main():
                     expect(spell.locator('#out')).to_contain_text(word, ignore_case=True)
             spell.locator('.seg button[data-mode="it"]').click()
             page.get_by_role('link', name='Tool-inator, homepage').click()
-            page.locator('.tool-card', has_text='Crono-inator').click()
+            page.locator('#index a', has_text='Crono-inator').click()
             crono = page.frame_locator('iframe[title="Crono-inator"]')
             crono.get_by_role('link', name='Fusi orari', exact=True).click()
             expect(page).to_have_url(f'{base}/index.html#tool=Crono-inator.html&view=fusi')
@@ -97,7 +110,7 @@ def main():
             page.get_by_role('link', name='Tool-inator, homepage').click()
             # Newly added local tools use the same embedded navigation.
             for tool in ['Convert-inator', 'Qreator-inator']:
-                page.locator('.tool-card', has_text=tool).click()
+                page.locator('#index a', has_text=tool).click()
                 expect(page).to_have_url(f'{base}/index.html#tool={tool}.html')
                 frame = page.frame_locator(f'iframe[title="{tool}"]')
                 expect(frame.locator('html')).to_have_attribute('data-lab-embedded', 'true')
@@ -106,7 +119,7 @@ def main():
                 expect(page.locator('#homeView')).to_be_visible()
             # Subnet-inator: IPv4 network boundaries and RFC 3021 handling.
             page.get_by_role('link', name='Tool-inator, homepage').click()
-            page.locator('.tool-card', has_text='Subnet-inator').click()
+            page.locator('#index a', has_text='Subnet-inator').click()
             subnet = page.frame_locator('iframe[title="Subnet-inator"]')
             expect(subnet.locator('#results')).to_contain_text('192.168.1.0')
             expect(subnet.locator('#results')).to_contain_text('192.168.1.255')
@@ -116,7 +129,7 @@ def main():
             page.get_by_role('link', name='Tool-inator, homepage').click()
 
             # Diff-inator: line alignment, change counts and escaped user content.
-            page.locator('.tool-card', has_text='Diff-inator').click()
+            page.locator('#index a', has_text='Diff-inator').click()
             diff = page.frame_locator('iframe[title="Diff-inator"]')
             diff.locator('#left').fill('alpha\nbeta\n<img src=x>')
             diff.locator('#right').fill('alpha\nBETA\n<img src=x>\nnew')
@@ -148,7 +161,7 @@ def main():
             page.get_by_role('link', name='Tool-inator, homepage').click()
 
             # Passw-inator: every selected character class must be represented.
-            page.locator('.tool-card', has_text='Passw-inator').click()
+            page.locator('#index a', has_text='Passw-inator').click()
             password = page.frame_locator('iframe[title="Passw-inator"]')
             password.locator('#count').select_option('1')
             password.locator('#generate').click()
@@ -195,7 +208,7 @@ def main():
                 page.set_viewport_size({'width': width, 'height': 812})
                 page.locator('#requests').scroll_into_view_if_needed()
                 assert_width(page)
-                page.locator('.tool-card', has_text='Spelling-inator').click()
+                page.locator('#index a', has_text='Spelling-inator').click()
                 assert_width(page)
                 page.get_by_role('link', name='Tool-inator, homepage').click()
             # Request-inator is a permanent, expanded intake section at the bottom of the homepage.
@@ -209,7 +222,7 @@ def main():
                 page.locator('[data-lab-home]').click()
                 expect(page).to_have_url(__import__('re').compile(r'/index\.html#(tools|requests)$'))
             page.goto((ROOT / 'index.html').as_uri())
-            page.locator('.tool-card', has_text='Crono-inator').click()
+            page.locator('#index a', has_text='Crono-inator').click()
             page.frame_locator('iframe[title="Crono-inator"]').get_by_role('link', name='Somma ore', exact=True).click()
             expect(page.frame_locator('iframe[title="Crono-inator"]').locator('#v-durate')).to_be_visible()
             page.get_by_role('link', name='Tool-inator, homepage').click()

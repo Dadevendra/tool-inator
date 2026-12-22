@@ -164,8 +164,9 @@ Per modifiche all'applicazione, aprire la pagina e verificare:
    schede interne, deep link e riapertura con input conservati, senza eccezioni JS.
    Provare anche gli HTML diretti e `file://`; un nuovo strumento pubblicato deve
    includere gli asset condivisi di navigazione e il link Home.
-   Nella homepage provare anche rotazione e smontaggio del modello, ricerca (compresi gli
-   appunti di Vesper) e preferenza di movimento ridotto. Le schede dei nuovi strumenti compaiono
+   Nella homepage provare anche scorrimento lungo il banco, rotazione, tocco e smontaggio
+   delle macchine, interruttore della luce, ricerca (compresi gli appunti di Vesper),
+   movimento ridotto e assenza di WebGL o JavaScript. Le schede dei nuovi strumenti compaiono
    solo dopo `python tools/generate_catalog.py <copia del sito>`: non eseguirlo sulla
    working copy, perché riscrive `index.html`.
    Controllare messaggi del modulo, mancata configurazione, CAPTCHA non disponibile,
