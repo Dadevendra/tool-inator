@@ -17,6 +17,8 @@ disabilitato fino alla configurazione del proprietario.
 | `Spelling-inator.html` | Input testuale, selezione di sette alfabeti, risultati e copia. |
 | `Convert-inator.html` | Conversione di grandezze e unità, ricerca e righello interattivo. |
 | `Qreator-inator.html` | Contenuto QR, forme, colori, logo, anteprima e download PNG/JPG/SVG. |
+| `Layer-inator.html` | Soggetto e livelli di un'immagine, pennello, vista esplosa ed export PNG/ZIP/PSD. |
+| `assets/layer-inator/` | Modelli U²-Net (soggetto), MiDaS (profondità) e MobileSAM (oggetti) con le relative licenze, caricati solo in modalità Foto. |
 | `index.html` | Homepage, contenitore degli strumenti e indicazione/copia del fuso locale attuale. |
 | `assets/laboratory.js` e `tool-navigation.js` | Frame conservati, Home, routing, schede interne e messaggi verificati per finestra/origine. |
 | `assets/request-form.*` e `Request-inator.html` | Modulo pubblico condiviso e relativo entry point autonomo. |
@@ -27,7 +29,7 @@ disabilitato fino alla configurazione del proprietario.
 | JavaScript di Qreator-inator | Composizione dei payload QR, personalizzazione grafica, anteprima, gestione locale del logo e generazione dei file scaricabili. |
 | API del browser | `Date`, `Intl`, DOM, clipboard, canvas, `FileReader`, `Blob` e URL object per i file scaricabili. |
 | Google Fonts | Caricamento dei font; sono presenti caratteri di ripiego. |
-| jsDelivr | Distribuisce la libreria `qr-code-styling` usata da Qreator-inator per generare i QR code. |
+| jsDelivr | Distribuisce la libreria `qr-code-styling` usata da Qreator-inator per generare i QR code e ONNX Runtime Web usato da Layer-inator. |
 
 Gli eventi degli input avviano i calcoli nel browser e aggiornano il DOM. Gli
 intervalli di calendario e il tempo effettivamente trascorso sono trattati in
@@ -50,9 +52,23 @@ descrizioni degli accenti. Le etichette regionali sono localizzate e da validare
 normalizzato in Unicode NFC per trattare nello stesso modo accenti composti e
 decomposti. Fonti e convenzioni sono in [SPELLING_LANGUAGES.md](SPELLING_LANGUAGES.md).
 
+Layer-inator esegue inferenza e calcoli in un Web Worker creato dalla pagina. Il
+motore ONNX Runtime Web è scaricato da jsDelivr a versione fissa e accettato solo
+se corrisponde agli hash SHA-384 nel codice: per aggiornarlo cambiare insieme
+versione e hash. I modelli sono script con contenuto base64, così un tag `<script>`
+li carica anche da `file://`, dove `fetch` di file locali è bloccato. Hanno pesi
+ridotti a 16 o 8 bit e si rigenerano con `tools/pack_layer_models.py`.
+Le maschere a bassa risoluzione sono riportate sui bordi reali con un filtro
+guidato; i piani derivano da una partizione ottima dell'istogramma di profondità.
+MobileSAM propone maschere da una griglia di punti sul soggetto: la divisione
+avviene solo se maschere disgiunte, ciascuna sotto l'85% dell'area, ne coprono
+insieme almeno l'85%. Altrimenti il soggetto resta intero.
+Gli alfa dei livelli sono calcolati perché la loro sovrapposizione ricomponga
+l'immagine; ai bordi del soggetto la pulizia del colore introduce piccole differenze.
+
 ## Persistenza e interfacce
 
-La preferenza del tema di Crono-inator è conservata in `localStorage` con chiave `calcdate-theme`; Spelling-inator conserva la modalità linguistica con chiave `spell-mode`. I calcolatori non inviano i dati inseriti a API applicative remote. Qreator-inator carica la libreria QR da jsDelivr, ma genera i codici nel browser e non persiste contenuti o loghi. Nell'index l'hash identifica strumento e
+La preferenza del tema di Crono-inator è conservata in `localStorage` con chiave `calcdate-theme`; Spelling-inator conserva la modalità linguistica con chiave `spell-mode`. I calcolatori non inviano i dati inseriti a API applicative remote. Qreator-inator carica la libreria QR da jsDelivr, ma genera i codici nel browser e non persiste contenuti o loghi. Layer-inator carica il motore da jsDelivr, non invia le immagini e non le conserva. Nell'index l'hash identifica strumento e
 scheda interna; gli iframe conservano gli input tornando alla Home, fino a reload
 o chiusura della pagina. Gli entry point diretti restano disponibili.
 

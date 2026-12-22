@@ -1,8 +1,10 @@
 """Optional UI regression checks. Install the pinned tools in requirements-browser.txt."""
+import base64
 import functools
 import http.server
 import json
 import threading
+import zipfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -133,6 +135,33 @@ def main():
             assert __import__('re').search(r'[^A-Za-z0-9]', generated)
             page.get_by_role('link', name='Tool-inator, homepage').click()
 
+            # Layer-inator: colour layers work offline; the missing engine is reported.
+            page.goto(f'{base}/Layer-inator.html')
+            art = page.evaluate('''() => {const c = document.createElement('canvas'); c.width = 60; c.height = 40;
+              const g = c.getContext('2d'); g.fillStyle = '#e02020'; g.fillRect(0, 0, 30, 40);
+              g.fillStyle = '#2050d0'; g.fillRect(30, 0, 20, 40); return c.toDataURL().split(',')[1]}''')
+            page.locator('#file').set_input_files({'name': 'Logo prova.png', 'mimeType': 'image/png', 'buffer': base64.b64decode(art)})
+            expect(page.locator('#error')).to_contain_text('motore di analisi non è stato scaricato')
+            page.locator('#mode').select_option('graphic')
+            expect(page.locator('#status')).to_contain_text('2 livelli · 60 × 40 px')
+            expect(page.locator('#error')).to_be_empty()
+            with page.expect_download() as download_info:
+                page.locator('#saveZip').click()
+            assert download_info.value.suggested_filename == 'logo-prova-livelli.zip'
+            with zipfile.ZipFile(download_info.value.path()) as archive:
+                assert archive.testzip() is None
+                assert archive.namelist() == ['01-colore-2050d0.png', '02-colore-e02020.png']
+            with page.expect_download() as download_info:
+                page.locator('#savePsd').click()
+            assert Path(download_info.value.path()).read_bytes()[:6] == b'8BPS\x00\x01'
+            page.locator('[data-view=exploded]').click()
+            expect(page.locator('.sheet')).to_have_count(2)
+            page.locator('#file2').set_input_files({'name': 'rotto.png', 'mimeType': 'image/png', 'buffer': b'no'})
+            expect(page.locator('#error')).to_contain_text('non è un\'immagine leggibile')
+            page.set_viewport_size({'width': 320, 'height': 812})
+            assert_width(page)
+            page.set_viewport_size({'width': 1365, 'height': 900})
+
             page.goto(f'{base}/index.html#tool=../../outside.html')
             expect(page.locator('#homeView')).to_be_visible()
             expect(page.locator('#toolView')).to_be_hidden()
@@ -185,7 +214,7 @@ def main():
             assert len(submitted) == 1 and submitted[0]['consent'] is True
             expect(page.get_by_role('link', name='Segui la richiesta su GitHub')).to_have_attribute('href', 'https://github.com/Dadevendra/tool-inator/issues/999')
             assert not errors, errors
-            print(f'PASS: Chromium {browser.version}; navigation, history, retained state, keyboard, mobile, standalone, file://, regional spelling, Qreator, Subnet, Diff, Passw embedded, request form; no JS exceptions.')
+            print(f'PASS: Chromium {browser.version}; navigation, history, retained state, keyboard, mobile, standalone, file://, regional spelling, Qreator, Subnet, Diff, Passw embedded, Layer colour layers and exports, request form; no JS exceptions.')
             browser.close()
     finally:
         server.shutdown()
