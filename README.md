@@ -1,7 +1,7 @@
 # Tool-inator
 
-Tool-inator è una raccolta di strumenti web statici. Contiene **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue, **Crono-inator**, per date, orari e durate, **Convert-inator**, per convertire oltre 40 grandezze e unità di misura, e **Qreator-inator**, per creare QR code personalizzati. Sono inclusi anche **Subnet-inator** per il calcolo delle reti IPv4, **Diff-inator** per confrontare file e testi affiancati e **Passw-inator** per generare password sicure.
-Gli strumenti HTML si aprono direttamente nel browser: niente installazione e niente server. Le elaborazioni applicative avvengono localmente, mentre Qreator-inator carica la libreria QR da jsDelivr e i font da Google Fonts.
+Tool-inator è una raccolta di strumenti web statici. Contiene **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue, **Crono-inator**, per date, orari e durate, **Convert-inator**, per convertire oltre 40 grandezze e unità di misura, e **Qreator-inator**, per creare QR code personalizzati. Sono inclusi anche **Subnet-inator** per il calcolo delle reti IPv4, **Diff-inator** per confrontare file e testi affiancati, **Passw-inator** per generare password sicure e **Layer-inator** per togliere lo sfondo e scomporre un'immagine in livelli.
+Gli strumenti HTML si aprono direttamente nel browser: niente installazione e niente server. Le elaborazioni applicative avvengono localmente, mentre Qreator-inator carica la libreria QR da jsDelivr e i font da Google Fonts, e Layer-inator carica da jsDelivr il motore di analisi.
 Gli strumenti locali sono accessibili senza cambiare pagina, con ritorno alla Home, cronologia
 Indietro/Avanti e conservazione degli input nella sessione. In fondo alla homepage si trova **Request-inator**, un canale separato dal catalogo
 per proporre nuove funzioni e segnalare problemi senza account GitHub. Non è un tool
@@ -76,6 +76,18 @@ Confronta due testi per righe, parole o caratteri, evidenziando aggiunte e rimoz
 
 Genera una o più password con lunghezza configurabile da 8 a 128 caratteri e gruppi selezionabili (minuscole, maiuscole, numeri e simboli). La selezione casuale usa `crypto.getRandomValues()` con campionamento senza bias modulo, quando disponibile. È possibile escludere caratteri ambigui e copiare singole password o l'intero gruppo. La stima di entropia è teorica e dipende dall'ampiezza dell'alfabeto e dalla lunghezza; non viene verificata rispetto a servizi esterni.
 
+## Layer-inator
+
+Toglie lo sfondo da un'immagine, isola il soggetto in primo piano e scompone il resto in livelli ordinati per distanza. L'immagine non lascia il browser.
+
+- **Foto.** Un modello riconosce il soggetto, un secondo stima la profondità. Oggetti staccati o a distanze nettamente diverse diventano livelli separati; lo sfondo è diviso in piani, da 1 a 5 o in automatico. Le zone nascoste dal soggetto sono riempite con una sfumatura.
+- **Grafica o logo.** Un livello per colore, senza modelli e senza connessione.
+- **Correzioni.** Pennello Aggiungi/Togli, estensione del soggetto, morbidezza e pulizia dei bordi.
+- **Viste.** Soggetto, livelli con visibilità singola, vista esplosa in 3D e originale.
+- **Export.** Soggetto PNG (trasparente o su tinta unita), singolo livello PNG, tutti i livelli in ZIP o in un PSD.
+
+I livelli sono una ricostruzione: un file PNG o JPG non conserva quelli usati per crearlo. Il riconoscimento può sbagliare su oggetti sottili, vetri, riflessi e scene senza un soggetto chiaro. Le immagini oltre 12 megapixel (4 sui dispositivi touch) o 4096 px per lato vengono ridotte. Al primo uso della modalità Foto si scaricano circa 40 MB; la connessione serve per il motore ONNX Runtime Web.
+
 ### Barre di avanzamento di Crono-inator
 
 In testa alla pagina, quanto è passato dell'anno in corso: percentuale a quattro
@@ -93,7 +105,7 @@ Apri `index.html` e seleziona uno strumento: si carica all'interno della raccolt
 Il logo **Tool-inator** torna al catalogo mantenendo gli input; i comandi Indietro/Avanti del
 browser funzionano anche fra le schede interne. Puoi condividere l'URL dell'index
 con lo strumento e la scheda selezionati. Un reload ricrea gli input iniziali.
-I file HTML degli strumenti restano apribili direttamente, con un link Home. `Qreator-inator.html` richiede una connessione per caricare la libreria QR e i font esterni.
+I file HTML degli strumenti restano apribili direttamente, con un link Home. `Qreator-inator.html` richiede una connessione per caricare la libreria QR e i font esterni; `Layer-inator.html` la richiede per il motore di analisi delle foto.
 Conservare la directory `assets/` accanto agli HTML, anche quando si usa `file://`.
 
 Per i pacchetti versionati, quando pubblicati nella sezione **Releases**, scaricare
@@ -192,6 +204,7 @@ ha permessi di sola lettura sui contenuti e non pubblica release.
 | `Subnet-inator.html` | Calcolo di subnet IPv4 e intervalli host. |
 | `Diff-inator.html` | Confronto affiancato di file e testi con navigazione delle differenze ed export diff. |
 | `Passw-inator.html` | Generazione locale di password casuali con Web Crypto. |
+| `Layer-inator.html` | Rimozione dello sfondo e scomposizione delle immagini in livelli, con export PNG/ZIP/PSD. |
 | `Request-inator.html` | Canale dedicato a richieste e segnalazioni, escluso dal catalogo degli strumenti. |
 | `index.html` | Homepage, contenitore degli strumenti e navigazione senza cambio pagina. |
 | `assets/` | Navigazione, modulo, stili e sola configurazione pubblica della ricezione. |
