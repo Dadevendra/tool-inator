@@ -42,7 +42,7 @@ def _card(filename: str, title: str, description: str, *, article: bool = False)
     safe_title = html.escape(title)
     safe_description = html.escape(description)
     if article:
-        # The homepage script adds the shelf device from the file name.
+        # The homepage script draws the model from the tool name.
         return f'''        <article class="card tool-card" tabindex="-1">
           <a class="card-link" data-tool href="./{safe_file}" aria-label="Apri {safe_title}"></a>
           <h3>{safe_title}</h3>

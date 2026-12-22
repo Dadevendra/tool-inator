@@ -19,7 +19,8 @@ disabilitato fino alla configurazione del proprietario.
 | `Qreator-inator.html` | Contenuto QR, forme, colori, logo, anteprima e download PNG/JPG/SVG. |
 | `Layer-inator.html` | Soggetto e livelli di un'immagine, pennello, vista esplosa ed export PNG/ZIP/PSD. |
 | `assets/layer-inator/` | Modelli U²-Net (soggetto), MiDaS (profondità) e MobileSAM (oggetti) con le relative licenze, caricati solo in modalità Foto. |
-| `index.html` | Homepage, contenitore degli strumenti e indicazione/copia del fuso locale attuale. Gli apparecchi sugli scaffali sono `<template id="rig-<nome del file>">`; uno strumento senza il proprio usa `rig-default`. |
+| `index.html` | Homepage, contenitore degli strumenti e indicazione/copia del fuso locale attuale. |
+| `assets/inator-viewer.js` | Modelli tecnici della homepage e loro disegno su canvas 2D, senza librerie. I modelli sono indicizzati per nome dello strumento; chi non ne ha uno usa `default`. |
 | `assets/laboratory.js` e `tool-navigation.js` | Frame conservati, Home, routing, schede interne e messaggi verificati per finestra/origine. |
 | `assets/request-form.*` e `Request-inator.html` | Modulo pubblico condiviso e relativo entry point autonomo. |
 | `server/request-inator/` | Worker, quote/idempotenza persistenti, triage e creazione issue; nessun deploy automatico. |

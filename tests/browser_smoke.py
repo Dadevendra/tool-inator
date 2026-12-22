@@ -38,33 +38,31 @@ def main():
             page.goto(f'{base}/index.html')
             tool_count = page.locator('.tool-card').count()
             expect(page.locator('#toolCount')).to_contain_text(f'{tool_count:02d} invenzioni attualmente disponibili')
-            # Every shelf card gets a device; search covers shelves and Vesper's crates.
-            expect(page.locator('#grid .card > .rig svg')).to_have_count(page.locator('#grid .card').count())
+            # Every project has a drawn thumbnail; search covers projects and Vesper's notes.
+            def drawn(selector):
+                return page.locator(selector).evaluate_all("""list => list.map(c =>
+                    c.width > 0 && c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(v => v))""")
+            for selector, cards in [('#grid .card > canvas', '#grid .card'), ('#extGrid canvas', '#extGrid .ext'), ('#model', '#stage')]:
+                assert drawn(selector) == [True] * page.locator(cards).count(), selector
             search = page.get_by_label('Cerca uno strumento')
             search.fill('RETE')
             expect(page.locator('.tool-card h3:visible')).to_have_text(['Subnet-inator', 'FileTrasf-inator', 'FabricIP-inator'])
+            expect(page.locator('#stageName')).to_have_text('Subnet-inator')
             search.fill('balilla')
-            expect(page.locator('#empty')).to_contain_text('Vesper può prestarti: Balilla-inator')
+            expect(page.locator('#empty')).to_contain_text('appunti di Vesper su Balilla-inator')
             search.fill('nessuno-lo-ha')
             expect(page.locator('#empty a')).to_have_attribute('href', '#requests')
             search.fill('')
-            # The lever picks a tool and offers a working link to it.
-            expect(page.locator('#machine')).to_have_class('machine puff')  # Opening spin finished.
-            page.get_by_role('button', name='Tira la leva').click()
-            pick = page.locator('#readout a')
-            expect(pick).to_contain_text('-inator')
-            name = pick.inner_text().removeprefix('Apri ')
-            expect(page.locator('#reel')).to_have_text(name.removesuffix('-inator'))
-            pick.click()
+            # The bench follows the pointed project and offers a working link to it.
+            page.locator('.tool-card', has_text='Passw-inator').hover()
+            expect(page.locator('#stageName')).to_have_text('Passw-inator')
+            expect(page.locator('#callouts')).to_contain_text('Ghiere casuali')
+            page.get_by_role('button', name='Altro progetto').click()
+            name = page.locator('#stageName').inner_text()
+            assert name != 'Passw-inator'
+            page.locator('#openModel').click()
             expect(page.locator(f'iframe[title="{name}"]')).to_be_visible()
             page.get_by_role('link', name='Tool-inator, homepage').click()
-            # The red button is a reversible blackout.
-            red = page.get_by_role('button', name='Pulsante rosso')
-            red.click()
-            expect(red).to_have_attribute('aria-pressed', 'true')
-            expect(page.locator('html')).to_have_class('blackout')
-            red.click()
-            expect(page.locator('html')).not_to_have_class('blackout')
             spelling = page.locator('.tool-card', has_text='Spelling-inator')
             spelling.click()
             expect(page).to_have_url(f'{base}/index.html#tool=Spelling-inator.html')
