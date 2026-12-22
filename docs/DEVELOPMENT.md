@@ -164,6 +164,10 @@ Per modifiche all'applicazione, aprire la pagina e verificare:
    schede interne, deep link e riapertura con input conservati, senza eccezioni JS.
    Provare anche gli HTML diretti e `file://`; un nuovo strumento pubblicato deve
    includere gli asset condivisi di navigazione e il link Home.
+   Nella homepage provare anche leva, ricerca (comprese le casse di Vesper), pulsante
+   rosso e preferenza di movimento ridotto. Le schede dei nuovi strumenti compaiono
+   solo dopo `python tools/generate_catalog.py <copia del sito>`: non eseguirlo sulla
+   working copy, perché riscrive `index.html`.
    Controllare messaggi del modulo, mancata configurazione, CAPTCHA non disponibile,
    invio valido, errori del servizio, retry senza doppioni e conferma con URL reale della PR.
 2. Modalità previste dallo strumento, caratteri speciali, input vuoto, copia dei risultati e persistenza, se presenti.

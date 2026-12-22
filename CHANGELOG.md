@@ -4,6 +4,8 @@
 
 ### Changed
 
+- Homepage ridisegnata da zero mantenendo l'idea del laboratorio. In apertura una macchina con il suffisso `-inator` fisso e il prefisso su un rullo: la leva pesca uno strumento e ne propone l'apertura. Ogni strumento locale è un apparecchio animato su uno scaffale (l'orologio segna l'ora vera, il QR porta al sito). Gli strumenti esterni arrivano dal laboratorio notturno del Dott. Vesper, oltre la collina, in casse con destinazione e nota autografa; il pulsante rosso toglie la luce al nostro laboratorio (tema scuro) e la ripristina. La ricerca copre anche gli strumenti di Vesper. Rimossi marquee, striscia dei numeri, filtri per categoria e scheda tecnica modale. Link, navigazione incorporata, fuso orario e modulo richieste invariati.
+- `tools/generate_catalog.py` genera le schede nel nuovo formato e non aggiorna più la striscia dei numeri, rimossa.
 - Homepage riallineata al mockup approvato: topbar fissa con navigazione, hero TOOL/INATOR con schema tecnico animato e striscia dei numeri, ricerca e filtri per categoria, schede tecniche su carta con nastro e codice a barre, scheda tecnica modale (violino per gli strumenti di Vesper), sezione del Dott. Vesper con timbro, segnale, bolle e schede tratteggiate inclinate, Request-inator con titolo e lista del mockup e footer blueprint. Link, navigazione incorporata, fuso orario e modulo richieste invariati.
 
 - Overhaul grafico della homepage in chiave blueprint da laboratorio: carta millimetrata su blu inchiostro, marquee, schede tecniche per gli strumenti locali e sezione External-Inator come laboratorio del Dott. Vesper (viola/verde acido, foto d'archivio in bianco e nero, destinazione esterna dichiarata sulle schede). Contenuti, link e Request-inator invariati.
