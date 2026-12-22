@@ -18,7 +18,7 @@ disabilitato fino alla configurazione del proprietario.
 | `Convert-inator.html` | Conversione di grandezze e unità, ricerca e righello interattivo. |
 | `Qreator-inator.html` | Contenuto QR, forme, colori, logo, anteprima e download PNG/JPG/SVG. |
 | `Layer-inator.html` | Soggetto e livelli di un'immagine, pennello, vista esplosa ed export PNG/ZIP/PSD. |
-| `assets/layer-inator/` | Modelli U²-Net (soggetto) e MiDaS (profondità) con le relative licenze, caricati solo in modalità Foto. |
+| `assets/layer-inator/` | Modelli U²-Net (soggetto), MiDaS (profondità) e MobileSAM (oggetti) con le relative licenze, caricati solo in modalità Foto. |
 | `index.html` | Homepage, contenitore degli strumenti e indicazione/copia del fuso locale attuale. |
 | `assets/laboratory.js` e `tool-navigation.js` | Frame conservati, Home, routing, schede interne e messaggi verificati per finestra/origine. |
 | `assets/request-form.*` e `Request-inator.html` | Modulo pubblico condiviso e relativo entry point autonomo. |
@@ -60,6 +60,9 @@ li carica anche da `file://`, dove `fetch` di file locali è bloccato. Hanno pes
 ridotti a 16 o 8 bit e si rigenerano con `tools/pack_layer_models.py`.
 Le maschere a bassa risoluzione sono riportate sui bordi reali con un filtro
 guidato; i piani derivano da una partizione ottima dell'istogramma di profondità.
+MobileSAM propone maschere da una griglia di punti sul soggetto: la divisione
+avviene solo se maschere disgiunte, ciascuna sotto l'85% dell'area, ne coprono
+insieme almeno l'85%. Altrimenti il soggetto resta intero.
 Gli alfa dei livelli sono calcolati perché la loro sovrapposizione ricomponga
 l'immagine; ai bordi del soggetto la pulizia del colore introduce piccole differenze.
 

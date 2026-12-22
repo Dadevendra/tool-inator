@@ -48,7 +48,7 @@ input[type=range]{accent-color:var(--cyan);width:100%;margin:0;min-height:22px}i
   <div class="drop">
     <label class="file-button">Scegli un'immagine<input type="file" id="file" accept="image/*"></label>
     <p>Oppure trascinala qui, o incollala con Ctrl + V. PNG, JPG, WebP e gli altri formati letti dal browser.</p>
-    <p>Al primo uso si scaricano circa 40 MB, tra motore e modelli di analisi.</p>
+    <p>Al primo uso si scaricano circa 60 MB, tra motore e modelli di analisi.</p>
   </div>
 </section>
 <div class="error" id="error" role="alert"></div>
@@ -68,8 +68,9 @@ input[type=range]{accent-color:var(--cyan);width:100%;margin:0;min-height:22px}i
     <div class="bar" id="subjectTools">
       <button type="button" class="secondary" data-brush="add" aria-pressed="false">＋ Aggiungi</button>
       <button type="button" class="secondary" data-brush="remove" aria-pressed="false">－ Togli</button>
+      <button type="button" class="secondary" data-brush="pick" aria-pressed="false">Stacca oggetto</button>
       <label class="inline">Pennello <input type="range" id="brushSize" min="4" max="160" value="40"></label>
-      <button type="button" class="secondary" id="undo" disabled>Annulla tratto</button>
+      <button type="button" class="secondary" id="undo" disabled>Annulla modifica</button>
       <span class="grow"></span>
       <label class="inline"><input type="checkbox" id="useColor"> Sfondo a tinta unita</label>
       <input type="color" id="color" value="#ffffff" aria-label="Colore dello sfondo" class="inline" style="width:38px;height:30px;padding:2px">
@@ -79,6 +80,7 @@ input[type=range]{accent-color:var(--cyan);width:100%;margin:0;min-height:22px}i
       <label class="inline">Rotazione <input type="range" id="spin" min="-80" max="80" value="-32"></label>
       <label class="inline">Inclinazione <input type="range" id="tilt" min="0" max="80" value="52"></label>
     </div>
+    <p class="status" id="hint" hidden style="margin:0 2px 10px">Clicca un oggetto per portarlo su un livello suo, anche se è nello sfondo. I colori mostrano i livelli attuali.</p>
     <div class="stage" id="stage">
       <canvas class="view" id="view" role="img" aria-label="Anteprima del risultato"></canvas>
       <div class="scene" id="scene" hidden><div class="pile" id="pile"></div></div>
@@ -91,7 +93,7 @@ input[type=range]{accent-color:var(--cyan);width:100%;margin:0;min-height:22px}i
     <section class="panel"><h2>Analisi</h2>
       <label class="field"><b>Tipo di immagine</b><select id="mode"><option value="photo">Foto: soggetto e profondità</option><option value="graphic">Grafica o logo: un livello per colore</option></select></label>
       <div id="photoOptions">
-        <label class="field"><b>Soggetto</b><select id="split"><option value="1">Separa oggetti e distanze diverse</option><option value="0">Tieni tutto in un solo livello</option></select></label>
+        <label class="field"><b>Soggetto</b><select id="split"><option value="1">Separa gli oggetti che lo compongono</option><option value="0">Tieni tutto in un solo livello</option></select></label>
         <label class="field"><b>Piani dello sfondo</b><select id="planes"><option value="0">Automatico</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
         <label class="field"><b>Estensione del soggetto</b><input type="range" id="extent" min="-40" max="40" value="0"></label>
         <label class="field"><b>Morbidezza del bordo</b><input type="range" id="soft" min="5" max="100" value="45"></label>
@@ -108,7 +110,7 @@ input[type=range]{accent-color:var(--cyan);width:100%;margin:0;min-height:22px}i
     </div></section>
   </div>
 </div>
-<p class="footer">I livelli sono una ricostruzione: una foto o un PNG non conservano quelli usati per crearli. La distanza è stimata e può sbagliare su riflessi, vetri e dettagli sottili. Dietro al soggetto lo sfondo è riempito con una sfumatura, non con dettagli inventati. Modelli <a href="https://github.com/xuebinqin/U-2-Net">U²-Net</a> (Apache 2.0) e <a href="https://github.com/isl-org/MiDaS">MiDaS</a> (MIT), motore <a href="https://github.com/microsoft/onnxruntime">ONNX Runtime Web</a> (MIT).</p>
+<p class="footer">I livelli sono una ricostruzione: una foto o un PNG non conservano quelli usati per crearli. La distanza è stimata e può sbagliare su riflessi, vetri e dettagli sottili. Dietro al soggetto lo sfondo è riempito con una sfumatura, non con dettagli inventati; un oggetto coperto da un altro resta incompleto. Modelli <a href="https://github.com/xuebinqin/U-2-Net">U²-Net</a> (Apache 2.0), <a href="https://github.com/isl-org/MiDaS">MiDaS</a> (MIT) e <a href="https://github.com/ChaoningZhang/MobileSAM">MobileSAM</a> (Apache 2.0), motore <a href="https://github.com/microsoft/onnxruntime">ONNX Runtime Web</a> (MIT).</p>
 </main>
 <script>
 /* Eseguito in un Web Worker: inferenza e calcolo dei livelli, senza accesso alla pagina. */
@@ -197,10 +199,56 @@ async function infer(name,size,scaleByMax){
  return result;
 }
 function setImage({buffer,W,H}){
+ img?.embedding?.dispose?.();
  const px=new Uint8ClampedArray(buffer),scale=Math.min(1,WORK/Math.max(W,H)),w=Math.max(1,Math.round(W*scale)),h=Math.max(1,Math.round(H*scale));
  let opaque=true;for(let i=3;i<px.length;i+=4)if(px[i]<255){opaque=false;break}
  const ch=[0,1,2].map(k=>{const f=new Float32Array(W*H);for(let i=0,j=k,a=3-k;i<f.length;i++,j+=4){const t=px[j+a]/255;f[i]=(px[j]*t+255*(1-t))/255}return resize(f,W,H,w,h)});
  img={px,W,H,w,h,ch,opaque,raw:null,depth:null};
+}
+// Segment Anything: l'immagine si codifica una volta, poi ogni punto propone quattro maschere.
+async function encode(){
+ if(img.embedding)return;const k=1024/Math.max(img.w,img.h),w=Math.max(1,Math.round(img.w*k)),h=Math.max(1,Math.round(img.h*k)),data=new Float32Array(w*h*3);
+ img.ch.forEach((c,n)=>{const q=resize(c,img.w,img.h,w,h);for(let i=0;i<q.length;i++)data[i*3+n]=q[i]*255});
+ const s=sessions.encoder,out=await s.run({[s.inputNames[0]]:new ort.Tensor('float32',data,[h,w,3])});
+ img.embedding=out[s.outputNames[0]];img.sam={w,h,gw:Math.max(1,Math.round(w/4)),gh:Math.max(1,Math.round(h/4))};
+}
+async function masksAt(x,y){
+ const {w,h,gw,gh}=img.sam,T=(d,n)=>new ort.Tensor('float32',Float32Array.from(d),n),s=sessions.decoder;
+ const out=await s.run({image_embeddings:img.embedding,point_coords:T([x*w,y*h,0,0],[1,2,2]),point_labels:T([1,-1],[1,2]),mask_input:T(new Float32Array(65536),[1,1,256,256]),has_mask_input:T([0],[1])});
+ const m=out[s.outputNames[0]].data,q=out[s.outputNames[1]].data,list=[];
+ for(let k=0;k<4;k++){const logit=new Float32Array(gw*gh);let area=0,hi=0,lo=0;for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const v=m[k*65536+y*256+x];logit[y*gw+x]=v;if(v>0)area++;if(v>1)hi++;if(v>-1)lo++}
+  list.push({logit,area,quality:q[k],stable:hi/Math.max(1,lo)})}
+ for(const k in out)out[k].dispose?.();return list;
+}
+async function findObjects(){
+ if(img.objects)return;await encode();const {gw,gh}=img.sam,a=resize(img.rawWork,img.w,img.h,gw,gh);let n=0;for(const v of a)if(v>.5)n++;
+ img.objects=[];if(n<60)return;const found=[],partial=m=>m.area<n*.85;
+ // Griglia rada, poi una fitta solo dove nessun oggetto parziale spiega ancora il punto.
+ for(const [pass,points] of [14,36].entries()){if(pass&&!found.some(partial))break;const step=Math.max(4,Math.round(Math.sqrt(n/points)));
+  for(let y=step>>1;y<gh;y+=step)for(let x=step>>1;x<gw;x+=step){const i=y*gw+x;if(a[i]<=.5||pass&&found.some(m=>partial(m)&&m.logit[i]>0))continue;
+   for(const m of await masksAt((x+.5)/gw,(y+.5)/gh))if(m.quality>.85&&m.stable>.85&&m.area>n*.03)found.push(m)}}
+ found.sort((p,q)=>q.quality+q.stable-p.quality-p.stable);
+ for(const m of found){const same=img.objects.some(k=>{let i=0,u=0;for(let j=0;j<k.logit.length;j++){const p=k.logit[j]>0,q=m.logit[j]>0;if(p&&q)i++;if(p||q)u++}return i>u*.75});if(!same)img.objects.push(m)}
+}
+async function findPick(p){
+ const key=p.x+','+p.y;img.picks||=new Map();if(img.picks.has(key))return;await encode();
+ // Fra le maschere affidabili sotto il punto sceglie la più ampia che non sia l'intera scena.
+ const all=await masksAt(p.x,p.y),{gw,gh}=img.sam,{w,h}=img,a=resize(img.rawWork,w,h,gw,gh);let n=0;for(const v of a)if(v>.5)n++;
+ const inside=a[Math.min(gh-1,p.y*gh|0)*gw+Math.min(gw-1,p.x*gw|0)]>.5,limit=inside?n*.85:gw*gh*.5;
+ const good=all.filter(m=>m.area&&m.area<limit&&m.quality>.8&&m.stable>.8).sort((x,y)=>y.area-x.area);
+ const m=good[0]||all.filter(m=>m.area&&m.area<gw*gh*.8).sort((x,y)=>y.quality-x.quality)[0];if(!m){img.picks.set(key,null);return}
+ const up=resize(m.logit,gw,gh,w,h),soft=applyGuide(img.fine(up.map(v=>1/(1+Math.exp(-v)))),img.ch);
+ img.picks.set(key,soft.map(v=>clamp01((v-.5)*2.2+.5)));
+}
+// Un soggetto si divide solo se pochi oggetti interi, disgiunti, lo coprono quasi tutto.
+// Così tazza e piattino si separano, mentre un animale o una moto restano interi.
+function tile(member,total){
+ const {gw,gh}=img.sam,{w,h}=img,at=i=>Math.min(h-1,((i/gw|0)+.5)*h/gh|0)*w+Math.min(w-1,(i%gw+.5)*w/gw|0),inside=new Uint8Array(gw*gh);let n=0;
+ for(let i=0;i<inside.length;i++)if(member[at(i)]){inside[i]=1;n++}
+ if(n<60)return null;const used=new Uint8Array(gw*gh),chosen=[];let covered=0;
+ const options=img.objects.map(m=>{let k=0;for(let i=0;i<inside.length;i++)if(inside[i]&&m.logit[i]>0)k++;return {m,k}}).filter(({m,k})=>k>n*.04&&k<n*.85&&k>m.area*.85).sort((a,b)=>b.k-a.k);
+ for(const {m,k} of options){let hit=0;for(let i=0;i<inside.length;i++)if(inside[i]&&used[i]&&m.logit[i]>0)hit++;if(hit>k*.1)continue;chosen.push(m);for(let i=0;i<inside.length;i++)if(inside[i]&&!used[i]&&m.logit[i]>0){used[i]=1;covered++}}
+ return chosen.length>1&&covered>n*.85?chosen.map(m=>resize(m.logit,gw,gh,w,h)):null;
 }
 async function analyse(needDepth){
  const {w,h}=img;
@@ -219,7 +267,7 @@ async function analyse(needDepth){
 function editMap(strokes){
  if(!strokes.length)return null;
  const {w,h}=img,e=new Float32Array(w*h),L=Math.max(w,h);
- for(const s of strokes){const r=Math.max(1,s.r*L),f=Math.max(1,r*.25),v=s.add?1:-1,cover=new Float32Array(w*h),pts=s.points.map(p=>[p[0]*w,p[1]*h]);
+ for(const s of strokes){if(s.pick)continue;const r=Math.max(1,s.r*L),f=Math.max(1,r*.25),v=s.add?1:-1,cover=new Float32Array(w*h),pts=s.points.map(p=>[p[0]*w,p[1]*h]);
   for(let i=0;i<pts.length;i++){const [ax,ay]=pts[Math.max(0,i-1)],[bx,by]=pts[i],dx=bx-ax,dy=by-ay,len=dx*dx+dy*dy;
    for(let y=Math.max(0,Math.floor(Math.min(ay,by)-r-1));y<=Math.min(h-1,Math.ceil(Math.max(ay,by)+r+1));y++)for(let x=Math.max(0,Math.floor(Math.min(ax,bx)-r-1));x<=Math.min(w-1,Math.ceil(Math.max(ax,bx)+r+1));x++){
     const t=len?clamp01(((x+.5-ax)*dx+(y+.5-ay)*dy)/len):0,d=Math.hypot(x+.5-ax-t*dx,y+.5-ay-t*dy),c=clamp01((r-d)/f+.5);if(c>cover[y*w+x])cover[y*w+x]=c}}
@@ -258,8 +306,11 @@ function crop(name,kind,alpha,color){
 }
 const original=(y,out,o,x0,w)=>{const s=(y*img.W+x0)*4;out.set(img.px.subarray(s,s+w*4),o)};
 
+// Gli oggetti staccati entrano nel soggetto, ma il pennello ha sempre l'ultima parola.
+function mergePicks(edit,picks){if(!picks.length)return edit;const e=edit||new Float32Array(img.w*img.h);for(let i=0;i<e.length;i++){let m=0;for(const k of picks)if(k[i]>m)m=k[i];if(m>e[i]&&e[i]>=0)e[i]=m;else if(e[i]<0)e[i]+=m*(1+e[i])}return e}
 function photo(p,strokes,withDepth){
- const {w,h,W,H,px,ch}=img,N=w*h,centre=.5-p.extent/100,gain=100/p.soft,tone=v=>clamp01((v-centre)*gain+.5),edit=editMap(strokes);
+ const picks=withDepth?strokes.filter(s=>s.pick).map(s=>img.picks.get(s.x+','+s.y)).filter(Boolean):[];
+ const {w,h,W,H,px,ch}=img,N=w*h,centre=.5-p.extent/100,gain=100/p.soft,tone=v=>clamp01((v-centre)*gain+.5),edit=mergePicks(editMap(strokes),picks);
  const apply=(a,e)=>e>0?Math.max(a,e):Math.min(a,1+e),small=new Float32Array(N);
  for(let i=0;i<N;i++){small[i]=tone(img.rawWork[i]);if(edit)small[i]=apply(small[i],edit[i])}
  const alpha=new Uint8Array(W*H),coef=img.raw.map(c=>rows(c,w,h,W,H)),er=edit&&rows(edit,w,h,W,H);
@@ -275,14 +326,20 @@ function photo(p,strokes,withDepth){
  let parts=new Int32Array(N),partCount=1,planes=new Int32Array(N),planeCount=1;
  if(withDepth){
   const d=img.depth;
-  if(p.split&&area>.001){
-   const found=objects(small,w,h);let next=0;const near=ni?pull([d],inside,w,h)[0]:d,groups=[];
-   for(let id=1;id<=found.count;id++){const mask=new Uint8Array(N);let n=0,sum=0;for(let i=0;i<N;i++)if(found.lab[i]===id&&small[i]>.5){mask[i]=1;n++;sum+=near[i]}
-    const cut=jenks(near,mask,2),t=cut[1].cuts[0];let a=0,sa=0;for(let i=0;i<N;i++)if(mask[i]&&near[i]>=t){a++;sa+=near[i]}
-    const ma=sa/Math.max(1,a),mb=(sum-sa)/Math.max(1,n-a);
-    if(cut[1].fit>.78&&a>n*.06&&n-a>n*.06&&ma-mb>.17)groups.push({id,t,side:1,z:ma},{id,t,side:0,z:mb});else groups.push({id,t:-1,side:1,z:sum/Math.max(1,n)})}
-   groups.sort((a,b)=>b.z-a.z);
-   if(groups.length){partCount=groups.length;for(let i=0;i<N;i++){next=groups.findIndex(g=>g.id===found.lab[i]&&(near[i]>=g.t?1:0)===g.side);parts[i]=Math.max(0,next)}}
+  if(area>.0005&&(p.split||picks.length)){
+   const near=ni?pull([d],inside,w,h)[0]:d,found=p.split?objects(small,w,h):{lab:new Int32Array(N).fill(1),count:1};let next=1;
+   if(!found.count)parts.fill(0);
+   for(let id=1;id<=found.count;id++){
+    const member=new Uint8Array(N);let n=0;for(let i=0;i<N;i++)if(found.lab[i]===id&&small[i]>.5){member[i]=1;n++}
+    const maps=p.split?tile(member,n):null;
+    for(let i=0;i<N;i++)if(found.lab[i]===id){let k=0;if(maps)for(let j=1;j<maps.length;j++)if(maps[j][i]>maps[k][i])k=j;parts[i]=next+k}
+    next+=maps?maps.length:1;
+   }
+   for(const m of picks){for(let i=0;i<N;i++)if(m[i]>.5)parts[i]=next;next++}
+   // Ordina per vicinanza; un livello rimasto senza pixel sparisce.
+   const stat=Array.from({length:next},()=>[0,0]);for(let i=0;i<N;i++)if(small[i]>.5){stat[parts[i]][0]++;stat[parts[i]][1]+=near[i]}
+   const order=stat.map((_,k)=>k).filter(k=>stat[k][0]>0).sort((a,b)=>stat[b][1]/stat[b][0]-stat[a][1]/stat[a][0]),rank=new Map(order.map((k,i)=>[k,i]));
+   partCount=Math.max(1,order.length);for(let i=0;i<N;i++)parts[i]=rank.get(parts[i])||0;
   }
   // La profondità accanto al soggetto è contaminata: la si ricostruisce dallo sfondo certo.
   const pad=box(small,w,h,rim*3),sure=new Float32Array(N);let ns=0;for(let i=0;i<N;i++)if(pad[i]<.02){sure[i]=1;ns++}
@@ -327,7 +384,7 @@ const handlers={
  image(m){setImage(m)},
  engine({js,mjs,wasm}){const url=t=>URL.createObjectURL(new Blob([t],{type:'text/javascript'}));importScripts(url(js));ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths={mjs:url(mjs)};ort.env.wasm.wasmBinary=wasm;ort.env.logLevel='error'},
  async model({name,base64}){const s=atob(base64),b=new Uint8Array(s.length);for(let i=0;i<b.length;i++)b[i]=s.charCodeAt(i);sessions[name]=await ort.InferenceSession.create(b,{executionProviders:['wasm'],logSeverityLevel:3})},
- async run({mode,params,strokes,depth}){if(mode==='graphic')return graphic(params);await analyse(depth);return photo(params,strokes,depth)}
+ async run({mode,params,strokes,depth}){if(mode==='graphic')return graphic(params);await analyse(depth);if(depth){if(params.split)await findObjects();for(const s of strokes)if(s.pick)await findPick(s)}return photo(params,strokes,depth)}
 };
 let chain=Promise.resolve();
 onmessage=({data})=>{chain=chain.then(async()=>{try{const result=await handlers[data.type](data);postMessage({id:data.id,result},result?.layers?.map(l=>l.data)||[])}catch(e){postMessage({id:data.id,error:String(e?.message||e)})}})};
@@ -373,12 +430,15 @@ async function update(){
 async function step(){
  const token=state.token,mode=$('mode').value,{width:W,height:H}=state.source;
  if(state.sent!==token){const d=state.source.getContext('2d').getImageData(0,0,W,H);await call('image',{buffer:d.data.buffer,W,H},[d.data.buffer]);state.sent=token}
- const run=async depth=>{const r=await call('run',{mode,params:params(),strokes:state.strokes,depth});if(token===state.token)show(r,mode,depth)};
+ const run=async(depth,extra)=>{const r=await call('run',{mode,params:{...params(),...extra},strokes:state.strokes,depth});if(token===state.token)show(r,mode,depth&&!extra)};
  if(mode==='graphic'){say('Separo i colori…');await run(false)}
  else{
   await engine();await model('subject','Carico il modello del soggetto…');
-  if(state.depthFor!==token){say('Cerco il soggetto…');await run(false);if(token!==state.token||state.dirty)return;await model('depth','Soggetto pronto. Carico il modello di profondità…')}
-  say('Calcolo i livelli…');await run(true);if(token===state.token)state.depthFor=token;
+  if(state.depthFor!==token){say('Cerco il soggetto…');await run(false);if(token!==state.token||state.dirty)return;}
+  await model('depth','Soggetto pronto. Carico il modello di profondità…');
+  if(state.depthFor!==token&&params().split){await run(true,{split:0});if(token!==state.token||state.dirty)return}
+  if(params().split||state.strokes.some(s=>s.pick)){await model('encoder','Carico il modello degli oggetti…');await model('decoder','Carico il modello degli oggetti…')}
+  say(params().split?'Riconosco gli oggetti che compongono il soggetto…':'Calcolo i livelli…');await run(true);if(token===state.token)state.depthFor=token;
  }
 }
 function show(result,mode,depth){
@@ -408,14 +468,15 @@ function draw(live){
  const src=state.source;if(!src)return;const v=state.view,exploded=v==='exploded';
  $('scene').hidden=!exploded;$('view').hidden=exploded;$('explodedTools').hidden=!exploded;$('subjectTools').hidden=v!=='subject';
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
- $('view').classList.toggle('brush',!!state.brush&&v==='subject');$('undo').disabled=!state.strokes.length;
+ $('view').classList.toggle('brush',!!state.brush&&v==='subject');$('undo').disabled=!state.strokes.length;$('hint').hidden=v!=='subject'||state.brush!=='pick';
  if(exploded)return explode();
  const c=$('view'),k=Math.min(1,1400/Math.max(src.width,src.height)),w=Math.round(src.width*k),h=Math.round(src.height*k);if(c.width!==w||c.height!==h){c.width=w;c.height=h}
  const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.scale(w/src.width,h/src.height);
  const paint=ls=>[...ls].reverse().forEach(l=>g.drawImage(l.canvas,l.x,l.y));
  if(v==='original')g.drawImage(src,0,0);
  else if(v==='layers')paint(visible());
- else{if(state.brush){g.globalAlpha=.3;g.drawImage(src,0,0);g.globalAlpha=1}else if(colour()){g.fillStyle=colour();g.fillRect(0,0,src.width,src.height)}paint(subjects());
+ else{if(state.brush){g.globalAlpha=.3;g.drawImage(src,0,0);g.globalAlpha=1}else if(colour()){g.fillStyle=colour();g.fillRect(0,0,src.width,src.height)}if(state.brush==='pick'){const tint=canvas(w,h),t=tint.getContext('2d');[...subjects()].reverse().forEach((l,i)=>{t.globalCompositeOperation='copy';t.setTransform(w/src.width,0,0,h/src.height,0,0);t.drawImage(l.canvas,l.x,l.y);t.setTransform(1,0,0,1,0,0);t.globalCompositeOperation='source-atop';t.globalAlpha=.4;t.fillStyle=`hsl(${(170+i*137)%360} 90% 60%)`;t.fillRect(0,0,w,h);t.globalAlpha=1;g.setTransform(1,0,0,1,0,0);g.drawImage(tint,0,0)});return}
+  paint(subjects());
   if(live){const L=Math.max(src.width,src.height);g.globalAlpha=.55;g.strokeStyle=live.add?'#66e4dc':'#ff8f9b';g.lineWidth=live.r*2*L;g.lineCap=g.lineJoin='round';g.beginPath();live.points.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x*src.width,y*src.height));if(live.points.length===1)g.lineTo(live.points[0][0]*src.width+.01,live.points[0][1]*src.height);g.stroke();g.globalAlpha=1}}
 }
 function explode(){
@@ -492,7 +553,8 @@ for(const id of ['extent','soft','clean','fill','colors'])$(id).onchange=update;
 $('useColor').onchange=()=>draw();$('color').oninput=()=>{$('useColor').checked=true;draw()};
 for(const id of ['gap','spin','tilt'])$(id).oninput=pose;
 let stroke=null;const point=e=>{const r=$('view').getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
-$('view').onpointerdown=e=>{if(!state.brush||state.view!=='subject'||e.button)return;$('view').setPointerCapture(e.pointerId);const r=$('view').getBoundingClientRect();stroke={add:state.brush==='add',r:$('brushSize').value/2/Math.max(r.width,r.height),points:[point(e)]};draw(stroke)};
+$('view').onpointerdown=e=>{if(!state.brush||state.view!=='subject'||e.button)return;if(state.brush==='pick'){const [x,y]=point(e);state.strokes=[...state.strokes,{pick:true,x,y}];state.hidden.clear();draw();update();return}
+ $('view').setPointerCapture(e.pointerId);const r=$('view').getBoundingClientRect();stroke={add:state.brush==='add',r:$('brushSize').value/2/Math.max(r.width,r.height),points:[point(e)]};draw(stroke)};
 $('view').onpointermove=e=>{if(stroke){stroke.points.push(point(e));draw(stroke)}};
 $('view').onpointerup=$('view').onpointercancel=e=>{if(!stroke)return;if(e.type==='pointerup')state.strokes=[...state.strokes,stroke];const done=stroke;stroke=null;draw(e.type==='pointerup'?done:null);update()};
 let grab=null;$('scene').onpointerdown=e=>{grab=[e.clientX,e.clientY,+$('spin').value,+$('tilt').value];$('scene').setPointerCapture(e.pointerId)};

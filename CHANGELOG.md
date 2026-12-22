@@ -18,7 +18,7 @@
 
 ### Added
 
-- Aggiunto Layer-inator: rimozione dello sfondo, soggetto in primo piano e scomposizione in livelli per profondità (foto) o per colore (grafica), con pennello di correzione, vista esplosa ed export PNG, ZIP e PSD. I modelli U²-Net e MiDaS sono in `assets/layer-inator/` (circa 26 MB); `tools/pack_layer_models.py` li rigenera dagli originali.
+- Aggiunto Layer-inator: rimozione dello sfondo, soggetto in primo piano separazione degli oggetti che lo compongono e scomposizione in livelli per profondità (foto) o per colore (grafica), con pennello di correzione, vista esplosa ed export PNG, ZIP e PSD. I modelli U²-Net, MiDaS e MobileSAM sono in `assets/layer-inator/` (circa 46 MB); `tools/pack_layer_models.py` li rigenera dagli originali.
 - Aggiunti Subnet-inator per il calcolo IPv4/CIDR, Diff-inator per confrontare testi e Passw-inator per generare password con Web Crypto. I tre strumenti sono autonomi, lavorano localmente e sono integrati nel catalogo della homepage.
 - Aggiunto Qreator-inator per creare QR code personalizzati per link, testo, Wi-Fi, email, telefono e WhatsApp, con colori, logo ed export PNG/JPG/SVG.
 - Homepage riordinata con Spelling-inator sempre al primo posto e strumenti online prima dei collegamenti GitHub; il contatore ora viene calcolato automaticamente dalle schede presenti.

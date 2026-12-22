@@ -80,13 +80,13 @@ Genera una o più password con lunghezza configurabile da 8 a 128 caratteri e gr
 
 Toglie lo sfondo da un'immagine, isola il soggetto in primo piano e scompone il resto in livelli ordinati per distanza. L'immagine non lascia il browser.
 
-- **Foto.** Un modello riconosce il soggetto, un secondo stima la profondità. Oggetti staccati o a distanze nettamente diverse diventano livelli separati; lo sfondo è diviso in piani, da 1 a 5 o in automatico. Le zone nascoste dal soggetto sono riempite con una sfumatura.
+- **Foto.** Un modello riconosce il soggetto, un secondo stima la profondità e un terzo riconosce gli oggetti. Il soggetto è diviso solo quando è composto da più oggetti interi (tazza, piattino e cucchiaino); un animale o un veicolo resta un livello unico. Lo sfondo è diviso in piani, da 1 a 5 o in automatico. Le zone nascoste dal soggetto sono riempite con una sfumatura.
 - **Grafica o logo.** Un livello per colore, senza modelli e senza connessione.
-- **Correzioni.** Pennello Aggiungi/Togli, estensione del soggetto, morbidezza e pulizia dei bordi.
+- **Correzioni.** Stacca oggetto porta su un livello suo l'elemento cliccato, anche nello sfondo. Pennello Aggiungi/Togli, estensione del soggetto, morbidezza e pulizia dei bordi.
 - **Viste.** Soggetto, livelli con visibilità singola, vista esplosa in 3D e originale.
 - **Export.** Soggetto PNG (trasparente o su tinta unita), singolo livello PNG, tutti i livelli in ZIP o in un PSD.
 
-I livelli sono una ricostruzione: un file PNG o JPG non conserva quelli usati per crearlo. Il riconoscimento può sbagliare su oggetti sottili, vetri, riflessi e scene senza un soggetto chiaro. Le immagini oltre 12 megapixel (4 sui dispositivi touch) o 4096 px per lato vengono ridotte. Al primo uso della modalità Foto si scaricano circa 40 MB; la connessione serve per il motore ONNX Runtime Web.
+I livelli sono una ricostruzione: un file PNG o JPG non conserva quelli usati per crearlo. Un oggetto coperto da un altro resta con la parte nascosta mancante. Il riconoscimento può sbagliare su oggetti sottili, vetri, riflessi e scene senza un soggetto chiaro. Le immagini oltre 12 megapixel (4 sui dispositivi touch) o 4096 px per lato vengono ridotte. Al primo uso della modalità Foto si scaricano circa 60 MB; la connessione serve per il motore ONNX Runtime Web.
 
 ### Barre di avanzamento di Crono-inator
 
