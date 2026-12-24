@@ -15,6 +15,7 @@ dispositivo: i dati inseriti negli strumenti non vengono inviati.
 | [Passw-inator](#passw-inator) | Password casuali. |
 | [Layer-inator](#layer-inator) | Sfondo rimosso e immagini divise in livelli. |
 | [Valut-inator](#valut-inator) | Valute di oggi e del passato, con l'inflazione. |
+| [Cert-inator](#cert-inator) | Certificati digitali, chiavi e richieste CSR. |
 
 La homepage raccoglie anche gli appunti del Dott. Vesper: quattro strumenti che hanno un
 repository proprio e non fanno parte di questi file.
@@ -107,6 +108,18 @@ Converte un importo fra 34 valute in uso e 21 sostituite dall'euro (lira, marco,
 - **Prezzi.** Media annua dei prezzi al consumo della [Banca Mondiale](https://data.worldbank.org/indicator/FP.CPI.TOTL) (CC BY 4.0), dal 1960 o dal primo anno disponibile, completata per gli Stati Uniti con il CPI-U del BLS. Per l'euro valgono i prezzi italiani. «Oggi» usa i prezzi dell'ultimo anno completo, il 2025.
 - **Cambi.** Per le valute del passato, i tassi fissi ufficiali con l'euro. Per le altre, quelli del giorno scaricati da jsDelivr: parte solo la richiesta dell'elenco, mai l'importo.
 - **Limiti.** I valori sono indicativi. Il passaggio fra due valute avviene ai cambi di oggi, non a quelli dell'epoca. Le valute ridenominate partono dal primo anno dell'unità attuale. Per affitti, TFR e adeguamenti di legge fanno fede i coefficienti Istat.
+
+## Cert-inator
+
+Legge, verifica, crea e converte certificati X.509. Si incollano o si aprono sul banco certificati, chiavi, CSR, CRL e risposte OCSP, in PEM, DER, PFX o P7B, anche protetti da password; chi è sul banco vale per tutte le schede. Chiavi e password non lasciano la pagina e chiudendola spariscono.
+
+- **Leggi.** Dati, scadenza, difetti, estensioni, impronte, testo completo e struttura ASN.1; rapporto PDF, dati JSON ed elenco per Excel.
+- **Verifica.** Costruisce la catena e controlla firme, date, vincoli delle CA, nome del server, uso e revoca, a oggi o a un'altra data. Dice che cosa non ha potuto controllare.
+- **Crea.** Certificati autofirmati o firmati da una propria CA, richieste CSR, chiavi RSA, ECDSA ed Ed25519; rinnovo che conserva ciò che non si cambia; una CA completa con i certificati per la rete interna, in uno ZIP.
+- **Converti.** PEM, DER, catena, P7B, PFX (anche con la vecchia cifratura 3DES), PKCS#8, PKCS#1 e SEC1.
+- **Confronta e Revoca.** Certificato e chiave vanno insieme? Che cosa cambia fra due certificati? Creazione e aggiornamento di CRL, richieste OCSP.
+
+Una pagina web non può collegarsi a un server per leggerne il certificato, scaricare CRL e risposte OCSP o vedere le CA fidate del sistema: questi file si scaricano a parte, con i comandi che lo strumento indica, e si mettono sul banco. I keystore Java JKS vanno prima convertiti in PKCS#12. Per le chiavi di una CA in produzione resta preferibile un HSM o un computer scollegato dalla rete.
 
 ## Request-inator
 
