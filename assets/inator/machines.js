@@ -1,6 +1,8 @@
 /* Le macchine delle schede. Chiave = nome dello strumento, senza -inator; ogni altro nome riceve `prototype`.
    Ogni macchina restituisce {root, tick(t, dt), poke(), paint()}: root poggia su y = 0 e guarda verso +z;
-   `ex` è lo spostamento di un pezzo quando la macchina è smontata. */
+   `ex` è lo spostamento da cui un pezzo arriva al suo posto. `view` è il punto da cui è stato disegnato il progetto:
+   angoli, centro del foglio e quante unità stanno nella sua larghezza; coincide con l'immagine della homepage.
+   `close` è quanto ci si avvicina a macchina finita. */
 window.LabMachines = (() => {
   'use strict';
   const {lathe, cyl, pipe, ball, torus, box, prism, rounded, circle, gear, tube, ring, quad, moved} = window.LabEngine.shapes;
@@ -495,7 +497,7 @@ window.LabMachines = (() => {
     });
     let phase = 0;
     return {
-      root, paint() { art.redraw(); rule.redraw(); plate.redraw(); }, poke() { phase = phase < 3.6 ? 3.6 : 0; },
+      root, view: {turn: .32, tilt: .13, at: [0, 1.55, 0], span: 4.79}, paint() { art.redraw(); rule.redraw(); plate.redraw(); }, poke() { phase = phase < 3.6 ? 3.6 : 0; },
       tick(t, dt) {
         phase = (phase + dt) % 9;
         const apart = dt || phase ? ease(phase / 1.4) - ease((phase - 5) / 1.2) : 1;
@@ -522,6 +524,163 @@ window.LabMachines = (() => {
     };
   }
 
-  const known = {Spelling: spelling, Crono: crono, Convert: convert, Qreator: qreator, Subnet: subnet, Diff: diff, Passw: passw, Layer: layer};
-  return {build: (k, name) => (known[name.replace(/-inator$/, '')] || prototype)(k, name)};
+  /* ================= gli strumenti del Dott. Vesper: stesse misure dei suoi schizzi ================= */
+  const OAK = {c: '#b07c4a', rough: .42, kind: 2}, ALU = metal('#cfd4d6', .32), BLUE = enamel('#1f56a8'), PLASTER = {c: '#f4f1ea', rough: .75}, CLOTH = {c: '#c9503a', rough: .9}, LINEN = {c: '#ece6d8', rough: .92}, TILE = {c: '#a9c4c6', rough: .25};
+  /* scatola nelle unità dello schizzo: centro x, base y, centro z, larghezza, altezza, profondità */
+  const drawn = (s, up) => {
+    const at = (x, y, z) => [x * s, up + y * s, z * s];
+    return {at, block: (x, y, z, w, h, d, material, r = .018) => [box(w * s, h * s, d * s, r, 1), material, at(x, y + h / 2, z)], wire: (points, r, material, options) => [tube(points.map(p => at(...p)), r, options), material]};
+  };
+
+  /* plastico dell'appartamento: la porta si apre e il divano cerca posto */
+  function planim(k) {
+    const s = .027, {at, block, wire} = drawn(s, .07), root = k.part();
+    const wall = (x, z, w, d, h = 17, y = 0) => [block(x, y, z, w, h - .8, d, PLASTER, .006), block(x, y + h - .8, z, w, .8, d, BLACK, .004)];
+    k.part(root, {}, [block(0, -2, 0, 132, 2, 92, OAK), block(-46.5, 0, 26, 35, .25, 38, TILE, .003), block(32, 0, -33, 64, .2, 20, TILE, .003)]);
+    k.part(root, {ex: [0, .5, -1.5]}, [...wall(-38, -45, 52, 2), ...wall(38, -45, 52, 2), block(0, 0, -45, 24, 5, 2, PLASTER, .006), block(0, 14, -45, 24, 3, 2, BLACK, .006), [quad(24 * s, 9 * s), {glass: true, c: '#cfe6ee', a: .12}, at(0, 9.5, -45)]]);
+    k.part(root, {ex: [-1.5, .5, 0]}, [...wall(-65, -30, 2, 28), block(-65, 0, -6, 2, 5, 20, PLASTER, .006), block(-65, 14, -6, 2, 3, 20, BLACK, .006), ...wall(-65, 24, 2, 40), [quad(20 * s, 9 * s), {glass: true, c: '#cfe6ee', a: .12}, at(-65, 9.5, -6), TURN]]);
+    k.part(root, {ex: [0, 1.6, 0]}, [...wall(0, -34, 2, 20), ...wall(0, -2, 2, 16), ...wall(-46, 6, 36, 2), ...wall(-8, 6, 16, 2)]);
+    k.part(root, {ex: [1.4, .5, 0]}, wall(65, -34, 2, 20));
+    k.part(root, {ex: [-.6, 1.5, 0]}, [block(-32, 0, -24, 34, 4, 30, WALNUT), block(-32, 3.4, -23, 32.5, 2.6, 27, LINEN, .06), block(-32, 5.4, -16, 33.4, 1, 14, CLOTH, .02), block(-40, 6, -34, 13, 2.6, 8, LINEN, .05), block(-24, 6, -34, 13, 2.6, 8, LINEN, .05), block(-55, 0, -37, 9, 7, 9, WALNUT)]);
+    k.part(root, {ex: [.8, 1.5, -.3]}, [block(32, 0, -38, 58, 9, 11, WHITE), block(32, 9, -38, 58, 1, 11, {c: '#33383a', rough: .3}), ...[14, 23].map(x => [torus(3 * s, .012, 24, 8), CHROME, at(x, 10.2, -38)]), block(45, 9.6, -38, 14, .7, 7, CHROME, .01), wire([[45, 10, -41], [45, 14, -41], [45, 14, -38]], .014, CHROME)]);
+    k.part(root, {ex: [.4, 1.7, .2]}, [[cyl(11 * s, .9 * s, .008), WALNUT, at(32, 7.1, -10)], [cyl(1.4 * s, 7 * s, .01), BLACK, at(32, 0, -10)], [cyl(5 * s, .8 * s, .008), BLACK, at(32, 0, -10)], ...[[18, -10], [46, -10], [32, 4]].map(([x, z]) => block(x, 0, z, 6, 5, 6, MUSTARD, .03))]);
+    k.part(root, {ex: [-.6, 1.4, .8]}, [block(-50, 0, 34, 22, 7, 16, WHITE, .05), block(-50, 6.4, 34, 18, .8, 12, {c: '#7fc0cc', rough: .06}, .01), [cyl(4 * s, 6 * s, .02), WHITE, at(-22, 0, 38)], [cyl(3.4 * s, .6 * s, .006), CHROME, at(-22, 6, 38)]]);
+    const door = k.part(root, {p: at(-28, 0, 6), ex: [0, 1.3, .6]}, [[box(12 * s, 15 * s, 1.2 * s, .006), MUSTARD, [6 * s, 7.5 * s, 0]], [ball(.7 * s), BRASS, [10.5 * s, 7 * s, 1.2 * s]]]);
+    const sofa = k.part(root, {p: at(0, 0, 0), ex: [.9, 1.5, .6]}, [[52, 0, 28, 10, 6, 28], [58, 4, 28, 4, 7, 28], [37, 0, 38, 20, 6, 9]].map(([x, y, z, w, h, d]) => [box(w * s, h * s, d * s, .045, 2), CLOTH, [x * s, (y + h / 2) * s, z * s]]));
+    k.part(root, {ex: [.3, 1.2, .9]}, [block(33, 0, 28, 48, .3, 28, PETROL, .004), block(30, .3, 24, 11, 3.7, 8, WALNUT)]);
+    k.part(root, {ex: [0, 1.4, 1]}, [[lathe([[0, 0], [2.6 * s, 0], [3.4 * s, 4 * s], [2.9 * s, 4 * s], [2.6 * s, 3.4 * s], [0, 3.4 * s]], 24), COPPER, at(8, 0, 38)], ...span(9, i => [tube([[0, 0, 0], [cos(i * 2.4) * .06, .22 + i * .012, sin(i * 2.4) * .06], [cos(i * 2.4) * .19, .27 + i * .02, sin(i * 2.4) * .19]], q => .004 + .028 * sin(PI * min(1, q * 1.02)), {seg: 6, steps: 5}), GREEN, at(8, 3, 38)])]);
+    /* metro laser: dalla parete destra al divano */
+    let gap = 0;
+    const reading = k.screen(384, 96, g => { fill(g, '#101314', 0, 0, 384, 96); type(g, `${(gap * 2.2 + .34).toFixed(2).replace('.', ',')} m`, 192, 52, 62, {color: '#ff7b5c', weight: 600}); });
+    const beam = k.part(root, {p: at(64, 3.4, 30)}, [[box(1, .012, .012, .002, 1), lamp('#ff3a22'), [-.5, 0, 0]]]);
+    const plate = badge(k, root, 'Planim-inator', [-1.05, .07, 1.262], [0, 0, 0], .62);
+    k.part(root, {p: [1.1, .16, 1.42], r: [-.5, 0, 0], ex: [.4, .5, .8], tex: reading}, [[box(.78, .24, .12, .03), BLACK, [0, 0, -.065]], [quad(.66, .165), LIT, [0, 0, .001]]]);
+    let shown = '';
+    return {
+      root, view: {turn: -.55, tilt: .78, at: [-.141, .109, -.131], span: 6.493, close: .84},
+      notes: {at: [59, 22.5], words: [['4,20 m', 343, 257, 'center', -.407], ['3,10', 433, 101, 'center', .853], ['non passa dalla porta!', 8, 344]], lines: 'M200 318Q342 257 486 195M212 318L202 318L207 312M478 203L485 196L475 195M494 170Q433 102 372 32M490 161L494 171L484 166M381 36L372 31L375 41M112 322Q150 266 236 210M231 220L236 209L225 211'},
+      paint() { reading.redraw(); plate.redraw(); }, poke() { gap = gap > .3 ? 0 : .55; },
+      tick(t) {
+        gap = t ? .3 - .3 * cos(t * .9) : 0;
+        sofa.p[0] = -gap; door.r = [0, -PI / 2 * (.5 + .5 * cos(t * .7)), 0];
+        beam.s = [max(.03, gap + .1), 1, 1]; beam.glow = [0, 0, 0, 1.6];
+        const text = gap.toFixed(2); if (text !== shown) { shown = text; reading.redraw(); }
+      }
+    };
+  }
+
+  /* il portatile manda i file alla pila di apparati, uno alla volta */
+  function filetrasf(k) {
+    const s = .026, {at, block, wire} = drawn(s, .02), root = k.part(), SLATE = {c: '#30383d', rough: .38};
+    k.part(root, {}, [block(-50, 0, 14, 46, 2.6, 32, ALU, .03), ...span(4, y => span(8, x => block(-67.5 + x * 5, 2.4, 3 + y * 3.6, 4.2, .9, 2.9, BLACK, .008))).flat(), block(-50, 2.3, 24, 14, .5, 8, metal('#b4babd', .4), .008)]);
+    let sent = 0;
+    const page = k.screen(800, 540, g => {
+      fill(g, '#0f1b26', 0, 0, 800, 540); type(g, 'Copia in corso', 60, 92, 58, {color: '#f3f1ea', align: 'left', weight: 600}); type(g, `switch-${1 + floor(sent) % 3}, immagine ios`, 60, 176, 38, {color: '#8fb3c9', align: 'left', weight: 500});
+      fill(g, '#22384a', 60, 250, 680, 92, 16); fill(g, '#e09a12', 60, 250, 40 + 640 * (sent % 1), 92, 16); type(g, sent % 1 > .85 ? 'checksum: torna' : `${floor(sent % 1 * 100)} %`, 60, 428, 48, {color: sent % 1 > .85 ? '#7dff9a' : '#f3f1ea', align: 'left', weight: 600});
+    });
+    k.part(root, {ex: [-.3, 1.4, -.5], tex: page}, [block(-50, 3, -3, 46, 31, 2, ALU, .025), [quad(42 * s, 27 * s), LIT, at(-50, 18.5, -1.9)], block(-50, 2.2, -2.6, 38, 1.2, 1.6, BLACK, .01)]);
+    /* tre switch impilati, con porte e spie vere */
+    const lights = [];
+    [[0, 8, PETROL], [14, 10, CREAM], [28, 6, SLATE]].forEach(([y, ports, color], n) => {
+      const body = k.part(root, {ex: [.5, .9 + n * .5, 0]}, [block(44, y, -2, 60, 11, 30, color, .03), ...span(ports, i => block(20.8 + i * 5, y + 3, 13, 3.6, 3.4, .5, BLACK, .006)), ...[21, 67].map(x => block(x, y - 1.6, -2, 4, 1.7, 24, RUBBER, .01))]);
+      [7, 3].forEach((h, i) => lights.push(k.part(body, {}, [[ball(1.2 * s, 14), lamp(i ? '#ffb13a' : '#49e07a'), at(70, y + h, 13)]])));
+      span(ports, i => lights.push(k.part(body, {}, [block(20.8 + i * 5, y + 7.2, 13, 1.6, .7, .6, lamp('#49e07a'), .004)])));
+    });
+    k.part(root, {ex: [-.2, 2, .4]}, [block(28, 42, -2, 20, 7, 16, MUSTARD, .04), wire([[22, 48, -6], [17, 66, -6]], .028, BLACK, {straight: true}), wire([[34, 48, -6], [39, 66, -6]], .028, BLACK, {straight: true}), ...[17, 39].map(x => [ball(.04), RED, at(x, 66, -6)]), block(28, 44, 6, 12, 2.4, .5, BLACK, .006)]);
+    k.part(root, {ex: [.7, 2, -.3]}, [block(62, 42, -2, 15.4, 11.6, 13.4, {c: '#d8cdbb', rough: .9}, .01), ...span(3, y => span(3, x => { const from = max(-8, -10.6 + x * 5.6 + y % 2 * 2.8), to = min(8, -5.4 + x * 5.6 + y % 2 * 2.8); return to > from ? [[box((to - from) * s, 3.5 * s, 14 * s, .01, 1), {c: '#b5472f', rough: .8}, at(62 + (from + to) / 2, 43.9 + y * 4, -2)]] : []; })).flat(2)]);
+    k.part(root, {ex: [0, .3, 1.2]}, [wire([[-27, 1.3, 18], [-14, .9, 34], [2, .9, 34], [12, 1.6, 24], [20, 4.6, 14.5]], .03, {c: '#e09a12', rough: .5}), block(20.8, 3.6, 14, 2.8, 2.4, 2.6, GLASS, .004)]);
+    /* i file in viaggio */
+    const letter = k.screen(168, 240, g => { fill(g, '#fbfaf5', 0, 0, 168, 240); [[84, '#1f56a8'], [122, '#25302c'], [104, '#25302c'], [122, '#8b958f'], [70, '#8b958f']].forEach(([w, c], i) => fill(g, c, 24, 34 + i * 40, w, 13, 6)); });
+    const files = span(4, i => k.part(root, {ex: [-.4 + i * .2, 1, .8], tex: letter}, [[box(8.4 * s, 12 * s, .6 * s, .004, 1), PAPER], [quad(8.4 * s, 12 * s), PRINT, [0, 0, .35 * s]]]));
+    const plate = badge(k, root, 'FileTrasf-inator', at(62.4, 5.4, 13.2), [0, 0, 0], .34);
+    let burst = 0;
+    return {
+      root, view: {turn: -.5, tilt: .5, at: [.396, .476, -.067], span: 5.461, close: .84},
+      notes: {at: [-4, 35.5], words: [['in fila, uno alla volta', 62, 32], ['checksum: torna!', 552, 274, 'right']], lines: 'M168 39Q205 64 252 78M242 79L252 77L246 69M479 254Q490 180 476 97M481 107L475 99L472 108'},
+      paint() { page.redraw(); letter.redraw(); plate.redraw(); }, poke() { burst = 1; },
+      tick(t, dt) {
+        burst = max(0, burst - dt * .6);
+        const before = floor(sent * 40); sent += dt * (.24 + burst); if (floor(sent * 40) !== before) page.redraw();
+        files.forEach((file, i) => { const q = ((i + 1) / 5 + sent) % 1; file.p = at(-33.5 + 47.5 * q, 29 + 33 * q - 5 * q * q * q, 4); file.s = min(1, q * 9, (1 - q) * 7) + .001; file.r = [0, .12 * sin(t * 2 + i), .06 * sin(t * 1.6 + i * 2)]; });
+        lights.forEach((light, i) => { light.glow = [0, 0, 0, sin(t * (5 + i % 4) + i * 2.1) > -.2 ? 1.5 : .1]; });
+      }
+    };
+  }
+
+  /* la rete che si scopre da sola: i pacchetti corrono sui cavi */
+  function fabricip(k) {
+    const s = .0265, {at, block, wire} = drawn(s, .02), root = k.part();
+    const nodes = [[-12, 52, 0, 34], [26, 46, -10, 34], [-52, 24, 0, 24], [-4, 22, 6, 24], [46, 20, 0, 24]], leaves = [[-74, 0, 16, 2], [-54, 0, 24, 2], [-30, 0, 18, 3], [-6, 0, 26, 3], [22, 0, 22, 4], [48, 0, 26, 4], [72, 0, 16, 4]];
+    const lamps = [], pairs = [];
+    const link = (a, b, color) => pairs.push([[a[0], a[1] + 3, a[2]], [b[0], b[1] + 4, b[2]], color]);
+    /* prima i terminali, poi gli apparati dal basso, infine i cavi */
+    const views = k.screen(1024, 256, g => ['#1f56a8', '#2c6a4c', '#125468', '#d2301c'].forEach((c, i) => {
+      fill(g, c, i * 256, 0, 256, 256); if (i > 2) type(g, '?', 896, 136, 210, {color: '#fff'}); else span(4, r => fill(g, r ? '#ffffff88' : '#ffffff', i * 256 + 30, 40 + r * 50, [150, 190, 120, 170][(r + i) % 4], 20, 8)); }));
+    leaves.forEach(([x, y, z], i) => k.part(root, {ex: [x * .006, .7, .7], tex: views}, i % 3 === 2 && i !== 6
+      ? [block(x, .4, z, 12, 8.6, 9, MUSTARD, .03), wire([[x - 3, 9, z], [x - 6, 18, z]], .02, BLACK, {straight: true}), wire([[x + 3, 9, z], [x + 6, 18, z]], .02, BLACK, {straight: true}), block(x, 2.6, z + 4.4, 8, 2, .5, BLACK, .005)]
+      : [block(x, 0, z + 1, 7, .9, 6, ALU, .01), block(x, .8, z, 2, 4, 1.6, ALU, .008), block(x, 4, z, 15, 11, 1.8, BLACK, .015), [quad(13 * s, 8.8 * s), LIT, at(x, 9.5, z + .96), [0, 0, 0], 1, [(i === 6 ? 3 : i % 3) / 4, 0, ((i === 6 ? 3 : i % 3) + 1) / 4, 1]]]));
+    [2, 3, 4, 0, 1].forEach(n => {
+      const [x, y, z, w] = nodes[n], core = n < 2, ports = core ? 6 : 4, h = core ? 9 : 6.5;
+      const body = k.part(root, {ex: [x * .01, 1.1, n === 1 ? -.7 : .3]}, [block(x, y, z, w, h, 15, core ? PETROL : CREAM, .03), ...span(ports, i => block(x - w / 2 + 4.2 + i * 5, y + 2, z + 7.4, 3.4, 2.8, .5, BLACK, .005)), [cyl(.022, y * s, .004, 12), CHROME, at(x, 0, z)], [cyl(.12, .04, .01, 28), BLACK, at(x, 0, z)]]);
+      span(ports, i => lamps.push(k.part(body, {}, [block(x - w / 2 + 4.2 + i * 5, y + 5.4, z + 7.4, 1.5, .7, .6, lamp('#49e07a'), .004)])));
+    });
+    link(nodes[0], nodes[1], '#e09a12'); [2, 3, 4].forEach(i => { link(nodes[0], nodes[i], '#e09a12'); link(nodes[1], nodes[i], '#e09a12'); }); leaves.forEach((leaf, i) => link(nodes[leaf[3]], leaf, i === 6 ? '#d2301c' : '#1f56a8'));
+    pairs.forEach(([a, b, color]) => k.part(root, {ex: [0, .5, -1]}, [wire([a, b], .017, {c: color, rough: .4}, {straight: true, seg: 8})]));
+    const packets = pairs.map(([,, color]) => k.part(root, {}, [[ball(.036, 14), lamp(color === '#d2301c' ? '#ff6a4a' : '#fff2c4')]]));
+    const plate = badge(k, root, 'FabricIP-inator', at(-12, 59.7, 7.6), [0, 0, 0], .36);
+    let wave = 0;
+    return {
+      root, view: {turn: -.45, tilt: .6, at: [.372, .391, -.102], span: 4.932, close: .88},
+      notes: {at: [9, 20.5], words: [['Gi0/1', 96, 86, 'right'], ['e questo chi è?', 552, 318, 'right']], lines: 'M74 93Q112 120 166 142M154 143L167 141L159 133M482 298Q480 235 500 172M503 183L500 172L492 180M532 165Q528 186 504 191Q468 188 465 160Q474 138 498 137Q528 138 531 172'},
+      paint() { views.redraw(); plate.redraw(); }, poke() { wave = 1; },
+      tick(t, dt) {
+        wave = max(0, wave - dt * .5);
+        packets.forEach((packet, i) => { const [a, b] = pairs[i], q = (t * (.32 + i % 3 * .07) + i * .37) % 1, way = i % 2 ? q : 1 - q; packet.p = at(...a.map((v, c) => v + (b[c] - v) * way)); packet.s = min(1, q * 8, (1 - q) * 8) * (1 + wave) + .001; packet.glow = [0, 0, 0, 1.6]; });
+        lamps.forEach((light, i) => { light.glow = [0, 0, 0, wave > .1 || sin(t * (4 + i % 5) + i * 1.7) > -.1 ? 1.5 : .1]; });
+      }
+    };
+  }
+
+  /* calcio balilla: la palla gira e le stecche la inseguono */
+  function balilla(k) {
+    const s = .0245, {at, block, wire} = drawn(s, 1), root = k.part();
+    const turf = k.screen(1060, 520, (g, W, H) => { fill(g, '#2f7a4e', 0, 0, W, H); span(10, i => i % 2 || fill(g, '#2a7047', i * 106, 0, 106, H)); g.strokeStyle = '#f4f1e8'; g.lineWidth = 7; g.strokeRect(6, 6, W - 12, H - 12); g.beginPath(); g.moveTo(W / 2, 0); g.lineTo(W / 2, H); g.moveTo(W / 2 + 90, H / 2); g.arc(W / 2, H / 2, 90, 0, TAU); g.stroke(); g.strokeRect(6, 150, 104, 220); g.strokeRect(W - 110, 150, 104, 220); });
+    k.part(root, {ex: [0, .4, 0]}, [[-50, -24], [50, -24], [-50, 24], [50, 24]].flatMap(([x, z]) => [block(x, -40, z, 7, 40, 7, WALNUT, .02), block(x, -40.8, z, 5, 1, 5, RUBBER, .004)]).concat([-24, 24].map(z => block(0, -26, z, 94, 4, 3, WALNUT, .01))));
+    k.part(root, {ex: [0, 1, 0], tex: turf}, [block(0, 0, 0, 116, 15, 62, OAK, .03), [quad(106 * s, 52 * s), {kind: 1, rough: .7}, at(0, 15.3, 0), FLAT]]);
+    k.part(root, {ex: [0, 1.6, 0]}, [[0, -28.5, 116, 5], [0, 28.5, 116, 5]].map(([x, z, w, d]) => block(x, 15, z, w, 5, d, WALNUT, .02)).concat([-55.5, 55.5].map(x => block(x, 15, 0, 5, 5, 52, WALNUT, .02)), [-52.8, 52.8].map(x => block(x, 14.4, 0, .8, 5, 18, BLACK, .004))));
+    const code = k.screen(330, 330, g => { fill(g, '#fff', 0, 0, 330, 330); span(29, y => span(29, x => QR[y][x] === '1' && fill(g, '#14181b', 20 + x * 10, 20 + y * 10, 10.5, 10.5))); });
+    k.part(root, {ex: [0, .2, 1.1], tex: code}, [block(0, 2, 31, 13, 13, .8, BRASS, .008), [quad(11.4 * s, 11.4 * s), PRINT, at(0, 8.5, 31.45)]]);
+    /* otto stecche, due squadre */
+    const rows = [[-46, [0]], [-33, [-9, 9]], [-20, [-15, 0, 15]], [-6, [-18, -9, 0, 9, 18]], [7, [-18, -9, 0, 9, 18]], [20, [-15, 0, 15]], [33, [-9, 9]], [46, [0]]].map(([x, men], i) => {
+      const near = i % 2 ? -1 : 1, shirt = near > 0 ? RED : BLUE;
+      const node = k.part(root, {p: at(x, 24, 0), ex: [0, .9, near * .9]}, [[cyl(.02, (68 + 14) * s, .004, 14), CHROME, [0, 0, (near > 0 ? -37 : -51) * s], [PI / 2, 0, 0]], [lathe([[0, 0], [.045, 0], [.055, .04], [.044, .14], [.055, .25], [.04, .28], [0, .28]], 20), BLACK, [0, 0, near * 56 * s - .14], [PI / 2, 0, 0]],
+        ...men.flatMap(z => [[box(3 * s, 7 * s, 3.8 * s, .018), shirt, [0, .2 * s, z * s]], [box(1.8 * s, 4.6 * s, 2.6 * s, .01), {c: '#f0ece0', rough: .4}, [0, -5.2 * s, z * s]], [ball(1.6 * s, 16), {c: '#e8b48a', rough: .5}, [0, 5.4 * s, z * s]]])]);
+      return {x, men, near, node, spin: 0, slide: 0};
+    });
+    const sphere = k.part(root, {p: at(0, 17.6, 8), ex: [0, 1.5, 0]}, [[ball(2.2 * s, 20), WHITE]]);
+    k.part(root, {ex: [-.9, .5, 0]}, [wire([[-59.4, 19.5, -20], [-59.4, 19.5, 20]], .012, CHROME, {straight: true}), ...span(6, i => [ball(1.9 * s, 14), i > 3 ? RED : BLUE, at(-59.4, 19.5, -14 + i * 4.6 + (i > 3 ? 5 : 0))]), ...[-20, 20].map(z => block(-58.6, 18, z, 2.4, 3, 1.4, BRASS, .006))]);
+    const plate = badge(k, root, 'Balilla-inator', at(-36, 7.5, 31.2), [0, 0, 0], .7);
+    let play = 0, cheer = 0;
+    const where = q => [48 * sin(q * 1.1) * cos(q * .31), 20 * sin(q * 1.73 + 1)];
+    return {
+      root, view: {turn: -.62, tilt: .62, at: [.04, 1.026, .006], span: 6.131, close: .68},
+      notes: {at: [23, 18.5], words: [['qui c’è il QR', 14, 318], ['rullata: non vale', 552, 30, 'right']], lines: 'M73 297Q193 249 326 200M319 208L327 200L316 197M474 37Q400 42 318 46M327 40L319 46L328 51'},
+      paint() { turf.redraw(); code.redraw(); plate.redraw(); }, poke() { cheer = 1; },
+      tick(t, dt) {
+        play += dt; cheer = max(0, cheer - dt * .55);
+        const [x, z] = play ? where(play) : [0, 8], [nx] = where(play + .05);
+        sphere.p = at(x, 17.6, z); sphere.r = [z * .4, 0, -x * .4];
+        rows.forEach(row => {
+          const close = max(0, 1 - abs(x - row.x) / 7), aim = row.men.reduce((best, m) => abs(z - m) < abs(z - best) ? m : best, row.men[0]);
+          row.slide += (clamp(z - aim, -7, 7) - row.slide) * min(1, dt * 5);
+          row.spin += (close * 1.1 * (nx > x ? 1 : -1) - row.spin) * min(1, dt * 12);
+          row.node.p = at(row.x, 24, row.slide); row.node.r = [0, 0, row.spin + ease(1 - cheer) * TAU * 2 * (cheer ? row.near : 0)];
+        });
+      }
+    };
+  }
+
+  const known = {Spelling: spelling, Crono: crono, Convert: convert, Qreator: qreator, Subnet: subnet, Diff: diff, Passw: passw, Layer: layer, Planim: planim, FileTrasf: filetrasf, FabricIP: fabricip, Balilla: balilla};
+  const view = {turn: .32, tilt: .13, at: [0, 1.86, 0], span: 4.79};
+  return {build: (k, name) => ({view, ...(known[name.replace(/-inator$/, '')] || prototype)(k, name)})};
 })();

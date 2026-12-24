@@ -1,6 +1,6 @@
 /* Motore 3D delle schede: WebGL2 senza librerie, perché la homepage deve aprirsi anche da file locale.
-   Lo carica tool-sheet.js alla prima scheda aperta. La stessa macchina si disegna in due modi: a linee,
-   come in un CAD, sopra la quota `sweep`; con materiali, luce e ombre sotto. */
+   Lo carica tool-sheet.js alla prima scheda aperta. La stessa macchina si disegna in due modi, a linee come
+   in un CAD o con materiali, luce e ombre, e si monta un pezzo alla volta partendo dal foglio di progetto. */
 window.LabEngine = (() => {
   'use strict';
   const {PI, sin, cos, hypot, max, min, abs, atan2, ceil} = Math, TAU = PI * 2;
@@ -170,7 +170,7 @@ window.LabEngine = (() => {
       for (let j = 0; j <= seg; j++) {
         const a = j / seg * TAU, v = side.map((s, q) => s * cos(a) + other[q] * sin(a));
         const o = vert(g, p.map((c, q) => c + v[q] * radius), v, j / seg, i / path.length);
-        if (i && j) g.i.push(o - 1, o, o - seg - 2, o, o - seg - 1, o - seg - 2);
+        if (i && j) g.i.push(o - 1, o - seg - 2, o, o, o - seg - 2, o - seg - 1);
       }
     });
     if (!closed) [[0, -1], [path.length - 1, 1]].forEach(([i, way]) => {
@@ -223,10 +223,13 @@ window.LabEngine = (() => {
   };
 
   /* ---------- shader ---------- */
+  /* le normali seguono anche un pezzo schiacciato sul foglio */
+  const TILT = 'mat3 tilt(mat4 m){ vec3 a = m[0].xyz, b = m[1].xyz, c = m[2].xyz; return mat3(cross(b, c), cross(c, a), cross(a, b)); }';
   const VS = `#version 300 es
 layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 u; layout(location=3) in vec4 c; layout(location=4) in vec4 m;
 uniform mat4 view, model; out vec3 P, N; out vec2 U; out vec4 C, M;
-void main(){ vec4 w = model * vec4(p, 1.); P = w.xyz; N = mat3(model) * n; U = u; C = c; M = m; gl_Position = view * w; }`;
+${TILT}
+void main(){ vec4 w = model * vec4(p, 1.); P = w.xyz; N = tilt(model) * n; U = u; C = c; M = m; gl_Position = view * w; }`;
   const DEPTH_VS = `#version 300 es
 layout(location=0) in vec3 p; uniform mat4 view, model; void main(){ gl_Position = view * model * vec4(p, 1.); }`;
   const DEPTH_FS = `#version 300 es
@@ -235,7 +238,7 @@ void main(){}`;
 precision highp float; precision highp sampler2DShadow;
 in vec3 P, N; in vec2 U; in vec4 C, M; out vec4 color;
 uniform vec3 eye, sun; uniform mat4 sunM, skyM; uniform sampler2DShadow sunMap, skyMap; uniform sampler2D tex;
-uniform vec4 glow; uniform float clear, sweep; uniform vec2 spread;
+uniform vec4 glow; uniform float clear, sweep, power; uniform vec2 spread;
 const float PI = 3.14159265;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f);
@@ -273,7 +276,7 @@ void main(){
   vec3 n = normalize(gl_FrontFacing ? N : -N), v = normalize(eye - P), base = pow(C.rgb, vec3(2.2));
   if (clear == 3.){ /* il piano mostra solo le ombre che riceve */
     float a = (.5 * (1. - shade(sunMap, sunM, spread.x * 1.8, .002)) + .42 * (1. - shade(skyMap, skyM, spread.y, .012))) * (1. - smoothstep(3.2, 6.5, length(P.xz)));
-    color = vec4(vec3(.09, .08, .08) * a, a); return; }
+    a *= glow.a; color = vec4(vec3(.09, .08, .08) * a, a); return; }
   float rough = M.x, metal = M.y, alpha = C.a, kind = floor(M.w * 255. + .5), shine = 1.;
   if (kind == 1.){ vec4 t = texture(tex, U); base = pow(t.rgb / max(t.a, .001), vec3(2.2)) * base; alpha = clear > 0. ? max(alpha, t.a) : 1.; if (clear > 1.) alpha = t.a; }
   else if (kind == 2.){ float board = floor(P.z * 1.05), seam = abs(fract(P.z * 1.05) - .5); vec2 g = vec2(P.x * .42 + board * 7.3, P.z * 7.);
@@ -298,7 +301,7 @@ void main(){
     float s = shade(sunMap, sunM, spread.x, .0016 + .004 * (1. - nl));
     light += (diffuse / PI * nl + ggx(n, v, sun, f0, rough)) * vec3(4.3, 4.05, 3.7) * s;
   }
-  light += base * M.z * 4. * glow.a + glow.rgb * base;
+  light += (base * M.z * 4. * glow.a + glow.rgb * base) * power;
   vec3 gleam = vec3(0); float veil = 0.;
   if (clear == 1.){ gleam = room(r, rough); veil = .03 + .5 * pow(1. - nv, 3.); if (nl > 0.) veil = min(1., veil + dot(ggx(n, v, sun, f0, .1), vec3(.4))); }
   /* alfa premoltiplicato dopo la correzione gamma, altrimenti i bordi si schiariscono */
@@ -307,11 +310,14 @@ void main(){
 }`;
   const LINE_VS = `#version 300 es
 layout(location=0) in vec3 a; layout(location=1) in vec3 b; layout(location=2) in vec3 m; layout(location=3) in vec3 n;
-uniform mat4 view, model; uniform vec3 eye; uniform vec2 size; uniform float width; out float Y;
+uniform mat4 view, model; uniform vec3 eye; uniform vec2 size; uniform float width, hand; out float Y;
+${TILT}
+vec2 shake(float i){ return fract(sin(vec2(i, i + 7.3) * vec2(127.1, 311.7)) * 43758.5453) - .5; }
 void main(){
-  vec4 A = model * vec4(a, 1.), B = model * vec4(b, 1.); vec3 M = normalize(mat3(model) * m), N = normalize(mat3(model) * n), v = eye - A.xyz;
-  if (dot(M, N) > .8 && dot(M, v) * dot(N, v) > 0.){ gl_Position = vec4(2., 2., 2., 1.); return; }
-  vec4 p = view * A, q = view * B; vec2 d = (q.xy / q.w - p.xy / p.w) * size; d /= max(length(d), 1e-4);
+  vec4 A = model * vec4(a, 1.), B = model * vec4(b, 1.); vec3 v = (eye - A.xyz) * tilt(model);
+  if (dot(m, n) > .8 && dot(m, v) * dot(n, v) > 0.){ gl_Position = vec4(2., 2., 2., 1.); return; }
+  vec4 p = view * A, q = view * B; float i = float(gl_InstanceID) * 2. + hand;
+  p.xy += shake(i) * hand / size * p.w; q.xy += shake(i + 1.) * hand / size * q.w; vec2 d = (q.xy / q.w - p.xy / p.w) * size; d /= max(length(d), 1e-4);
   bool end = gl_VertexID > 1; vec4 at = end ? q : p; float side = float(gl_VertexID & 1) * 2. - 1.;
   at.xy += (vec2(-d.y, d.x) * side + d * (end ? .5 : -.5)) * width / size * at.w; Y = end ? B.y : A.y; gl_Position = at; }`;
   const LINE_FS = `#version 300 es
@@ -349,16 +355,16 @@ void main(){ float a = ink.a * smoothstep(-.02, .06, Y - sweep); if (a < .01) di
       gl.drawBuffers([gl.NONE]);
       return {texture, buffer, size};
     };
+    const sharp = gl.getExtension('EXT_texture_filter_anisotropic');
     const sunMap = shadow(light ? 1024 : 2048), skyMap = shadow(256);
 
     /* tutti i vertici in un solo buffer: posizione, normale, trama, colore, materiale */
-    const floats = [], bytes = [], indices = [], strokes = [], owned = [];
+    const floats = [], bytes = [], indices = [], strokes = [], owned = [], units = [];
     let faces = null, lines = null;
     const hex = value => [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16));
-    let order = 0;
     /* pezzo rigido: elenco di [geometria, materiale, posizione, rotazione, scala, riquadro di trama] */
-    function part(parent, {p = [0, 0, 0], r = [0, 0, 0], s = 1, ex = null, tex = null} = {}, solids = []) {
-      const node = {p, r, s, ex, tex, glow: [0, 0, 0, 1], kids: [], local: new Float32Array(16), world: new Float32Array(16), solid: null, glass: null, decal: null, floor: null, lines: null, hidden: false, shadow: true, turn: order++};
+    function part(parent, {p = [0, 0, 0], r = [0, 0, 0], s = 1, ex = null, tex = null, fixed = false} = {}, solids = []) {
+      const node = {p, r, s, ex, tex, glow: [0, 0, 0, 1], kids: [], local: new Float32Array(16), world: new Float32Array(16), solid: null, glass: null, decal: null, floor: null, lines: null, hidden: false, shadow: true, sweep: 99, low: [9, 9, 9], high: [-9, -9, -9], unit: null};
       if (parent) parent.kids.push(node);
       const kinds = {solid: [], glass: [], decal: [], floor: []};
       solids.forEach(([shape, material, at, turn, scale, uv]) => (Array.isArray(shape) ? shape : [shape]).forEach(g => kinds[material.glass ? 'glass' : material.decal ? 'decal' : material.floor ? 'floor' : 'solid'].push([at || turn || scale ? moved(g, at, turn, scale) : g, material, uv])));
@@ -373,7 +379,12 @@ void main(){ float a = ink.a * smoothstep(-.02, .06, Y - sweep); if (a < .01) di
           g.i.forEach(i => indices.push(base + i));
         });
         if (indices.length > first) node[kind] = [first, indices.length - first];
+        kinds[kind].forEach(([g]) => g.p.forEach((v, i) => { node.low[i % 3] = min(node.low[i % 3], v); node.high[i % 3] = max(node.high[i % 3], v); }));
       }
+      /* si monta da solo chi ha uno spostamento o non appartiene ancora a niente; gli altri viaggiano con il genitore */
+      node.unit = parent && parent.unit;
+      if (!fixed && (ex || !node.unit && solids.length)) units.push(node.unit = {ex: ex || [0, 0, 0], way: null, nodes: []});
+      if (node.unit) node.unit.nodes.push(node);
       const start = strokes.length / 12;
       [...kinds.solid, ...kinds.glass].forEach(([g]) => linesOf(g).forEach(side => side.forEach(v => strokes.push(...v))));
       if (strokes.length / 12 > start) node.lines = [start, strokes.length / 12 - start];
@@ -393,7 +404,7 @@ void main(){ float a = ink.a * smoothstep(-.02, .06, Y - sweep); if (a < .01) di
       floats.length = bytes.length = indices.length = strokes.length = 0;
     };
     /* libera la macchina precedente prima di costruirne un'altra */
-    const reset = () => { owned.splice(0).forEach(free => free()); order = 0; };
+    const reset = () => { owned.splice(0).forEach(free => free()); units.length = 0; };
     /* trama da canvas 2D; `draw` riceve il contesto, `redraw()` la aggiorna */
     const screen = (width, height, draw) => {
       const source = document.createElement('canvas'), texture = gl.createTexture();
@@ -406,29 +417,53 @@ void main(){ float a = ink.a * smoothstep(-.02, .06, Y - sweep); if (a < .01) di
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
         gl.generateMipmap(gl.TEXTURE_2D);
         for (const [key, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, key, value);
-        const sharp = gl.getExtension('EXT_texture_filter_anisotropic');
         if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8);
         item.dirty = false;
       };
       return item;
     };
 
-    const visit = (node, parent, out, explode) => {
+    const visit = (node, parent, out) => {
       if (node.hidden) return;
-      /* si montano uno dopo l'altro, nell'ordine in cui sono descritti */
-      const far = explode && node.ex ? max(0, min(1, explode * 1.7 - .7 * (1 - node.turn / order))) : 0, away = far * far * (3 - 2 * far);
-      const p = away ? node.p.map((v, i) => v + node.ex[i] * 1.25 * away) : node.p;
-      mul(parent, place(p, node.r, node.s, node.local), node.world);
+      if (node.unit && node.unit.nodes[0] === node) node.unit.way = [0, 1, 2].map(i => node.unit.ex.reduce((sum, v, a) => sum + parent[i + a * 4] * v, 0));
+      mul(parent, place(node.p, node.r, node.s, node.local), node.world); node.sweep = 99;
       if (node.solid || node.glass || node.decal || node.floor) out.push(node);
-      node.kids.forEach(kid => visit(kid, node.world, out, explode));
+      node.kids.forEach(kid => visit(kid, node.world, out));
+    };
+    const blend = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), ease = v => { v = max(0, min(1, v)); return v * v * (3 - 2 * v); };
+    /* montaggio di un pezzo, da u = 0 (disegno sul foglio) a 1 (al suo posto). `flat` è la posa del foglio sul banco,
+       `upright` quella in cui il disegno coincide con la macchina: tornandoci il pezzo si alza e prende spessore */
+    const assemble = (unit, u, {flat, upright}) => {
+      const rise = ease(u / .4), away = ease(u / .46) - ease((u - .56) / .44), thick = .02 + .98 * rise;
+      const back = mul(place([0, 0, 0], [-upright.r[0], 0, 0]), mul(place([0, 0, 0], [0, -upright.r[1], 0]), place(upright.p.map(v => -v))));
+      const move = place(blend(flat.p, upright.p, rise), blend(flat.r, upright.r, rise), [1, 1, thick]);
+      for (let i = 0; i < 3; i++) move[12 + i] += move[8 + i] / thick * .05 * (1 - rise) + unit.way[i] * 1.2 * away;
+      move[13] += .55 * sin(PI * rise) * (1 - rise);
+      const path = mul(move, back);
+      let low = 99, high = -99;
+      unit.nodes.forEach(node => {
+        node.world = mul(path, node.world);
+        const w = node.world;
+        for (let c = 0; c < 8; c++) { const y = w[13] + [0, 1, 2].reduce((sum, a) => sum + w[1 + a * 4] * (c >> a & 1 ? node.high : node.low)[a], 0); if (node.low[0] < 9) { low = min(low, y); high = max(high, y); } }
+      });
+      const made = (u - .36) / .36, level = made <= 0 ? -99 : made >= 1 ? 99 : low - .1 + (high - low + .2) * made;
+      unit.nodes.forEach(node => { node.sweep = level; });
     };
     const identity = place();
     const ortho = (view, half, near, far) => mul(new Float32Array([1 / half, 0, 0, 0, 0, 1 / half, 0, 0, 0, 0, -2 / (far - near), 0, 0, 0, -(far + near) / (far - near), 1]), view);
 
-    /* camera: {eye, at, fov, reach}; explode da 1 (smontata) a 0; sweep = quota fino a cui è costruita; ink = colore delle linee */
-    function render(root, {eye, at, fov, reach}, {explode = 0, sweep = 99, ink = [.13, .14, .16, 1], width: thick = 1.2, from = [-.58, .74, .66]} = {}) {
-      const list = [], sun = unit(from);
-      visit(root, identity, list, explode);
+    /* camera: {eye, at, fov, reach}. plan: {flat, upright, step(i, n)} con l'avanzamento di ogni pezzo; target: trama su cui
+       disegnare al posto dello schermo, solo a linee; ink e hand: colore e tremolio delle linee; power: luci accese */
+    function render(root, {eye, at, fov, reach}, {plan = null, target = null, ink = [.13, .14, .16, 1], hand = 0, width: thick = 1.2, from = [-.58, .74, .66], power = 1} = {}) {
+      let list = [];
+      const sun = unit(from);
+      visit(root, identity, list);
+      if (target) { list = list.filter(node => node.unit); list.forEach(node => { node.sweep = -99; }); }
+      if (plan) {
+        const waiting = new Set();
+        units.forEach((unit, i) => { const u = plan.step(i, units.length); if (u <= 0) waiting.add(unit); else if (u < 1) assemble(unit, u, plan); });
+        list = list.filter(node => !waiting.has(node.unit));
+      }
       const middle = [0, 1.6, -.2];
       const sunM = ortho(look(middle.map((v, i) => v + sun[i] * 30), middle), reach, 1, 60), skyM = ortho(look([middle[0], 20, 0], [middle[0], 0, 0], [0, 0, -1]), reach, 10, 24);
       const solids = list.filter(node => node.solid);
@@ -442,19 +477,19 @@ void main(){ float a = ink.a * smoothstep(-.02, .06, Y - sweep); if (a < .01) di
       }
       gl.disable(gl.POLYGON_OFFSET_FILL);
 
-      const {width, height} = canvas, f = 1 / Math.tan(fov / 2), near = 1, far = 120;
+      const {width, height} = target || canvas, f = 1 / Math.tan(fov / 2), distance = hypot(...sub(eye, at)), near = max(1, distance - 14), far = distance + 30;
       const view = mul(new Float32Array([f * height / width, 0, 0, 0, 0, f, 0, 0, 0, 0, -(far + near) / (far - near), -1, 0, 0, -2 * far * near / (far - near), 0]), look(eye, at));
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, width, height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, target && target.buffer); gl.viewport(0, 0, width, height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       const u = main.at;
       gl.useProgram(main.program);
       gl.uniformMatrix4fv(u.view, false, view); gl.uniformMatrix4fv(u.sunM, false, sunM); gl.uniformMatrix4fv(u.skyM, false, skyM);
-      gl.uniform3fv(u.eye, eye); gl.uniform3fv(u.sun, sun); gl.uniform1f(u.sweep, sweep);
+      gl.uniform3fv(u.eye, eye); gl.uniform3fv(u.sun, sun); gl.uniform1f(u.power, power);
       gl.uniform2f(u.spread, .035 / reach, .5 / reach);
       gl.uniform1i(u.tex, 0); gl.uniform1i(u.sunMap, 1); gl.uniform1i(u.skyMap, 2);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sunMap.texture); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, skyMap.texture); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null);
       const draw = (node, range) => {
         if (node.tex) { if (node.tex.dirty) node.tex.upload(); else gl.bindTexture(gl.TEXTURE_2D, node.tex.texture); }
-        gl.uniformMatrix4fv(u.model, false, node.world); gl.uniform4fv(u.glow, node.glow);
+        gl.uniformMatrix4fv(u.model, false, node.world); gl.uniform4fv(u.glow, node.glow); gl.uniform1f(u.sweep, node.sweep);
         gl.drawElements(gl.TRIANGLES, range[1], gl.UNSIGNED_INT, range[0] * 4);
       };
       gl.uniform1f(u.clear, 0); gl.disable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 2);
@@ -468,19 +503,33 @@ void main(){ float a = ink.a * smoothstep(-.02, .06, Y - sweep); if (a < .01) di
       const far2 = node => (node.world[12] - eye[0]) ** 2 + (node.world[13] - eye[1]) ** 2 + (node.world[14] - eye[2]) ** 2;
       list.filter(node => node.glass).sort((a, b) => far2(b) - far2(a)).forEach(node => { for (const face of [gl.FRONT, gl.BACK]) { gl.cullFace(face); draw(node, node.glass); } });
       gl.cullFace(gl.BACK);
-      if (sweep < 9) {
+      const drawn = list.filter(node => node.lines && node.sweep < 99);
+      if (drawn.length) {
         gl.disable(gl.CULL_FACE); gl.useProgram(line.program); gl.bindVertexArray(lines.array); gl.bindBuffer(gl.ARRAY_BUFFER, lines.buffer);
         gl.uniformMatrix4fv(line.at.view, false, view); gl.uniform3fv(line.at.eye, eye); gl.uniform2f(line.at.size, width, height);
-        gl.uniform1f(line.at.width, thick); gl.uniform1f(line.at.sweep, sweep); gl.uniform4fv(line.at.ink, ink);
-        list.forEach(node => {
-          if (!node.lines) return;
-          for (let i = 0; i < 4; i++) gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 48, node.lines[0] * 48 + i * 12);
-          gl.uniformMatrix4fv(line.at.model, false, node.world); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, node.lines[1]);
-        });
+        gl.uniform1f(line.at.width, thick); gl.uniform4fv(line.at.ink, ink);
+        for (const pass of hand ? [hand, hand * 1.6] : [0]) {
+          gl.uniform1f(line.at.hand, pass);
+          drawn.forEach(node => {
+            for (let i = 0; i < 4; i++) gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 48, node.lines[0] * 48 + i * 12);
+            gl.uniform1f(line.at.sweep, node.sweep); gl.uniformMatrix4fv(line.at.model, false, node.world); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, node.lines[1]);
+          });
+        }
       }
       gl.depthMask(true);
     }
-    return {part, seal, reset, screen, render, slow};
+    /* il disegno della macchina su una trama trasparente, da stendere sul foglio di progetto */
+    const trace = (width, height) => {
+      const texture = gl.createTexture(), buffer = gl.createFramebuffer(), depth = gl.createRenderbuffer();
+      owned.push(() => { gl.deleteTexture(texture); gl.deleteFramebuffer(buffer); gl.deleteRenderbuffer(depth); });
+      gl.bindTexture(gl.TEXTURE_2D, texture); gl.texStorage2D(gl.TEXTURE_2D, 1 + Math.floor(Math.log2(max(width, height))), gl.RGBA8, width, height);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, depth); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, width, height);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, buffer); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
+      return {texture, dirty: false, draw(root, camera, options) { render(root, camera, {...options, target: {buffer, width, height}}); gl.bindTexture(gl.TEXTURE_2D, texture); gl.generateMipmap(gl.TEXTURE_2D); }};
+    };
+    return {part, seal, reset, screen, trace, render, slow, fine: !light};
   }
   return {create, shapes: {lathe, cyl, pipe, ball, torus, box, prism, rounded, circle, gear, tube, ring, quad, moved}};
 })();

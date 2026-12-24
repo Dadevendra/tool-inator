@@ -55,12 +55,12 @@ def main():
             sheets = page.get_by_role('button', name='Scheda di')
             expect(sheets).to_have_count(tool_count)
             sheet = page.get_by_role('dialog')
-            for name, words, rendered in [('Crono-inator', 'Festività italiane', 1), ('Convert-inator', '40 grandezze', 1), ('Planim-inator', 'francescofdd5.github.io', 0)]:
+            for name, words in [('Crono-inator', 'Festività italiane'), ('Convert-inator', '40 grandezze'), ('Planim-inator', 'francescofdd5.github.io'), ('Balilla-inator', 'matiz311.github.io')]:
                 key = page.get_by_role('button', name=f'Scheda di {name}')
                 key.click()
                 expect(sheet.get_by_role('heading')).to_have_text(name)
                 expect(sheet).to_contain_text(words)
-                expect(sheet.locator('canvas.on')).to_have_count(rendered)
+                expect(sheet.locator('canvas.on')).to_have_count(1)
                 page.keyboard.press('Escape')
                 expect(sheet).to_be_hidden()
                 expect(key).to_be_focused()

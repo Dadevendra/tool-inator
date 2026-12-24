@@ -16,9 +16,11 @@
     const step = calm.matches ? 1 : 1 - Math.exp(-Math.min(.05, (now - last) / 1000) * 7);
     last = now;
     light.x += (aim.x - light.x) * step; light.y += (aim.y - light.y) * step;
-    lamp.style.setProperty('--x', `${light.x.toFixed(1)}px`); lamp.style.setProperty('--y', `${light.y.toFixed(1)}px`);
+    /* con una scheda aperta si illumina solo quella: ridisegnare anche la pagina dietro rallenterebbe la macchina 3D */
+    const sheet = document.querySelector('dialog[open]');
+    if (!sheet) { lamp.style.setProperty('--x', `${light.x.toFixed(1)}px`); lamp.style.setProperty('--y', `${light.y.toFixed(1)}px`); }
     /* prima tutte le misure, poi tutte le scritture */
-    [...seen].map(item => [item, item.getBoundingClientRect()]).forEach(([item, box]) => {
+    [...seen].filter(item => !sheet || item === sheet).map(item => [item, item.getBoundingClientRect()]).forEach(([item, box]) => {
       const x = box.left + box.width / 2 - light.x, y = box.top + box.height / 2 - light.y, far = Math.hypot(x, y) || 1;
       const length = Math.min(1, .3 + far / 420) * (.75 + .5 * Math.min(1, far / 1300));
       item.style.setProperty('--dx', (x / far * length).toFixed(2)); item.style.setProperty('--dy', (y / far * length).toFixed(2));
