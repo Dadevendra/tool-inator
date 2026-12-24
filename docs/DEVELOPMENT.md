@@ -106,7 +106,7 @@ packaging descritti sotto.
   diversi durante i cambi di ora legale: questa distinzione è presente nel codice.
 - Ogni strumento collega `assets/surface.css` e `assets/tool.css` e tiene nel proprio
   `<style>` solo ciò che gli è proprio: lo smalto della sua macchina (`--accent`, leggibile come
-  testo, e se serve `--enamel` e `--on`) e uno o due suoi particolari. Niente font, temi o altre tinte.
+  testo, e se serve `--enamel` e `--on`) e i suoi pezzi stilizzati (`.rig`, SVG a tinte piatte). Niente font o temi.
   Un nuovo strumento parte dall'intestazione, dai pannelli e dagli script di uno esistente.
 - Dentro la homepage il frame è alto quanto la pagina: finestre e avvisi vanno posizionati
   con `--view-top` e `--view-height`, misurati da `assets/tool-navigation.js`.

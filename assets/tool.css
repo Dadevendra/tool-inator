@@ -4,8 +4,10 @@
 .lab-home{display:inline-block;margin-bottom:20px;padding:8px 0;font-size:20px;font-weight:700;letter-spacing:-.02em;text-decoration:none}
 .head{display:flex;flex-wrap:wrap;align-items:center;gap:20px 28px;margin-bottom:32px}
 .head>div{flex:1 1 300px;min-width:0}
-.head>.mark{flex:none;width:148px;padding:10px 7px 7px;border-radius:22px;box-shadow:var(--well)}
-.mark img{width:100%}
+/* i pezzi della macchina, stilizzati, montati sul bordo dei pannelli: ogni pagina disegna i suoi */
+.rig{position:relative;height:112px;clip-path:inset(-60px -20px 0);filter:drop-shadow(calc(var(--dx,.6)*7px) calc(var(--dy,.8)*7px) 5px #3b332b59);pointer-events:none}
+.rig>*{position:absolute;bottom:0;left:50%;height:100%;translate:-50%}
+.head:has(~.rig){margin-bottom:12px}
 h1{font-size:clamp(32px,3.6vw,46px)}
 h2{font-size:20px;line-height:1.3;letter-spacing:-.01em}
 .lead{max-width:64ch;margin-top:10px}
@@ -68,13 +70,13 @@ html[data-lab-embedded] .toast{top:calc(var(--view-top,0px) + var(--view-height,
 @media(max-width:600px){
   .wrap{padding-inline:12px;padding-bottom:72px}
   .head{gap:16px;margin:0 4px 24px}
-  .head>.mark{width:92px;padding:7px 5px 5px;border-radius:18px}
+  .rig{height:78px}
   .head>div{flex-basis:200px}
   .head .lead{font-size:16px}
   .panel{padding:20px 16px;border-radius:26px}
   .layout{gap:24px}
 }
-@media(prefers-contrast:more){.panel,.seg,.meter,.mark{border:1px solid var(--ink)}}
+@media(prefers-contrast:more){.panel,.seg,.meter{border:1px solid var(--ink)}}
 @media(forced-colors:active){
   .seg,.meter{border:1px solid}
   input[type=range]::-webkit-slider-thumb{border:2px solid}

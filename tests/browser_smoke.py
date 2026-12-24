@@ -84,6 +84,8 @@ def main():
             spell = page.frame_locator('iframe[title="Spelling-inator"]')
             spell.locator('#testo').fill('Matteo 123')
             expect(spell.locator('#out')).to_contain_text('Milano', ignore_case=True)
+            # The wheel of the chosen alphabet stands out on the machine.
+            expect(spell.locator('.wheels .on')).to_have_attribute('data-wheel', 'it')
             page.get_by_role('link', name='Tool-inator, homepage').press('Enter')
             expect(page.locator('.tool-card').first).to_be_focused()
             spelling.click()

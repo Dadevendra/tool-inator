@@ -31,9 +31,15 @@ h2 + .riga { border-top: 0; }
 @keyframes flap { from { scale: 1 .1; } }
 @media (max-width: 420px) {
 	.seg { width: 100%; flex-wrap: nowrap; }
-	.seg > * { flex: 1 1 0; min-width: 0; padding-inline: 6px; }
-	.seg > select { flex-grow: 1.4; padding-right: 26px; background-position: right 6px center; }
+	.seg > * { flex: 1 0 auto; padding-inline: 6px; }
+	.seg > select { flex: 1 1 0; padding-right: 26px; background-position: right 6px center; }
 }
+/* i pezzi della macchina */
+.rig > .horn { left: 88px; }
+@media (max-width: 600px) { .rig > .horn { left: 52px; } .rig > .wheels { left: 55%; } }
+.wheels g { transform-origin: 0 64px; transform: scaleY(.8); transition: transform .35s ease-out; }
+.wheels .on { transform: none; }
+.wheels path { stroke-dashoffset: calc(var(--turn, 0) * 10px); transition: stroke-dashoffset .35s ease-out; }
 </style>
 </head>
 <body>
@@ -41,9 +47,9 @@ h2 + .riga { border-top: 0; }
 <main class="wrap">
 <a class="lab-home" data-lab-home href="./index.html#tools">← Tool-inator</a>
 <header class="head">
-  <div class="mark"><img src="./assets/inator/Spelling.webp" alt="" width="560" height="500"></div>
   <div><h1>Spelling-inator</h1><p class="lead">Compita parole, nomi e codici da dettare a voce. <span>Versione 2.2</span></p></div>
 </header>
+<div class="rig" aria-hidden="true"><svg class="horn" viewBox="0 0 120 112"><path d="M88 112V98C88 86 80 84 71 77" fill="none" stroke="#a87a2e" stroke-width="9"/><g transform="translate(74 80) rotate(-44)"><path d="M-5 4C-6-32-12-50-38-64H38C12-50 6-32 5 4Z" fill="#d9a441"/><path d="M-5 4C-6-32-12-50-38-64H-20C-6-50-2-32-1 4Z" fill="#efcb80"/><ellipse cy="-64" rx="38" ry="11" fill="#a87a2e" stroke="#efcb80" stroke-width="3"/><rect x="-8" y="-14" width="16" height="6" rx="3" fill="#c8402c"/></g></svg><svg class="wheels" viewBox="0 0 260 112"><linearGradient id="tondo" x2="0" y2="1"><stop stop-opacity=".45"/><stop offset=".35" stop-color="#fff" stop-opacity=".18"/><stop offset=".6" stop-opacity="0"/><stop offset="1" stop-opacity=".5"/></linearGradient><rect x="10" y="60" width="238" height="7" rx="3" fill="#98a1a7"/><rect x="10" y="60" width="238" height="3" rx="1" fill="#f4f6f7"/><g data-wheel="it"><rect x="46" y="22" width="18" height="84" rx="5" fill="#c8402c"/><path d="M55 24V104" stroke="#0003" stroke-width="18" stroke-dasharray="3 7"/><rect x="46" y="22" width="18" height="84" rx="5" fill="url(#tondo)"/></g><g data-wheel="es"><rect x="71" y="22" width="18" height="84" rx="5" fill="#e5a21c"/><path d="M80 24V104" stroke="#0003" stroke-width="18" stroke-dasharray="3 7"/><rect x="71" y="22" width="18" height="84" rx="5" fill="url(#tondo)"/></g><g data-wheel="en"><rect x="96" y="22" width="18" height="84" rx="5" fill="#2f7352"/><path d="M105 24V104" stroke="#0003" stroke-width="18" stroke-dasharray="3 7"/><rect x="96" y="22" width="18" height="84" rx="5" fill="url(#tondo)"/></g><g data-wheel="fr"><rect x="121" y="22" width="18" height="84" rx="5" fill="#1c6278"/><path d="M130 24V104" stroke="#0003" stroke-width="18" stroke-dasharray="3 7"/><rect x="121" y="22" width="18" height="84" rx="5" fill="url(#tondo)"/></g><g data-wheel="sc"><rect x="146" y="22" width="18" height="84" rx="5" fill="#f8f7f4"/><path d="M155 24V104" stroke="#0003" stroke-width="18" stroke-dasharray="3 7"/><rect x="146" y="22" width="18" height="84" rx="5" fill="url(#tondo)"/></g><g data-wheel="egl"><rect x="171" y="22" width="18" height="84" rx="5" fill="#b9673a"/><path d="M180 24V104" stroke="#0003" stroke-width="18" stroke-dasharray="3 7"/><rect x="171" y="22" width="18" height="84" rx="5" fill="url(#tondo)"/></g><g data-wheel="scn"><rect x="196" y="22" width="18" height="84" rx="5" fill="#26292b"/><path d="M205 24V104" stroke="#fff4" stroke-width="18" stroke-dasharray="3 7"/><rect x="196" y="22" width="18" height="84" rx="5" fill="url(#tondo)"/></g><rect x="24" y="42" width="11" height="70" rx="3" fill="#d9a441"/><rect x="24" y="42" width="4" height="70" rx="2" fill="#efcb80"/><rect x="224" y="42" width="11" height="70" rx="3" fill="#d9a441"/><rect x="224" y="42" width="4" height="70" rx="2" fill="#efcb80"/><circle cx="249" cy="63" r="9" fill="#c8402c"/><circle cx="246" cy="60" r="2.5" fill="#fff9"/></svg></div>
 
 <div class="layout">
 <div class="panel">
@@ -294,7 +300,9 @@ h2 + .riga { border-top: 0; }
 		});
 	}
 
+	var rig = document.querySelector('.rig');
 	function render(popLast) {
+		rig.style.setProperty('--turn', input.value.length);
 		var data = spell(input.value);
 		out.textContent = '';
 		if (!data.length) {
@@ -348,6 +356,7 @@ h2 + .riga { border-top: 0; }
 		modeButtons.forEach(function (b) {
 			b.setAttribute('aria-pressed', String(b.dataset.mode === m));
 		});
+		rig.querySelectorAll('[data-wheel]').forEach(function (w) { w.classList.toggle('on', w.dataset.wheel === m); });
 		input.placeholder = UI[m].ph;
 		input.setAttribute('aria-label', UI[m].ph);
 		$('copia').textContent = UI[m].copy;

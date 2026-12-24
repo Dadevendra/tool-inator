@@ -78,6 +78,12 @@ footer.footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 
   .mini-head{flex-direction:column;gap:0}
   .tabs{width:auto;margin-inline:-4px}
 }
+/* i pezzi della macchina */
+.cog{transform:rotate(calc(var(--turn,0)*25.7deg));transition:transform .18s ease-out}
+.cog.back{transform:rotate(calc(var(--turn,0)*-32.7deg))}
+.hour{transform:rotate(var(--hour,300deg));transform-origin:120px 74px}
+.minute{transform:rotate(var(--minute,60deg));transform-origin:120px 74px}
+@media(min-width:1180px){.timezone{max-width:calc(50% - 140px)}.rig{margin-top:-72px}}
 </style>
 </head>
 <body>
@@ -96,7 +102,6 @@ footer.footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 
 <main class="wrap">
 <a class="lab-home" data-lab-home href="./index.html#tools">← Tool-inator</a>
 <header class="head">
-  <div class="mark"><img src="./assets/inator/Crono.webp" alt="" width="560" height="500"></div>
   <div><h1>Crono-inator</h1><p class="lead">Aggiungi o togli tempo, misura intervalli, conta giorni lavorativi, converti fusi e timestamp.</p></div>
   <div class="clock"><span class="t" id="clkTime">--:--:--</span><span id="clkDate">&nbsp;</span></div>
 </header>
@@ -104,6 +109,7 @@ footer.footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 
     <span>Fuso attuale: <strong class="timezone-value" id="localTimezone" role="status">Rilevamento…</strong></span>
     <button type="button" data-copy="localTimezone" data-copy-label="Copia fuso" aria-live="polite">Copia fuso</button>
   </div>
+<div class="rig" aria-hidden="true"><svg class="clock-work" viewBox="0 0 240 112"><g class="cog" style="transform-origin:50px 96px"><circle cx="50" cy="96" r="25" fill="none" stroke="#d9a441" stroke-width="10" stroke-dasharray="1" pathLength="28"/><circle cx="50" cy="96" r="22" fill="#d9a441"/><circle cx="50" cy="96" r="16" fill="none" stroke="#0003" stroke-width="2"/><circle cx="61.0" cy="96.0" r="3.8" fill="#0004"/><circle cx="53.4" cy="106.5" r="3.8" fill="#0004"/><circle cx="41.1" cy="102.5" r="3.8" fill="#0004"/><circle cx="41.1" cy="89.5" r="3.8" fill="#0004"/><circle cx="53.4" cy="85.5" r="3.8" fill="#0004"/><circle cx="50" cy="96" r="3.5" fill="#f4f6f7"/></g><g class="cog back" style="transform-origin:190px 99px"><circle cx="190" cy="99" r="20" fill="none" stroke="#b9673a" stroke-width="10" stroke-dasharray="1" pathLength="22"/><circle cx="190" cy="99" r="17" fill="#b9673a"/><circle cx="190" cy="99" r="11" fill="none" stroke="#0003" stroke-width="2"/><circle cx="198.5" cy="99.0" r="3.0" fill="#0004"/><circle cx="192.6" cy="107.1" r="3.0" fill="#0004"/><circle cx="183.1" cy="104.0" r="3.0" fill="#0004"/><circle cx="183.1" cy="94.0" r="3.0" fill="#0004"/><circle cx="192.6" cy="90.9" r="3.0" fill="#0004"/><circle cx="190" cy="99" r="3.5" fill="#f4f6f7"/></g><path d="M22 112V104A98 96 0 0 1 218 104V112" fill="#ffffff2e" stroke="#98a1a7" stroke-width="1.5"/><path d="M40 92A82 82 0 0 1 84 32" fill="none" stroke="#fffc" stroke-width="3" stroke-linecap="round"/><circle cx="120" cy="8" r="6" fill="#d9a441"/><circle cx="118" cy="6" r="2" fill="#efcb80"/><circle cx="120" cy="74" r="46" fill="#1c6278"/><circle cx="120" cy="74" r="41" fill="none" stroke="#efcb80" stroke-width="4" stroke-dasharray=".4 1.6" pathLength="48" opacity=".7"/><circle cx="120" cy="74" r="35" fill="#f3ead6" stroke="#d9a441" stroke-width="3"/><circle cx="120" cy="74" r="28" fill="none" stroke="#26292b" stroke-width="5" stroke-dasharray=".12 1.88" stroke-dashoffset=".06" pathLength="24"/><path d="M120 76V56" class="hour" stroke="#26292b" stroke-width="4" stroke-linecap="round"/><path d="M120 77V48" class="minute" stroke="#26292b" stroke-width="2.6" stroke-linecap="round"/><circle cx="120" cy="74" r="3.5" fill="#d9a441"/><path d="M113 22H127L120 33Z" fill="#c8402c"/></svg></div>
 
   <!-- BARRA DELL'ANNO -->
   <div class="panel year">
@@ -543,6 +549,8 @@ function tick(){
   updateTimezone(n);
   $('clkTime').textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
   $('clkDate').textContent = `${fmtLong(n)} · sett. ${isoWeek(n).week} · ${Math.floor(n/1000)}`;
+  const rig = document.querySelector('.rig').style, m = n.getHours()*60 + n.getMinutes();
+  rig.setProperty('--turn', Math.floor(n/1000) % 86400); rig.setProperty('--minute', m*6 + 'deg'); rig.setProperty('--hour', m/2 + 'deg');
   yearBar(n);
 }
 tick(); setInterval(tick, 1000);

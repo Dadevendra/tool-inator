@@ -22,7 +22,7 @@ disabilitato fino alla configurazione del proprietario.
 | `index.html` | Homepage, contenitore degli strumenti e indicazione/copia del fuso locale attuale. |
 | `assets/surface.css` | Base grafica comune a homepage e strumenti: colori, font, luce, tasti e campi. `--accent`, `--enamel` e `--on` sono la tinta dei comandi, che ogni strumento ridefinisce. Rilievi e pozzetti sono ripresi da neu (licenza MIT), senza dipendenze. |
 | `assets/laboratory.css` | Stili della sola homepage. |
-| `assets/tool.css` | Stili comuni degli strumenti: `.panel` in rilievo per i comandi, `.panel.result` inciso per le risposte, `.seg` per i selettori, `.go` per l'azione principale. |
+| `assets/tool.css` | Stili comuni degli strumenti: `.panel` in rilievo per i comandi, `.panel.result` inciso per le risposte, `.seg` per i selettori, `.go` per l'azione principale, `.rig` per i pezzi della macchina montati sul bordo dei pannelli, disegnati in SVG in ogni pagina e nascosti ai lettori di schermo. |
 | `assets/fonts/` | Instrument Sans (licenza OFL), servito dal sito. |
 | `assets/light.js` | La luce di homepage e strumenti: segue il mouse e scrive il verso delle ombre sugli elementi visibili. Uno strumento aperto nella homepage le passa la posizione del mouse. |
 | `assets/tool-sheet.js` | Disegno e pulsante **Scheda** su ogni strumento, e finestra della scheda. Il testo è il blocco `.more` della scheda o, se manca, la sua descrizione. |

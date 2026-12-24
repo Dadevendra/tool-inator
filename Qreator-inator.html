@@ -40,6 +40,13 @@
   .preview{position:static;order:-1}
 }
 @media(max-width:480px){.row2{grid-template-columns:minmax(0,1fr)}.colors{gap:12px}}
+/* i pezzi della macchina */
+.rig>:is(.rail,.chain){right:50px;left:50px;translate:none}
+.rail{bottom:46%;height:8%;background:linear-gradient(#f4f6f7,#98a1a7)}
+.chain{right:calc(100% - var(--pen,62%))!important;bottom:60%;height:9%;background:repeating-linear-gradient(90deg,#26292b 0 9px,#0000 9px 12px);transition:right .7s ease-in-out}
+.rig>.motor{left:28px;translate:none}
+.rig>.motor.end{right:28px;left:auto}
+.rig>.pens{left:var(--pen,62%);transition:left .7s ease-in-out}
 </style>
 </head>
 <body>
@@ -47,9 +54,9 @@
 <main class="wrap">
 <a class="lab-home" data-lab-home href="./index.html#tools">← Tool-inator</a>
 <header class="head">
-  <div class="mark"><img src="./assets/inator/Qreator.webp" alt="" width="560" height="500"></div>
   <div><h1>Qreator-inator</h1><p class="lead">Scrivi un link o un testo, scegli forme e colori, aggiungi il tuo logo e scarica in PNG, JPG o SVG.</p></div>
 </header>
+<div class="rig" aria-hidden="true"><i class="chain"></i><i class="rail"></i><svg class="motor" viewBox="0 0 60 112"><rect x="14" y="58" width="32" height="54" rx="3" fill="#f3ead6"/><rect x="6" y="24" width="48" height="40" rx="5" fill="#26292b"/><rect x="6" y="24" width="48" height="8" rx="4" fill="#4a4f52"/><rect x="22" y="14" width="16" height="10" rx="2" fill="#98a1a7"/><circle cx="30" cy="48" r="4" fill="#98a1a7"/></svg><svg class="motor end" viewBox="0 0 60 112"><rect x="14" y="58" width="32" height="54" rx="3" fill="#f3ead6"/><rect x="6" y="24" width="48" height="40" rx="5" fill="#26292b"/><rect x="6" y="24" width="48" height="8" rx="4" fill="#4a4f52"/><rect x="22" y="14" width="16" height="10" rx="2" fill="#98a1a7"/><circle cx="30" cy="48" r="4" fill="#98a1a7"/></svg><svg class="pens" viewBox="0 0 84 112"><path d="M20 74h10v18l-5 9-5-9z" fill="#c8402c"/><path d="M37 74h10v22l-5 9-5-9z" fill="#1c6278"/><path d="M54 74h10v18l-5 9-5-9z" fill="#26292b"/><rect x="8" y="34" width="68" height="42" rx="6" fill="#c8402c"/><rect x="8" y="34" width="68" height="7" rx="4" fill="#e2705c"/><rect x="18" y="50" width="48" height="7" rx="3" fill="#0003"/></svg></div>
 
   <div class="layout">
     <div class="controls">
@@ -297,6 +304,7 @@
       if (my !== token) return;
       var pv = $('pv'); pv.width = pv.height = PW;
       pv.getContext('2d').drawImage(c, 0, 0);
+      document.querySelector('.rig').style.setProperty('--pen', 25 + my * 23 % 50 + '%');
     } catch (e) {
       if (my === token) toast('Testo troppo lungo per un QR code. Accorcialo o abbassa la resistenza agli errori.');
     }
