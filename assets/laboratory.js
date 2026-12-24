@@ -21,15 +21,16 @@
   const count = document.querySelectorAll('.tool-card').length;
   document.getElementById('toolCount').textContent = `${String(count).padStart(2, '0')} invenzioni attualmente disponibili`;
 
+  const plain = text => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, ''); /* «festivita» trova «Festività» */
   const empty = document.getElementById('empty');
   document.getElementById('search').addEventListener('input', event => {
-    const words = event.target.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const words = plain(event.target.value).split(/\s+/).filter(Boolean);
     let found = 0;
     ['grid', 'extGrid'].forEach(id => {
       const grid = document.getElementById(id);
       let shown = 0;
       grid.querySelectorAll('.tool-card').forEach(card => {
-        const text = `${card.dataset.search || ''} ${card.textContent}`.toLowerCase();
+        const text = plain(`${card.dataset.search || ''} ${card.textContent}`);
         card.hidden = !words.every(word => text.includes(word));
         shown += !card.hidden;
       });

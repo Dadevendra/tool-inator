@@ -28,6 +28,9 @@ Su Windows si può usare `py -3` al posto di `python`. Aprire
   per lasciarle autonome: aggiornarli insieme.
 - **Librerie da jsDelivr.** Qreator-inator e la modalità Foto di Layer-inator scaricano una
   libreria a versione fissa; senza connessione quelle funzioni non sono disponibili.
+- **Dati di Valut-inator.** Quando escono i prezzi dell'anno chiuso, di solito in primavera, rigenerarli con
+  `python tools/update_currency_data.py` e ricontrollare i valori attesi in `tests/browser_smoke.py`,
+  la tabella `LIRE` di `assets/inator/machines.js` e l'anno citato nel README.
 - **Link.** Devono restare relativi, per funzionare da file locale e nelle anteprime.
 
 ## Verifiche automatiche

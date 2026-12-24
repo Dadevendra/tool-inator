@@ -27,9 +27,10 @@ Il progetto è in sviluppo e non ha ancora una matrice di versioni supportate.
 Per ogni segnalazione indicare il commit e l'ambiente interessati, senza allegare
 dati riservati. Il supporto alle future release sarà definito dal proprietario.
 
-Gli strumenti lavorano nel browser. Fanno richieste esterne la homepage (un font da
-Google Fonts), gli strumenti che caricano una libreria da jsDelivr e il modulo
-Request-inator, che pubblica il testo inviato in un'issue: dati e credenziali di quel
-servizio sono descritti in [REQUEST_INATOR.md](docs/REQUEST_INATOR.md). Queste
-caratteristiche non costituiscono una certificazione di sicurezza. L'aggiunta di servizi remoti,
-storage di dati utente o dipendenze richiede una valutazione specifica.
+Gli strumenti lavorano nel browser. Fanno richieste esterne la homepage (un font da Google
+Fonts), gli strumenti che caricano una libreria da jsDelivr, Valut-inator, che ne scarica i
+cambi del giorno, e il modulo Request-inator, che pubblica il testo inviato in un'issue:
+dati e credenziali di quel servizio sono descritti in
+[REQUEST_INATOR.md](docs/REQUEST_INATOR.md). Queste caratteristiche non costituiscono una
+certificazione di sicurezza. L'aggiunta di servizi remoti, storage di dati utente o
+dipendenze richiede una valutazione specifica.

@@ -3,6 +3,7 @@ import base64
 import functools
 import http.server
 import json
+import re
 import threading
 import zipfile
 from pathlib import Path
@@ -44,6 +45,8 @@ def main():
             search = page.get_by_label('Cerca uno strumento')
             search.fill('RETE')
             expect(cards).to_have_text(['Subnet-inator', 'FileTrasf-inator', 'FabricIP-inator'])
+            search.fill('festivita')
+            expect(cards).to_have_text(['Crono-inator'])
             search.fill('balilla')
             expect(page.locator('#tools')).to_be_hidden()
             search.fill('nessuno-lo-ha')
@@ -238,6 +241,53 @@ def main():
             assert_width(page)
             page.set_viewport_size({'width': 1365, 'height': 900})
 
+            # Valut-inator: official euro rates and consumer prices, with the rates saved in the page.
+            page.goto(f'{base}/Valut-inator.html')
+            expect(page.locator('#risultato')).to_have_text('651,66 euro')
+            expect(page.locator('#fonte')).to_have_text(re.compile(r'^Cambi aggiornati al \d+ \w+ \d{4}\. Prezzi aggiornati al \d{4}'))
+            page.locator('#a').select_option('USD')
+            expect(page.locator('#fonte')).to_contain_text('quelli di oggi non sono stati scaricati')
+            page.locator('#a').select_option('EUR')
+            page.locator('#importo').fill('1.936,27')
+            page.locator('#annoDa').fill('2002')
+            expect(page.locator('#cosa')).to_have_text('1936,27 lire italiane al cambio fisso')
+            expect(page.locator('#risultato')).to_have_text('1 euro')
+            page.locator('#scambia').click()
+            expect(page.locator('#da')).to_have_value('EUR')
+            page.locator('#importo').fill('dieci')
+            expect(page.locator('#errore')).to_contain_text('Scrivi un importo')
+            expect(page.locator('#esito')).to_be_hidden()
+
+            # Input as phones and people write it: curly quotes, halves, CIDR notation, commas for dots.
+            page.goto(f'{base}/Spelling-inator.html')
+            page.locator('#testo').fill('L’A')
+            expect(page.locator('#out')).to_contain_text('apostrofo')
+            page.goto(f'{base}/Crono-inator.html')
+            for typed, read in [('un’ora e mezza', '1,5 ore'), ('tre giorni e 4 ore', '3 giorni, 4 ore'), ('2 anni e mezzo', '2 anni, 6 mesi'), ('2 ore e un quarto', 'Non ho capito')]:
+                page.locator('#cExpr').fill(typed)
+                expect(page.locator('#cParsed')).to_contain_text(read)
+            page.goto(f'{base}/Crono-inator.html#timestamp')
+            page.locator('#tIn').fill('1700000000.5')
+            expect(page.locator('#tUtc')).to_have_text('2023-11-14 22:13:20 UTC')
+            page.locator('#tIn').fill('x')
+            expect(page.locator('#tUtc')).to_be_hidden()
+            page.goto(f'{base}/Subnet-inator.html')
+            page.locator('#address').fill('10,0,0,70/26')
+            expect(page.locator('#results')).to_contain_text('10.0.0.64 / 26')
+            page.goto(f'{base}/Diff-inator.html')
+            page.locator('#right').fill('a\nb')
+            expect(page.locator('#stats .added strong')).to_have_text('2')
+            expect(page.locator('#stats .changed strong')).to_have_text('0')
+            page.goto(f'{base}/Convert-inator.html')
+            assert page.evaluate('fmt(2 ** 40)') == '1.099.511.627.776'
+            # The QR library is blocked here: a stand-in shows the bytes it would receive.
+            page.goto(f'{base}/Qreator-inator.html')
+            expect(page.locator('#hint')).to_contain_text('Non riesco a caricare il generatore')
+            page.evaluate('() => {window.QRCodeStyling = class {constructor(options) {window.qr = options.data} getRawData() {return Promise.reject(Error())}}}')
+            page.locator('#f-text').fill('Menù € 😀')
+            expect(page.locator('#hint')).to_contain_text('Testo troppo lungo')
+            assert page.evaluate('new TextDecoder().decode(Uint8Array.from(qr, c => c.charCodeAt()))') == 'Menù € 😀'
+
             page.goto(f'{base}/index.html#tool=../../outside.html')
             expect(page.locator('#homeView')).to_be_visible()
             expect(page.locator('#toolView')).to_be_hidden()
@@ -295,7 +345,7 @@ def main():
             assert len(submitted) == 1 and submitted[0]['consent'] is True
             expect(page.get_by_role('link', name='Segui la richiesta su GitHub')).to_have_attribute('href', 'https://github.com/Dadevendra/tool-inator/issues/999')
             assert not errors, errors
-            print(f'PASS: Chromium {browser.version}; navigation, history, retained state, keyboard, mobile, standalone, file://, regional spelling, Qreator, Subnet, Diff, Passw embedded, Layer colour layers and exports, request form; no JS exceptions.')
+            print(f'PASS: Chromium {browser.version}; navigation, history, retained state, keyboard, mobile, standalone, file://, regional spelling, Qreator, Subnet, Diff, Passw embedded, Layer colour layers and exports, Valut, typed input, request form; no JS exceptions.')
             browser.close()
     finally:
         server.shutdown()

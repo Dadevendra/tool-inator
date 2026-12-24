@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Converte valute di oggi e del passato, tenendo conto dell’inflazione.">
+<title>Valut-inator</title>
+<script src="./assets/theme.js"></script>
+<link rel="stylesheet" href="./assets/surface.css">
+<link rel="stylesheet" href="./assets/tool.css">
+<script src="./assets/tool-navigation.js" defer></script>
+<script src="./assets/light.js" defer></script>
+<style>
+:root{--enamel:#5f5d1d}
+#importo{height:64px;font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}
+/* l'anno esce in una finestrella, come le cifre del registratore di cassa */
+.anno{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.anno output{min-width:76px;padding:4px 12px;border-radius:7px;background:var(--slate);color:#f6f3ec;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;text-align:center}
+.lato{display:grid;gap:14px;padding-top:20px;border-top:1px solid var(--line)}
+.cosa{color:var(--soft);font-size:17px}
+#risultato{font-size:clamp(30px,3.4vw,46px)}
+.storia{margin-top:32px}
+.storia h2{flex:1 1 260px}
+#lettura{font-variant-numeric:tabular-nums}
+/* una colonna per anno; lo zero sta dove serve, sopra il minimo se i prezzi sono scesi */
+.grafico{position:relative;display:flex;height:200px;border-bottom:1px solid var(--line)}
+.grafico button{flex:1 1 0;position:relative;min-width:0;min-height:0;padding:0;border-radius:0;background:none;box-shadow:none}
+.grafico i{position:absolute;left:50%;width:min(24px,80%);translate:-50%;top:var(--t);height:max(1px,var(--h));border-radius:min(4px,30%) min(4px,30%) 0 0;background:light-dark(#b3aea6,#6a6a6e)}
+.grafico .giu i{border-radius:0 0 min(4px,30%) min(4px,30%)}
+.grafico .dentro i{background:var(--accent)}
+.grafico button:is(:hover,:focus-visible)::before{content:"";position:absolute;inset:0;background:light-dark(#0000000f,#ffffff14)}
+.scala{position:absolute;left:0;color:var(--soft);font-size:13px;line-height:1;pointer-events:none}
+.linea{position:absolute;inset:auto 0;border-top:1px solid var(--line);pointer-events:none}
+.anni{position:relative;height:18px;margin-top:-12px;color:var(--soft);font-size:13px}
+.anni span{position:absolute;translate:-50%}
+details summary{width:fit-content;cursor:pointer;font-size:15px}
+.tabella{max-height:320px;margin-top:14px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 12px 7px 0;border-top:1px solid var(--line);text-align:right;font-weight:500}
+th:first-child{text-align:left}
+thead th{border:0;color:var(--soft)}
+</style>
+<template id="scheda">
+  <p>Batti un importo, scegli la valuta e l’anno: il registratore ti dice quanto varrebbe oggi, o in un’altra valuta e in un altro anno.</p>
+  <ul><li>Lire, marchi, franchi e le altre valute sostituite dall’euro</li><li>Prezzi al consumo dal 1960, Paese per Paese</li><li>Cambi aggiornati ogni giorno, o quelli salvati se sei senza connessione</li></ul>
+  <p class="use">Quando serve: vecchi stipendi, prezzi di una volta, contanti ritrovati, viaggi.</p>
+</template>
+</head>
+<body>
+<div class="lamp" aria-hidden="true"></div>
+<main class="wrap">
+<a class="lab-home" data-lab-home href="./index.html#tools">← Tool-inator</a>
+<header class="head">
+  <div class="mark"><img src="./assets/inator/Valut.webp" alt="" width="560" height="500"></div>
+  <div><h1>Valut-inator</h1><p class="lead">Converte valute di oggi e del passato e dice quanto vale adesso una somma di ieri, con l’inflazione del suo Paese.</p></div>
+</header>
+<div class="layout">
+  <section class="panel">
+    <h2>Quanto valeva</h2>
+    <div class="field"><label for="importo">Importo</label><input id="importo" inputmode="decimal" autocomplete="off" value="100.000"></div>
+    <div class="field"><label for="da">Valuta</label><select id="da"></select></div>
+    <div class="field"><div class="anno"><label for="annoDa">Anno dell’importo</label><output id="vistaDa" for="annoDa"></output></div><input type="range" id="annoDa"></div>
+    <div class="lato">
+      <div class="field"><label for="a">Converti in</label><select id="a"></select></div>
+      <div class="field"><div class="anno"><label for="annoA">Anno del risultato</label><output id="vistaA" for="annoA"></output></div><input type="range" id="annoA"></div>
+      <div class="row"><button id="scambia">Scambia i due lati</button></div>
+    </div>
+    <p class="error" id="errore" role="alert"></p>
+  </section>
+  <section class="panel result" id="esito">
+    <h2>Risultato</h2>
+    <div aria-live="polite"><p class="cosa" id="cosa"></p><div class="big" id="risultato"></div><p class="cosa" id="dove"></p></div>
+    <div class="row"><button class="go" id="copia">Copia</button></div>
+    <dl class="kv" id="dettagli"></dl>
+    <p id="fonte"></p>
+  </section>
+</div>
+<section class="panel storia" id="storia">
+  <div class="row"><h2 id="titolo"></h2><p id="lettura" aria-live="polite"></p></div>
+  <div class="grafico" id="grafico" role="group"></div>
+  <div class="anni" id="anni" aria-hidden="true"></div>
+  <details><summary>Tutti gli anni in tabella</summary><div class="tabella" tabindex="0"><table><thead><tr><th>Anno</th><th>Inflazione</th><th id="colonna"></th></tr></thead><tbody id="righe"></tbody></table></div></details>
+</section>
+<p class="footer">L’importo resta sul dispositivo: dalla rete si scarica solo l’elenco dei cambi. I valori sono indicativi: l’inflazione è la media annua dei prezzi al consumo (Banca Mondiale, FP.CPI.TOTL, <a href="https://creativecommons.org/licenses/by/4.0/deed.it">CC BY 4.0</a>) e per l’euro si usano i prezzi italiani. Il passaggio fra due valute avviene ai cambi di oggi, non a quelli dell’epoca. Per affitti, TFR e altri adeguamenti di legge fanno fede i coefficienti <a href="https://rivaluta.istat.it/">Istat</a>.</p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script src="./assets/valut-inator/dati.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const {currencies: C, prices, last} = VALUTE, OGGI = last + 1;
+const nome = new Intl.DisplayNames('it', {type: 'currency'}), paese = new Intl.DisplayNames('it', {type: 'region'});
+const numero = (n, max = 2) => n.toLocaleString('it-IT', {maximumFractionDigits: max});
+const percento = n => (n > 0 ? '+' : '') + n.toLocaleString('it-IT', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' %';
+/* sotto l'unità contano le cifre significative: 0,00052 euro non è zero */
+const soldi = (n, code) => {
+  const cifre = n && n < 1 ? {maximumSignificantDigits: 3} : {maximumFractionDigits: 2, minimumFractionDigits: Number.isInteger(n) ? 0 : 2}, past = C[code].past;
+  return past ? `${n.toLocaleString('it-IT', cifre)} ${past.split('|')[n === 1 ? 0 : 1]}` : n.toLocaleString('it-IT', {style: 'currency', currency: code, currencyDisplay: 'name', ...cifre});
+};
+let cambi = {giorno: VALUTE.date, freschi: false};
+
+/* qui il punto separa le migliaia, come si scrivono gli importi in Italia: 100.000 è centomila. 12.50 resta 12 e 50 */
+function leggi(testo) {
+  let s = testo.replace(/[\s€$£']/g, '');
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  return /^(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
+}
+/* prezzi dell'ultimo anno chiuso rispetto a quelli dell'anno: 1 se si parla di oggi */
+function aumento(code, anno) {
+  const {from, cpi} = prices[C[code].country];
+  return anno > last ? 1 : cpi[last - from] / cpi[anno - from];
+}
+const converti = (n, da, annoDa, a, annoA) => n * aumento(da, annoDa) / C[da].rate * C[a].rate / aumento(a, annoA);
+
+const oggi = code => C[code].past ? 'cambio fisso' : 'oggi';
+const quando = (code, anno) => anno <= last ? `del ${anno}` : C[code].past ? 'al cambio fisso' : 'di oggi';
+/* il cursore va dal primo all'ultimo anno della valuta; lo scatto in più è oggi. L'anno voluto resta anche se una valuta non ci arriva */
+const scelto = {};
+const anno = lato => { const v = +$('anno' + lato).value; return v > C[$(lato === 'Da' ? 'da' : 'a').value].to ? OGGI : v; };
+function cursore(lato, voluto) {
+  scelto[lato] = voluto;
+  const code = $(lato === 'Da' ? 'da' : 'a').value, {from, to} = C[code], slitta = $('anno' + lato);
+  slitta.min = from; slitta.max = to + 1;
+  slitta.value = voluto > last ? to + 1 : Math.min(to, Math.max(from, voluto));
+}
+function calcola() {
+  const n = leggi($('importo').value), da = $('da').value, a = $('a').value, y = anno('Da'), z = anno('A');
+  for (const [lato, code, v] of [['Da', da, y], ['A', a, z]]) {
+    $('vista' + lato).textContent = v > last ? oggi(code) : v;
+    $('anno' + lato).setAttribute('aria-valuetext', v > last ? oggi(code) : v);
+  }
+  storia(da, y);
+  const valido = Number.isFinite(n);
+  $('errore').textContent = valido ? '' : 'Scrivi un importo, per esempio 100.000 oppure 12,50.';
+  $('esito').hidden = !valido;
+  if (!valido) return;
+  const r = converti(n, da, y, a, z);
+  $('cosa').textContent = `${soldi(n, da)} ${quando(da, y)}`;
+  $('risultato').textContent = soldi(r, a);
+  $('dove').textContent = quando(a, z);
+  const voci = [];
+  if (da !== a && Math.min(y, z) <= last) voci.push(['Al cambio, senza inflazione', soldi(converti(n, da, OGGI, a, OGGI), a)]);
+  for (const [code, v] of [[da, y], [a, z]]) {
+    if (v >= last) continue;
+    const volte = aumento(code, v), voce = [`Prezzi, ${paese.of(C[code].country)}, ${v}–${last}`, `× ${numero(volte)}`];
+    if (!voci.some(([k]) => k === voce[0])) voci.push(voce, ['Inflazione media annua', percento((volte ** (1 / (last - v)) - 1) * 100)]);
+  }
+  for (const code of new Set([da, a])) if (code !== 'EUR') voci.push([C[code].past ? 'Cambio fisso con l’euro' : 'Cambio con l’euro', `1 € = ${numero(C[code].rate, 6)} ${code}`]);
+  $('dettagli').replaceChildren(...voci.flatMap(([k, v]) => [Object.assign(document.createElement('dt'), {textContent: k}), Object.assign(document.createElement('dd'), {textContent: v})]));
+  const giorno = new Date(cambi.giorno + 'T12:00').toLocaleDateString('it-IT', {day: 'numeric', month: 'long', year: 'numeric'});
+  $('fonte').textContent = `Cambi aggiornati al ${giorno}${cambi.freschi || [da, a].every(code => C[code].past || code === 'EUR') ? '' : ', salvati con lo strumento: quelli di oggi non sono stati scaricati'}. Prezzi aggiornati al ${last}${Math.min(y, z) < last && Math.max(y, z) > last ? ', l’ultimo anno completo: «oggi» usa quelli' : ''}.`;
+}
+
+/* ---------- inflazione anno per anno ---------- */
+let disegnato = '';
+function storia(code, y) {
+  const {country, from, to} = C[code], serie = prices[country], tasso = v => (serie.cpi[v - serie.from] / serie.cpi[v - 1 - serie.from] - 1) * 100;
+  const primo = serie.from + 1, tassi = Array.from({length: last - primo + 1}, (_, i) => tasso(primo + i));
+  const leggiAnno = v => `${v}: ${percento(tasso(v))}`;
+  if (disegnato !== code) {
+    disegnato = code;
+    const alto = Math.max(...tassi, 1), basso = Math.min(...tassi, 0), arco = alto - basso, su = v => (alto - v) / arco * 100;
+    $('titolo').textContent = `Inflazione, ${paese.of(country)}, anno per anno`;
+    $('grafico').setAttribute('aria-label', `Inflazione annua dal ${primo} al ${last}, massimo ${percento(Math.max(...tassi))}. Gli stessi dati sono nella tabella.`);
+    const passo = [.5, 1, 2, 5, 10, 20, 50].find(p => arco / p <= 5) || 100, fondo = document.createDocumentFragment();
+    for (let v = Math.ceil(basso / passo) * passo; v <= alto; v += passo) {
+      const linea = document.createElement('div'), scala = document.createElement('span');
+      linea.className = 'linea'; linea.style.top = su(v) + '%'; fondo.append(linea);
+      if (v) { scala.className = 'scala'; scala.style.top = `calc(${su(v)}% - 15px)`; scala.textContent = numero(v, 1) + ' %'; fondo.append(scala); }
+    }
+    const colonne = tassi.map((v, i) => {
+      const b = document.createElement('button'), barra = document.createElement('i'), a = primo + i;
+      b.type = 'button'; b.tabIndex = -1; b.dataset.anno = a; b.className = v < 0 ? 'giu' : ''; b.setAttribute('aria-label', leggiAnno(a));
+      barra.style.setProperty('--t', su(Math.max(v, 0)) + '%'); barra.style.setProperty('--h', Math.abs(v) / arco * 100 + '%');
+      b.append(barra); return b;
+    });
+    $('grafico').replaceChildren(fondo, ...colonne);
+    const ogni = tassi.length > 40 ? 10 : 5;
+    $('anni').replaceChildren(...tassi.map((_, i) => primo + i).filter(a => a % ogni === 0).map(a => { const s = document.createElement('span'); s.textContent = a; s.style.left = (a - primo + .5) / tassi.length * 100 + '%'; return s; }));
+    $('colonna').textContent = `Vale nel ${last}`;
+    $('righe').replaceChildren(...tassi.map((v, i) => { const r = document.createElement('tr'), a = primo + i; r.innerHTML = `<th scope="row">${a}</th><td>${percento(v)}</td><td>× ${numero(aumento(code, a))}</td>`; return r; }).reverse());
+  }
+  for (const b of $('grafico').querySelectorAll('button')) b.classList.toggle('dentro', +b.dataset.anno > y);
+  $('lettura').textContent = $('lettura').dataset.fermo = y > last ? '' : y < primo ? `Dal ${y} i prezzi si sono moltiplicati per ${numero(aumento(code, y))}` : leggiAnno(y);
+}
+const mostra = e => { const b = e.target.closest('button'); $('lettura').textContent = b ? b.getAttribute('aria-label') : $('lettura').dataset.fermo; };
+$('grafico').addEventListener('pointerover', mostra);
+$('grafico').addEventListener('pointerleave', () => { $('lettura').textContent = $('lettura').dataset.fermo; });
+$('grafico').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { cursore('Da', +b.dataset.anno); calcola(); } });
+
+/* ---------- comandi ---------- */
+const gruppo = (titolo, past) => {
+  const g = document.createElement('optgroup'); g.label = titolo;
+  g.append(...Object.keys(C).filter(code => !!C[code].past === past).map(code => [C[code].past?.split('|')[0] || nome.of(code), code]).sort((x, y) => x[0].localeCompare(y[0], 'it')).map(([n, code]) => new Option(`${n} (${code})`, code)));
+  return g;
+};
+for (const [lato, code, v] of [['Da', 'ITL', 1975], ['A', 'EUR', OGGI]]) {
+  const scelta = $(lato === 'Da' ? 'da' : 'a');
+  scelta.append(gruppo('Valute di oggi', false), gruppo('Valute del passato', true));
+  scelta.value = code; cursore(lato, v);
+  scelta.addEventListener('change', () => { cursore(lato, scelto[lato]); calcola(); });
+  $('anno' + lato).addEventListener('input', () => { scelto[lato] = anno(lato); calcola(); });
+}
+$('importo').addEventListener('input', calcola);
+$('importo').addEventListener('change', () => { const n = leggi($('importo').value); if (Number.isFinite(n)) $('importo').value = numero(n, 6); });
+$('scambia').addEventListener('click', () => {
+  const [da, a, y, z] = [$('da').value, $('a').value, anno('Da'), anno('A')];
+  $('da').value = a; $('a').value = da; cursore('Da', z); cursore('A', y); calcola();
+});
+let spento;
+$('copia').addEventListener('click', async () => {
+  const testo = `${$('cosa').textContent} = ${$('risultato').textContent} ${$('dove').textContent}`;
+  let detto = 'Copiato: ' + testo;
+  try { await navigator.clipboard.writeText(testo); }
+  catch { getSelection().selectAllChildren($('risultato')); detto = 'Risultato selezionato: copialo a mano'; }
+  $('toast').textContent = detto; $('toast').classList.add('on');
+  clearTimeout(spento); spento = setTimeout(() => $('toast').classList.remove('on'), 2400);
+});
+calcola();
+
+/* i cambi del giorno arrivano da jsDelivr; se mancano restano quelli salvati in dati.js */
+fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.min.json', {credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(8000)})
+  .then(r => r.ok ? r.json() : Promise.reject(r.status))
+  .then(({date, eur}) => {
+    if (!/^\d{4}-\d\d-\d\d$/.test(date) || date < VALUTE.date) return;
+    for (const [code, c] of Object.entries(C)) { const v = eur[code.toLowerCase()]; if (!c.past && code !== 'EUR' && Number.isFinite(v) && v > 0) c.rate = v; }
+    cambi = {giorno: date, freschi: true}; calcola();
+  }).catch(() => {});
+})();
+</script>
+</body>
+</html>

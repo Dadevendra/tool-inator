@@ -646,7 +646,8 @@ function num(s){s=s.trim().replace(/\s/g,'').replace('−','-');
  return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)?Number(s):NaN}
 function fmt(x){if(!isFinite(x))return '—';if(x===0)return '0';const v=Math.abs(x);
  if(v>=1e15||v<1e-9)return x.toExponential(8).replace(/\.?0+e/,'e').replace('.',',');
- return new Intl.NumberFormat('it-IT',{maximumSignificantDigits:10}).format(x)}
+ // dalle dieci cifre in su contano tutte le unità: 1 TiB sono 1.099.511.627.776 byte
+ return new Intl.NumberFormat('it-IT',v>=1e9?{maximumFractionDigits:0}:{maximumSignificantDigits:10}).format(x)}
 function parseBase(s,r){s=s.trim().toLowerCase().replace(/\s/g,'');const neg=s[0]==='-';if(neg)s=s.slice(1);if(!s)return null;let n=0n;for(const ch of s){const d=parseInt(ch,36);if(!(d<r))return null;n=n*BigInt(r)+BigInt(d)}return neg?-n:n}
 // fattore negativo = unità inversa (valore base = k / x)
 function convert(c,v,i,j){
