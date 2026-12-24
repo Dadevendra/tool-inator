@@ -4,8 +4,8 @@
 
 ### Changed
 
-- Homepage ridisegnata come laboratorio in 3D: un banco da lavoro con una macchina per ogni strumento, disegnato con WebGL senza librerie. Scorrendo la pagina si cammina lungo il banco; ogni macchina fa il mestiere del proprio strumento, si gira trascinando, si aziona toccandola e si smonta. Una cassettiera elenca e cerca tutti gli strumenti, un interruttore spegne il laboratorio. Gli strumenti esterni sono gli appunti che il Dott. Vesper spedisce con la posta pneumatica: fogli scritti a mano che si srotolano, con lo schizzo che si disegna e la destinazione del link. Senza WebGL o senza JavaScript le schede restano un elenco; con movimento ridotto o senza scheda grafica non ci sono animazioni continue. Rimossi marquee, striscia dei numeri, filtri per categoria e scheda tecnica modale. Link, navigazione incorporata, fuso orario e modulo richieste invariati.
-- `tools/generate_catalog.py` genera le schede nel nuovo formato e non aggiorna più la striscia dei numeri, rimossa.
+- Homepage ridisegnata come il banco di un laboratorio, nello stile di [neu](https://neu.beyondtheinnovation.com): una sola superficie chiara con un alloggiamento scavato per ogni strumento e dentro la sua macchina, bianca, che prende colore quando la si indica. Gli strumenti esterni sono gli appunti del Dott. Vesper: quattro fogli con schizzo, nome scritto a mano e destinazione del link. Restano ricerca (anche fra gli appunti), navigazione incorporata, fuso orario e modulo richieste. Rimossi marquee, striscia dei numeri, filtri per categoria e scheda tecnica modale.
+- `tools/generate_catalog.py` genera le schede nel nuovo formato, con le immagini di `assets/inator/` se presenti, e non aggiorna più la striscia dei numeri, rimossa.
 - Homepage riallineata al mockup approvato: topbar fissa con navigazione, hero TOOL/INATOR con schema tecnico animato e striscia dei numeri, ricerca e filtri per categoria, schede tecniche su carta con nastro e codice a barre, scheda tecnica modale (violino per gli strumenti di Vesper), sezione del Dott. Vesper con timbro, segnale, bolle e schede tratteggiate inclinate, Request-inator con titolo e lista del mockup e footer blueprint. Link, navigazione incorporata, fuso orario e modulo richieste invariati.
 
 - Overhaul grafico della homepage in chiave blueprint da laboratorio: carta millimetrata su blu inchiostro, marquee, schede tecniche per gli strumenti locali e sezione External-Inator come laboratorio del Dott. Vesper (viola/verde acido, foto d'archivio in bianco e nero, destinazione esterna dichiarata sulle schede). Contenuti, link e Request-inator invariati.
@@ -14,6 +14,7 @@
 
 ### Fixed
 
+- Convert-inator aperto dalla homepage con il tema chiaro mostrava titoli scuri su fondo scuro.
 - Corretto il confronto affiancato di Diff-inator: le stringhe lunghe vengono mandate a capo all'interno della propria colonna, senza invadere il pannello adiacente. L'esportazione del confronto produce ora un file `.txt` con nome `diff-inator.txt`.
 - Il generatore del catalogo (`tools/generate_catalog.py`) ora riconosce le schede `<article class="card tool-card">` locali e `<article class="ext tool-card">` esterne della nuova homepage e modifica solo le singole schede: i nuovi strumenti vengono inseriti nella griglia locale senza cancellare la sezione del Dott. Vesper tra le due griglie, che prima poteva sparire dal sito pubblicato, e il deploy Pages non fallisce più con «Nessuna scheda .tool-card trovata».
 - Allineato `ACCEPT_REQUESTS` a `true` in `server/request-inator/wrangler.jsonc` e aggiornata la documentazione di Request-inator: il servizio è attivo e un deploy dal repository non sospende più la ricezione in silenzio.

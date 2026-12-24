@@ -20,11 +20,9 @@ disabilitato fino alla configurazione del proprietario.
 | `Layer-inator.html` | Soggetto e livelli di un'immagine, pennello, vista esplosa ed export PNG/ZIP/PSD. |
 | `assets/layer-inator/` | Modelli U²-Net (soggetto), MiDaS (profondità) e MobileSAM (oggetti) con le relative licenze, caricati solo in modalità Foto. |
 | `index.html` | Homepage, contenitore degli strumenti e indicazione/copia del fuso locale attuale. |
-| `assets/lab-engine.js` | Motore WebGL2 della homepage, senza librerie: geometrie, materiali, luci e ombre. Restituisce `null` se il browser non ha WebGL2. |
-| `assets/lab-machines.js` | Stanza e macchine del banco, indicizzate per nome dello strumento; chi non ne ha una usa `prototype`. |
-| `assets/lab-tour.js` | Cassettiera e ricerca, telecamera guidata dallo scorrimento, comandi, appunti di Vesper e ripiego a elenco (`.plain`). Ricava gli strumenti dalle schede della pagina. |
-| `assets/laboratory.css` | Stili della homepage. |
-| `assets/laboratory.js` e `tool-navigation.js` | Frame conservati, Home, routing, schede interne e messaggi verificati per finestra/origine. |
+| `assets/laboratory.css` | Stili della homepage: rilievi, pozzetti e tasti ripresi da neu (licenza MIT), senza dipendenze. |
+| `assets/inator/` | Immagini della homepage. Per ogni strumento locale `<Nome>.webp` (bianca) e `<Nome>-color.webp` (a colori, mostrata quando la scheda è indicata), 480×428 con sfondo trasparente; senza entrambe la scheda usa `Prototype.webp`. Per gli strumenti esterni, lo schizzo. |
+| `assets/laboratory.js` e `tool-navigation.js` | Ricerca nel catalogo, frame conservati, Home, routing, schede interne e messaggi verificati per finestra/origine. |
 | `assets/request-form.*` e `Request-inator.html` | Modulo pubblico condiviso e relativo entry point autonomo. |
 | `server/request-inator/` | Worker, quote/idempotenza persistenti, triage e creazione issue; nessun deploy automatico. |
 | CSS incorporato | Layout responsive e presentazione degli strumenti. |

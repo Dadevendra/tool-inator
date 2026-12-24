@@ -21,6 +21,25 @@
   const count = document.querySelectorAll('.tool-card').length;
   document.getElementById('toolCount').textContent = `${String(count).padStart(2, '0')} invenzioni attualmente disponibili`;
 
+  const empty = document.getElementById('empty');
+  document.getElementById('search').addEventListener('input', event => {
+    const words = event.target.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let found = 0;
+    ['grid', 'extGrid'].forEach(id => {
+      const grid = document.getElementById(id);
+      let shown = 0;
+      grid.querySelectorAll('.tool-card').forEach(card => {
+        const text = `${card.dataset.search || ''} ${card.textContent}`.toLowerCase();
+        card.hidden = !words.every(word => text.includes(word));
+        shown += !card.hidden;
+      });
+      grid.closest('section').hidden = !shown;
+      found += shown;
+    });
+    empty.hidden = found > 0;
+    empty.innerHTML = found ? '' : 'Non ce l’ho ancora. <a href="#requests">Proponimi l’idea</a>';
+  });
+
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href="#home"], a[href="#tools"]');
     if (!active || !link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
