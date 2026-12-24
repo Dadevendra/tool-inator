@@ -1,38 +1,42 @@
 # Tool-inator
 
-Tool-inator è una raccolta di strumenti web statici. Contiene **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue, **Crono-inator**, per date, orari e durate, **Convert-inator**, per convertire oltre 40 grandezze e unità di misura, e **Qreator-inator**, per creare QR code personalizzati. Sono inclusi anche **Subnet-inator** per il calcolo delle reti IPv4, **Diff-inator** per confrontare file e testi affiancati, **Passw-inator** per generare password sicure e **Layer-inator** per togliere lo sfondo e scomporre un'immagine in livelli.
-Gli strumenti HTML si aprono direttamente nel browser: niente installazione e niente server. Le elaborazioni applicative avvengono localmente, mentre Qreator-inator carica la libreria QR da jsDelivr e Layer-inator carica da jsDelivr il motore di analisi.
-Gli strumenti locali sono accessibili senza cambiare pagina, con ritorno alla Home, cronologia
-Indietro/Avanti e conservazione degli input nella sessione. In fondo alla homepage si trova **Request-inator**, un canale separato dal catalogo
-per proporre nuove funzioni e segnalare problemi senza account GitHub. Non è un tool
-e non rientra nel conteggio degli strumenti.
+Tool-inator è una raccolta di strumenti web in italiano, presentati come le macchine di un
+laboratorio. Si aprono nel browser, senza installazione e senza server, e lavorano sul
+dispositivo: i dati inseriti negli strumenti non vengono inviati.
 
-La homepage rimanda anche a quattro strumenti che hanno un repository proprio e non fanno parte dei file di questa raccolta. Nel catalogo sono raggruppati nella categoria **External-Inator**:
+| Strumento | A cosa serve |
+| --- | --- |
+| [Spelling-inator](#spelling-inator) | Compitare parole, nomi e codici in sette alfabeti. |
+| [Crono-inator](#crono-inator) | Date, durate, fusi orari e giorni lavorativi. |
+| [Convert-inator](#convert-inator) | Oltre 40 grandezze e unità di misura. |
+| [Qreator-inator](#qreator-inator) | QR code personalizzati. |
+| [Subnet-inator](#subnet-inator) | Reti IPv4 e intervalli host. |
+| [Diff-inator](#diff-inator) | Confronto fra testi e file. |
+| [Passw-inator](#passw-inator) | Password casuali. |
+| [Layer-inator](#layer-inator) | Sfondo rimosso e immagini divise in livelli. |
+
+La homepage raccoglie anche gli appunti del Dott. Vesper: quattro strumenti che hanno un
+repository proprio e non fanno parte di questi file.
 
 - **FileTrasf-inator**, un programma per Windows che copia file fra il PC e gli apparati di rete via SCP ([repository](https://github.com/FrancescoFdd5/FileTrasf-inator)).
 - **Planim-inator**, un editor di planimetrie nel browser: muri, stanze, arredi in scala reale ed esportazione in PNG o SVG. Si apre dal [suo sito](https://francescofdd5.github.io/Planim-inator/) ([repository](https://github.com/FrancescoFdd5/Planim-inator)).
 - **FabricIP-inator**, un programma per Windows che costruisce la mappa di una rete Cisco leggendo CDP e LLDP via SSH o telnet: mappa interattiva, diagramma draw.io e inventario in CSV ([repository](https://github.com/FrancescoFdd5/FabricIP-inator)).
 - **Balilla-inator**, l'app Balilla (FrontEnd Balilla) per Android per le partite di calcio balilla tra amici: ingresso con QR, risultato firmato con passkey da ogni giocatore e classifica Elo. Si scarica dal [suo sito](https://matiz311.github.io/FrontEndBalilla/) ([repository](https://github.com/matiz311/FrontEndBalilla)).
 
-## Convenzione dei nomi
+## Come si usa
 
-https://dadevendra.github.io/tool-inator/pr-preview/
+Apri `index.html` e seleziona uno strumento: si carica dentro la raccolta. Il pulsante
+**Scheda** monta la sua macchina e spiega che cosa fa. Il logo **Tool-inator** torna al
+catalogo mantenendo gli input, i comandi Indietro/Avanti del browser funzionano anche fra le
+schede interne e l'indirizzo si può condividere: riapre lo stesso strumento e la stessa
+scheda. Ricaricando la pagina gli input si perdono.
 
-Ogni strumento pubblicato nella raccolta deve avere un nome che termina con `-inator`. Il suffisso è obbligatorio e fa parte dell'identità del tool: non usare nomi generici come nome principale. Una breve descrizione può spiegare la funzione, ma il nome mostrato nella homepage, il titolo della pagina e il nome del file devono mantenere la denominazione `-inator`. Le schede interne a uno strumento sono funzionalità e possono avere etichette descrittive normali.
+Ogni strumento si può anche aprire da solo, tenendo la directory `assets/` accanto agli HTML.
+Serve la connessione per Qreator-inator, che carica la libreria QR, e per la modalità Foto di
+Layer-inator, che carica il motore di analisi.
 
-## Stato del progetto
-
-Raccolta statica in sviluppo, con homepage `index.html` che presenta gli strumenti disponibili.
-È presente un workflow Pages per pubblicare il sito su
-GitHub Pages quando cambia `main`, o su avvio manuale. Lo stesso workflow pubblica
-un'anteprima di ogni PR aperta da un branch della repository in
-`/pr-preview/pr-<numero>/`, per provarla senza integrarla su `main`
-([dettagli](docs/DEVELOPMENT.md#anteprime-delle-pull-request)). Non sono presenti tag,
-release versionate al momento dell'introduzione della struttura di rilascio.
-Sono disponibili test automatici del packaging, del servizio richieste e della
-navigazione/modulo nel browser; non coprono tutti i calcoli degli strumenti. Le funzioni elencate sotto sono
-implementate nel file HTML; questo non equivale a una validazione completa su
-tutti i browser.
+Non ci sono ancora release: quando saranno pubblicate nella sezione **Releases**, basterà
+estrarre `tool-inator-v<versione>.zip` e aprire `index.html`.
 
 ## Crono-inator
 
@@ -48,6 +52,12 @@ Sette funzioni, una per scheda, raccolte dentro Crono-inator. La scheda attiva f
 | **Fusi orari** | Converte un istante fra due fusi e lo mostra in contemporanea in nove città del mondo, con l'offset UTC del momento. |
 | **Timestamp Unix** | Da timestamp a data e viceversa, riconoscendo da solo secondi, millisecondi e microsecondi. |
 | **Info data** | Settimana ISO, giorno dell'anno, trimestre, giorni nel mese, anno bisestile, data della Pasqua, distanza da oggi, festività. |
+
+In testa alla pagina, un quadrante mostra quanto è passato dell'anno: percentuale a quattro
+decimali, mesi nelle loro proporzioni reali e conto alla rovescia fino al 31 dicembre. Accanto,
+tre quadranti più piccoli per mese, trimestre e giorno. Il calcolo usa i millisecondi
+effettivi, quindi tiene conto di mesi corti, anni bisestili e cambi dell'ora: il primo
+trimestre 2024 dura 91 giorni meno un'ora.
 
 ## Spelling-inator
 
@@ -88,40 +98,13 @@ Toglie lo sfondo da un'immagine, isola il soggetto in primo piano e scompone il 
 
 I livelli sono una ricostruzione: un file PNG o JPG non conserva quelli usati per crearlo. Un oggetto coperto da un altro resta con la parte nascosta mancante. Il riconoscimento può sbagliare su oggetti sottili, vetri, riflessi e scene senza un soggetto chiaro. Le immagini oltre 12 megapixel (4 sui dispositivi touch) o 4096 px per lato vengono ridotte. Al primo uso della modalità Foto si scaricano circa 60 MB; la connessione serve per il motore ONNX Runtime Web.
 
-### Barre di avanzamento di Crono-inator
-
-In testa alla pagina, quanto è passato dell'anno in corso: percentuale a quattro
-decimali, tacche dei mesi nelle loro posizioni reali (gennaio è più largo di
-febbraio) e conto alla rovescia fino al 31 dicembre, aggiornato ogni secondo.
-Sotto, tre barre sottili per mese, trimestre e giorno.
-
-Sono calcolate sui millisecondi effettivi, quindi mesi corti, anni bisestili e
-giorni del cambio dell'ora tornano da soli: il primo trimestre 2024 dura
-91 giorni meno un'ora, e la percentuale ne tiene conto.
-
-## Come si usa
-
-Apri `index.html` e seleziona uno strumento: si carica all'interno della raccolta.
-Il logo **Tool-inator** torna al catalogo mantenendo gli input; i comandi Indietro/Avanti del
-browser funzionano anche fra le schede interne. Puoi condividere l'URL dell'index
-con lo strumento e la scheda selezionati. Un reload ricrea gli input iniziali.
-I file HTML degli strumenti restano apribili direttamente, con un link Home. `Qreator-inator.html` richiede una connessione per caricare la libreria QR; `Layer-inator.html` la richiede per il motore di analisi delle foto.
-Conservare la directory `assets/` accanto agli HTML, anche quando si usa `file://`.
-
-Per i pacchetti versionati, quando pubblicati nella sezione **Releases**, scaricare
-`tool-inator-v<versione>.zip`, estrarlo e aprire `index.html` nella cartella estratta.
-La [guida alle release](releases/README.md) descrive preparazione, verifica e
-pubblicazione riservata a Davide; questa struttura non assegna la prima versione.
-
 ## Request-inator
 
-Il modulo dedicato in fondo alla homepage è visivamente separato dal catalogo e raccoglie un testo libero con consenso alla pubblicazione. Request-inator non è uno strumento e non compare tra le schede né nel conteggio. Non serve un account o un'e-mail. Ogni richiesta accettata produce un'issue con priorità provvisoria, fattibilità ed evidenze da valutare. L'identità resta anonima; lo sviluppo e l'eventuale PR richiedono una decisione del proprietario.
-
-**Il servizio di ricezione deve essere configurato e attivato prima dell'uso.**
-Fino ad allora il modulo mostra “Invio in attivazione”. È predisposto un servizio
-Cloudflare separato con Turnstile, quote e credenziali GitHub sul server:
-[configurazione e collaudo](docs/REQUEST_INATOR.md). Il merge di questa funzione
-non effettua un deploy del servizio e non abilita automaticamente gli invii.
+Il modulo in fondo alla homepage raccoglie idee e segnalazioni, senza account né e-mail. Non è
+uno strumento e non compare nel catalogo o nel conteggio. Ogni richiesta accettata diventa
+un'issue pubblica e anonima con una valutazione provvisoria; se e quando svilupparla lo decide
+il proprietario. Il servizio che la riceve è separato dal sito:
+[funzionamento e configurazione](docs/REQUEST_INATOR.md).
 
 ## Dettagli di calcolo
 
@@ -155,89 +138,30 @@ L'interruttore della lampada, in alto a destra, passa dalla versione chiara a
 quella scura e viceversa. Senza una scelta vale l'impostazione del sistema; la
 scelta resta salvata nel browser e vale per tutti gli strumenti.
 
-## Accessibilità
+## Accessibilità e compatibilità
 
-Ogni campo ha la sua etichetta, i risultati sono in aree `aria-live`, le barre
-sono `role="progressbar"` con valore leggibile, il fuoco da tastiera è sempre
-visibile e le animazioni si fermano con `prefers-reduced-motion`.
+Ogni campo ha la sua etichetta, i risultati sono in aree `aria-live`, il fuoco da tastiera è
+sempre visibile e le animazioni si fermano con `prefers-reduced-motion`.
 
-## Compatibilità
+Serve un browser aggiornato: Chrome, Edge, Firefox o Safari, con `Intl`, `:has()` e
+`light-dark()`. Le prove automatiche usano Chromium; gli altri browser si verificano a mano.
 
-Un browser aggiornato: Chrome, Edge, Firefox o Safari. Servono `Intl`,
-`:has()` e le proprietà personalizzate CSS.
+## Sviluppo e contributi
 
-La compatibilità prevista richiede una verifica manuale sul browser interessato;
-non è disponibile una matrice automatizzata di compatibilità.
+La raccolta è fatta di file statici, senza framework e senza build. Il merge su `main`, che
+pubblica il sito, è riservato a Davide (`Dadevendra`).
 
-## Sviluppo, test e struttura
-
-Per usare localmente la raccolta non serve una build o installare pacchetti applicativi.
-Ogni strumento rimane un documento HTML autonomo; grafica, navigazione e modulo
-condividono piccoli asset locali, senza framework o build applicativa.
-La scelta del file singolo è documentata in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-Per avviare un server locale opzionale, dalla radice della repository con Python 3:
-
-```sh
-python -m http.server 8000 --bind 127.0.0.1
-```
-
-Aprire <http://127.0.0.1:8000/index.html> e seguire i collegamenti agli strumenti.
-I requisiti opzionali, i casi di verifica manuale e i limiti dei controlli sono in
-[DEVELOPMENT.md](docs/DEVELOPMENT.md). La preparazione dei file statici per Pages è distinta
-dai test delle funzioni: per ogni PR documentare i controlli realmente eseguiti.
-
-Per verificare lo strumento di packaging, con Git e Python 3.12 o successivo:
-
-```sh
-python -m unittest discover -s tests -p 'test_*.py' -v
-```
-
-Il workflow **Release checks and package** esegue questi test sulle PR e su `main`
-e verifica la selezione dei file reali del commit. Gli strumenti sono scoperti
-automaticamente per suffisso e gli asset dalle directory pubbliche del manifest;
-aggiunte e rimozioni non richiedono elenchi nelle regole o nel workflow.
-Su avvio manuale prepara ZIP, note, metadati e checksum da un commit integrato;
-ha permessi di sola lettura sui contenuti e non pubblica release.
-
-| Percorso | Contenuto |
+| Per | Leggere |
 | --- | --- |
-| `Crono-inator.html` | Calcolatore di date, orari e durate. |
-| `Spelling-inator.html` | Compitazione del testo con sette alfabeti. |
-| `Convert-inator.html` | Conversione di oltre 40 grandezze e unità di misura. |
-| `Qreator-inator.html` | Creazione e personalizzazione di QR code, con export PNG/JPG/SVG. |
-| `Subnet-inator.html` | Calcolo di subnet IPv4 e intervalli host. |
-| `Diff-inator.html` | Confronto affiancato di file e testi con navigazione delle differenze ed export diff. |
-| `Passw-inator.html` | Generazione locale di password casuali con Web Crypto. |
-| `Layer-inator.html` | Rimozione dello sfondo e scomposizione delle immagini in livelli, con export PNG/ZIP/PSD. |
-| `Request-inator.html` | Canale dedicato a richieste e segnalazioni, escluso dal catalogo degli strumenti. |
-| `index.html` | Homepage, contenitore degli strumenti e navigazione senza cambio pagina. |
-| `assets/` | Navigazione, modulo, stili e sola configurazione pubblica della ricezione. |
-| `server/request-inator/` | Servizio dedicato per richieste senza account e apertura di issue. |
-| `docs/` | Architettura, sviluppo, roadmap, triage e adozione della baseline. |
-| `AGENTS.md` e `CLAUDE.md` | Istruzioni degli assistenti di sviluppo. |
-| `CONTRIBUTING.md` | Regole per utenti, branch, PR e collaborazione tra agenti. |
-| `.github/` | Proprietari del codice e modelli di issue e PR. |
-| `.github/workflows/jekyll-gh-pages.yml` | Build e deploy GitHub Pages di `main` e delle anteprime delle PR. |
-| `.github/workflows/release.yml` | Test del packaging e preparazione manuale degli artefatti. |
-| `releases/` | Manifest, modello delle note e procedura di rilascio. |
-| `tools/` e `tests/` | Generatore/verificatore del pacchetto e relativi test. |
-| `SECURITY.md` | Segnalazioni sensibili e gestione dei segreti. |
-| `CHANGELOG.md` e `VERSIONING_POLICY.md` | Modifiche e regole per eventuali release. |
+| Proporre una modifica | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Aggiungere uno strumento | [Nuovo strumento](docs/NUOVO_STRUMENTO.md) |
+| Avviare, provare, vedere le anteprime | [Sviluppo e verifiche](docs/DEVELOPMENT.md) |
+| Capire la struttura | [Architettura](docs/ARCHITECTURE.md) |
+| Lavorare con un assistente AI | [AGENTS.md](AGENTS.md) |
+| Gestire le issue | [Triage](docs/issue-triage.md) |
+| Segnalare un problema di sicurezza | [SECURITY.md](SECURITY.md) |
+| Preparare una versione | [Versioning](VERSIONING_POLICY.md) e [release](releases/README.md) |
+| Sapere che cosa manca | [Roadmap](docs/ROADMAP.md) |
 
-## Collaborazione e governance
-
-La repository adotta la baseline **InitRepo 0.1.0**, adattata a un'applicazione
-statica. Le specializzazioni sono in [INITREPO_ADOPTION.md](docs/INITREPO_ADOPTION.md).
-
-- [Regole per utenti e contributori](CONTRIBUTING.md)
-- [Regole comuni per gli assistenti di sviluppo](AGENTS.md)
-- [Triage delle issue](docs/issue-triage.md)
-- [Roadmap e attività ancora da decidere](docs/ROADMAP.md)
-- [Policy di sicurezza](SECURITY.md)
-- [Versioning e release](VERSIONING_POLICY.md)
-
-Ogni attività ha un referente umano e un branch isolato. Il merge su `main` è
-riservato a Davide (`Dadevendra`), anche per il lavoro prodotto da AI. Le istruzioni
-versionate non attivano le protezioni GitHub: la configurazione dei ruleset spetta
-al proprietario. La licenza d'uso è ancora da definire dal proprietario.
+La repository adotta la baseline InitRepo 0.1.0, con le
+[eccezioni del progetto](docs/INITREPO_ADOPTION.md). La licenza d'uso è ancora da definire.

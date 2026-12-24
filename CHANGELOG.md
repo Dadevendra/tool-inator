@@ -4,10 +4,14 @@
 
 ### Added
 
+- Guida per i nuovi strumenti (`docs/NUOVO_STRUMENTO.md`): pagina di partenza, macchina 3D, disegno, scheda, regole dell'interfaccia. `tests/test_tool_style.py` controlla in ogni PR che pagina, macchina, disegno e scheda ci siano e seguano lo stile comune.
+- `tools/draw_machine.py` crea il disegno CAD di una macchina dal suo modello 3D.
+- Uno strumento può scrivere il testo della propria scheda in `<template id="scheda">`: il catalogo lo riporta in homepage. Layer-inator, finora senza spiegazione, ora ce l'ha.
 - Modalità scura per homepage, strumenti e Request-inator, con l'interruttore della lampada in alto a destra: spegnendo, la luce si ritira nell'interruttore; accendendo, sfarfalla e si riallarga sul banco. Finché non si usa l'interruttore vale l'impostazione del sistema; la scelta resta salvata nel browser e vale per tutti gli strumenti. Con movimento ridotto il cambio è immediato. Sul telefono il fuso orario della homepage passa su una riga sopra il nome, che scorre via.
 
 ### Changed
 
+- Linee guida e documentazione snellite: ogni regola sta in un posto solo. Corrette le parti superate, fra cui lo stato di Request-inator (il servizio è attivo) e le istruzioni sul catalogo della homepage.
 - Più colore: i progetti della homepage, gli schizzi di Vesper e i fogli delle schede sono dipinti con i colori veri delle macchine. Passw-inator diventa blu e Layer-inator viola, per distinguerli da Spelling-inator.
 - I comandi degli strumenti riprendono le loro macchine, disegnate come strumenti di precisione: una sola superficie chiara, incisioni sottili, grafite per le letture e il colore della macchina solo su tasti principali, spunte, indici e scelte attive.
   - Spelling-inator: il campo di testo è in alto, grande e a tutta larghezza, e la risposta compare sotto, una colonna per parola, solo quando c'è qualcosa da compitare. I sette alfabeti sono anelli dello stesso tamburo, tutti in vista, al posto dei tre pulsanti e del menu Altro; le lettere sono palette da tabellone.
@@ -29,6 +33,8 @@
 
 ### Fixed
 
+- Il catalogo troncava al primo apostrofo la descrizione degli strumenti inseriti automaticamente.
+- Su schermi molto stretti la riga data e **Adesso** di Crono-inator poteva sporgere dalla pagina.
 - Passw-inator poteva mostrare una password diversa da quella copiata quando conteneva `&` seguito da `lt`, `gt` o simili.
 - Negli strumenti aperti dalla homepage, la scelta delle unità di Convert-inator e gli avvisi di Convert-inator e Qreator-inator comparivano fuori dalla parte visibile della pagina.
 - Qreator-inator mostrava insieme i campi di tutti i tipi di contenuto invece dei soli campi del tipo scelto.

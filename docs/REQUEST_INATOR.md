@@ -4,7 +4,7 @@
 
 Il modulo è in fondo a `index.html` ed è disponibile anche come `Request-inator.html`.
 Il visitatore non deve avere un account GitHub né fornire un indirizzo e-mail.
-Il modulo in homepage è chiuso all'apertura; contiene una sola domanda libera e il consenso alla pubblicazione. Ogni invio accettato crea un'issue pubblica con triage iniziale. Il browser mostra conferma solo dopo la risposta GitHub. Nessun branch, commit o PR viene creato dal servizio.
+Il modulo è sempre visibile; contiene una sola domanda libera e il consenso alla pubblicazione. Ogni invio accettato crea un'issue pubblica con triage iniziale. Il browser mostra conferma solo dopo la risposta GitHub. Nessun branch, commit o PR viene creato dal servizio.
 
 Il servizio è **attivo**: la configurazione pubblica contiene endpoint e site
 key reali e `ACCEPT_REQUESTS` è `true` in `wrangler.jsonc`, in linea con il
@@ -48,7 +48,6 @@ servirà un account.
 Serve un account Cloudflare controllato dal proprietario, un'installazione della
 GitHub App dedicata e un widget Turnstile per `dadevendra.github.io`. Verificare nel
 proprio account disponibilità, quote e condizioni dei servizi prima di attivarli.
-Non sono stati creati account, attivate sottoscrizioni o modificati permessi da questa implementazione.
 
 1. In GitHub creare una **GitHub App dedicata** senza webhook e installarla solo
    su `Dadevendra/tool-inator`. Assegnare soltanto **Issues: read and write**, oltre a Metadata in lettura implicita. Non concedere Contents, Pull requests, Administration o Workflows. Non aggiungerla al bypass delle protezioni. Verificare che Issues sia abilitato nella repository.

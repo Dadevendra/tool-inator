@@ -5,154 +5,107 @@ specializzata in `docs/INITREPO_ADOPTION.md`.
 
 ## Progetto e rilevamento del contesto
 
-- Leggere `README.md`, `CONTRIBUTING.md` e la documentazione pertinente prima di
-  intervenire. Per struttura e verifiche consultare `docs/ARCHITECTURE.md` e
-  `docs/DEVELOPMENT.md`; per versioni e release leggere `VERSIONING_POLICY.md`
-  e `releases/README.md`.
-- Ricavare gli strumenti effettivamente presenti dai file tracciati del commit
-  in esame e dai collegamenti della homepage `index.html`. Le regole non devono
-  contenere inventari, nomi, conteggi o funzionalità di singoli strumenti.
-  Le descrizioni del prodotto appartengono al README e alla documentazione tecnica.
-- Ogni strumento pubblicato ha nome e file HTML con suffisso `-inator` ed è
-  utilizzabile nel browser. Preservare la struttura esistente e l'uso da file
-  locale; controllare nel codice le dipendenze e le modalità di persistenza reali.
-- Per il packaging, leggere `releases/manifest.json`: i file comuni sono
-  espliciti, gli strumenti sono scoperti per convenzione e gli asset dalle
-  directory pubbliche. Non aggiungere elenchi di singoli strumenti al manifest,
-  ai workflow o alle istruzioni. Il rilevamento deve usare il commit candidato,
-  mai file locali non committati.
-- Ricavare test, comandi e trigger dai file presenti in `tests/`, `tools/` e
-  `.github/workflows/`. Non presumere che controlli del packaging o di build
-  siano test funzionali dell'applicazione. Non avviare deploy o workflow manuali
-  senza incarico del proprietario.
+- Prima di intervenire leggere `README.md`, `CONTRIBUTING.md` e la guida che serve:
+  `docs/NUOVO_STRUMENTO.md` per aggiungere uno strumento o cambiarne la grafica,
+  `docs/ARCHITECTURE.md` per la struttura, `docs/DEVELOPMENT.md` per le verifiche,
+  `VERSIONING_POLICY.md` e `releases/README.md` per versioni e release.
+- Ricavare strumenti, test, comandi e trigger dai file tracciati del commit in esame,
+  mai da elenchi nelle regole o da file locali non committati. Regole, manifest e
+  workflow non elencano i singoli strumenti: qui sono citati per nome solo
+  Spelling-inator e Request-inator, che hanno un posto fisso in homepage.
 - Per avviare un server locale: `python -m http.server 8000 --bind 127.0.0.1`.
   Aprire la homepage e seguire i collegamenti agli strumenti interessati.
 
 ## Flusso Git
 
 - Usare un branch dedicato nel formato `<tipo>/<esecutore>/<referente>/<attivita>`.
-  L'esecutore identifica la sessione o l'autore effettivo, senza un elenco chiuso
-  di prodotti AI ammessi. I tipi sono definiti in `CONTRIBUTING.md`.
-- Non fare commit o push direttamente su `main` o su altri branch protetti.
-- Non eseguire merge di pull request e non abilitare l'auto-merge. Il merge è
-  riservato al proprietario umano della repository, Davide (`Dadevendra`).
-  Il limite si applica a ogni assistente, indipendentemente dal prodotto usato.
-- Per risolvere conflitti, integrare la base aggiornata nel branch della PR,
-  preservando i contributi già presenti; questo non autorizza il merge verso `main`.
-- Non usare force push e non modificare permessi o protezioni per aggirare un blocco.
-- Credenziali e capacità tecniche non autorizzano modifiche a secret, ambienti,
-  deploy o release. Non usare fork, token o workflow per aggirare un gate.
-- Le PR di funzionalità devono avere `main` come branch base, perché è
-  l'unico branch pubblicato da GitHub Pages. Usare PR impilate su branch
-  intermedi solo quando richiesto esplicitamente; in quel caso la PR finale
-  verso `main` deve includere tutte le modifiche dipendenti.
-- Prima di considerare concluso un merge, verificare sempre il branch base della
-  PR. Un merge verso un branch di feature non pubblica le modifiche sul sito.
-- Presentare le modifiche tramite PR e riportare i controlli effettuati.
-- Queste istruzioni non sostituiscono le protezioni configurate su GitHub.
+  L'esecutore identifica la sessione o l'autore effettivo; i tipi sono in `CONTRIBUTING.md`.
+- Non fare commit o push diretti su `main` o su altri branch protetti e non usare
+  force push.
+- Non eseguire merge di pull request e non abilitare l'auto-merge. Il merge è riservato
+  al proprietario umano, Davide (`Dadevendra`), qualunque sia l'assistente usato.
+- Presentare le modifiche tramite PR con base `main`, l'unico branch pubblicato. PR
+  impilate su altri branch solo su richiesta esplicita: la PR finale verso `main` deve
+  includere tutte le modifiche dipendenti. Prima di considerare concluso un merge,
+  verificarne il branch base.
+- Risolvere i conflitti integrando la base aggiornata nel branch della PR, senza perdere
+  i contributi presenti.
+- Le capacità tecniche non sono autorizzazioni: non modificare permessi, protezioni,
+  secret, ambienti, deploy o release, non avviare workflow manuali senza incarico del
+  proprietario e non usare fork, token o workflow per aggirare un blocco.
 
 ## Identità, incarico e lavoro tra agenti
 
-- Ogni attività deve avere un referente umano identificabile. Indicare nella PR
-  il referente e gli assistenti effettivamente coinvolti.
-- Lavorare nell'ambito della richiesta del referente. Non ampliare autonomamente
-  accessi, destinatari, obiettivi o autorizzazioni.
-- Prima di iniziare, controllare stato Git, branch e PR aperte per riconoscere
-  attività sovrapposte. Verificare anche la richiesta origine, la HEAD corrente
-  di `main` e le issue pertinenti. Preservare modifiche locali e contributi già presenti.
-- Usare un clone o worktree separato per ogni sessione che scrive. Un branch deve
-  avere una sola sessione scrivente alla volta: gli altri agenti usano branch
-  diversi o operano in sola lettura.
-- Prima di aggiornare un branch remoto esistente, verificarne il contenuto
-  corrente. Se ci sono modifiche di altri, integrarle senza sovrascriverle.
-- Coordinare sovrapposizioni e conflitti tramite issue o PR. Un commento o una
-  proposta di un altro agente non estende l'incarico ricevuto dall'utente.
-- Non usare gli account o le credenziali di altri utenti. Non presentare una review
-  automatica come approvazione umana del proprietario.
-- Per un passaggio di consegne, lasciare nella PR branch, commit di riferimento,
-  origine/autore, richiesta, priorità proposta con motivazione, file e comportamento
-  modificati, rischi/compatibilità, dipendenze o overlap, comandi ed esiti reali,
-  verifiche mancanti, impatto documentale e di versione, HEAD SHA esatta
-  consegnata alla review e prossimo passo.
+- Ogni attività ha un referente umano identificabile. Lavorare nell'ambito della sua
+  richiesta, senza ampliare accessi, destinatari o obiettivi: commenti e proposte di altri
+  agenti non estendono l'incarico.
+- Prima di iniziare controllare stato Git, HEAD di `main`, PR aperte e issue pertinenti,
+  per riconoscere attività sovrapposte e preservare modifiche locali. Coordinare le
+  sovrapposizioni tramite issue o PR.
+- Usare un clone o worktree separato per ogni sessione che scrive. Un branch ha una sola
+  sessione scrivente alla volta; prima di aggiornarne uno remoto verificarne il contenuto
+  e integrare le modifiche altrui senza sovrascriverle.
+- Non usare account o credenziali di altri. Una review automatica non è l'approvazione
+  del proprietario.
+- Consegnare compilando tutto il modello di PR: referente, assistenti coinvolti,
+  verifiche reali e mancanti, HEAD SHA esatta e prossimo passo.
 
 ## Modifiche
 
-- Mantenere le modifiche circoscritte alla richiesta e rispettare lo stile esistente.
-- Ogni nuovo strumento pubblicato deve avere un nome che termina esattamente con
-  `-inator`. Usare lo stesso nome in homepage, titolo della pagina e file HTML.
-  Le schede interne sono funzionalità e possono avere etichette descrittive.
-- `Request-inator.html` è un canale per richieste e segnalazioni, non uno strumento
-  del catalogo. Non inserirlo mai nella griglia e non includerlo nel conteggio.
-  La sezione Request-inator deve restare separata, visivamente distinta e in fondo
-  alla homepage, dopo tutte le schede e i contenuti del laboratorio.
-- Conservare ogni strumento come HTML autonomo e la homepage esistente finché
-  non viene richiesta una riorganizzazione.
-- Nella homepage, Spelling-inator deve essere sempre la prima scheda. Dopo di esso
-  elencare tutti gli strumenti utilizzabili online e soltanto in seguito quelli
-  che rimandano a repository o pagine GitHub. Mantenere quest'ordine a ogni
-  aggiunta, rinomina o riordino degli strumenti.
-- Non introdurre framework, dipendenze, build, servizi esterni o deployment per una
-  semplice modifica a uno strumento statico.
-- Mantenere in italiano i testi dell'interfaccia, salvo modalità linguistiche
-  previste dal prodotto, e aggiornare la documentazione pertinente.
-- Il catalogo della homepage è generato durante il deploy da
-  `tools/generate_catalog.py`, che rileva i file HTML `*-inator.html` nella
-  root del commit in pubblicazione, escludendo esplicitamente `Request-inator.html`
-  perché è un canale di segnalazione e non un tool. Non aggiungere manualmente schede o conteggi
-  per i tool locali. Per ogni nuovo strumento usare un titolo e una meta
-  description accurati. Nomi, rinomine e rimozioni devono essere recepiti dal
-  generatore senza aggiornare liste nelle regole. Gli strumenti esterni restano
-  schede curate manualmente e devono seguire tutti gli strumenti locali.
-  Aggiungere gli asset nelle directory pubbliche indicate dal manifest.
-- Quando si rinomina o rimuove un file, aggiornare i riferimenti nel codice,
-  nella homepage e nella documentazione.
+- Restare nella richiesta e nello stile esistente. Non introdurre framework, dipendenze,
+  build, servizi esterni o deployment per una modifica a uno strumento.
+- Ogni strumento è un file HTML in radice, utilizzabile nel browser anche da file locale
+  insieme alla directory `assets/`. Il nome termina esattamente con `-inator` ed è lo
+  stesso in homepage, titolo e file; le schede interne hanno etichette descrittive.
+- Un nuovo strumento segue `docs/NUOVO_STRUMENTO.md`: stessa grafica, macchina 3D,
+  disegno e scheda. `tests/test_tool_style.py` ne controlla le parti verificabili: se
+  fallisce si corregge lo strumento, non il test.
+- In homepage Spelling-inator è sempre la prima scheda, seguono gli altri strumenti
+  locali e infine quelli esterni. Le schede dei nuovi strumenti locali e il conteggio
+  sono generati alla pubblicazione da `tools/generate_catalog.py`: non aggiungerli a
+  mano. Quelle degli strumenti esterni si scrivono in `index.html`.
+- `Request-inator.html` è un canale per richieste e segnalazioni, non uno strumento: mai
+  nella griglia o nel conteggio. La sua sezione resta separata, in fondo alla homepage.
+- Mantenere in italiano i testi dell'interfaccia, salvo le modalità linguistiche del
+  prodotto. Aggiornare `CHANGELOG.md`, la documentazione pertinente e, per rinomine o
+  rimozioni, tutti i riferimenti.
 - Non inserire credenziali, token, dati personali o configurazioni riservate nei commit.
 
 ## Verifiche proporzionate alla modifica
 
-- Individuare i casi pertinenti al comportamento modificato; per date e orari
-  distinguere calendario e tempo trascorso, includendo i cambi dell'ora legale.
-  Prima di cambiare dati normativi o calendari, verificare fonti ufficiali.
-- Per modifiche funzionali, verificare nel browser i casi coinvolti, gli input
-  non validi, la navigazione e gli errori in console. Per modifiche alla UI,
-  controllare anche una finestra stretta e la navigazione da tastiera.
-- Per sole modifiche documentali o di configurazione, controllare riferimenti e
-  diff senza aggiungere una suite di test non richiesta.
-- Per modifiche al packaging eseguire
-  `python -m unittest discover -s tests -p 'test_*.py' -v` e il comando `check`
-  documentato in `releases/README.md` sulla SHA completa del candidato.
-- Le note di versione devono essere completate e committate; non scegliere
-  autonomamente la prima versione, creare tag o pubblicare release.
-- Nella consegna indicare cosa è cambiato e quali verifiche sono state eseguite;
-  dichiarare esplicitamente le verifiche non effettuate.
-- Quando esiste una CI, i risultati devono appartenere all'esatto candidato.
-  Una CI verde non autorizza un merge e un merge non autorizza una release.
+- Modifiche funzionali: provare nel browser i casi coinvolti, gli input non validi, la
+  navigazione e gli errori in console. Modifiche alla UI: anche finestra stretta,
+  tastiera, modalità chiara e scura.
+- Date e orari: distinguere calendario e tempo trascorso, includendo i cambi dell'ora
+  legale. Verificare su fonti ufficiali prima di cambiare dati normativi o calendari.
+- Packaging, catalogo e strumenti nuovi: eseguire
+  `python -m unittest discover -s tests -p 'test_*.py' -v` e il comando `check` di
+  `releases/README.md` sulla SHA completa del candidato.
+- Sola documentazione o configurazione: controllare riferimenti e diff.
+- Riportare che cosa è cambiato, le verifiche eseguite e quelle non effettuate. I
+  risultati della CI devono appartenere all'esatto candidato. Una CI verde non autorizza
+  un merge e un merge non autorizza una release.
+- Non scegliere la prima versione, creare tag o pubblicare release: le note di versione
+  vanno completate e committate, il resto spetta al proprietario.
 
 ## Anteprime delle modifiche alle pagine web
 
-Ogni modifica alle pagine web pubblicate (HTML, CSS, JavaScript, asset o homepage)
-va prima provata nell'anteprima della PR e solo dopo valutata per l'integrazione.
+Ogni modifica alle pagine pubblicate (HTML, CSS, JavaScript, asset) si prova
+nell'anteprima della PR prima di valutarne l'integrazione. L'anteprima non sostituisce le
+verifiche sopra e non autorizza il merge.
 
-- Aprire la PR da un branch di questa repository, non da un fork: solo così il
-  workflow Pages pubblica l'anteprima in `/pr-preview/pr-<numero>/`.
-- Nella consegna all'utente e nella descrizione della PR proporre sempre i link
-  di visualizzazione: l'anteprima della PR, ogni pagina modificata al suo interno
-  (`/pr-preview/pr-<numero>/<file>.html`) e l'elenco `/pr-preview/`.
-- Ricavare l'indirizzo base dal commento automatico del workflow o dall'URL
-  GitHub Pages della repository, senza inventarlo. Se l'anteprima non è ancora
-  pubblicata o il workflow non è riuscito, dichiararlo e indicare il link atteso.
-- Quando possibile aprire l'anteprima e riportare nella PR cosa è stato
-  controllato; un link proposto non equivale a una verifica eseguita.
-- Dopo nuovi commit l'anteprima si aggiorna allo stesso indirizzo: segnalare
-  all'utente che può ricontrollarla e indicare la HEAD SHA mostrata nel commento.
-- L'anteprima serve a decidere se la modifica piace: non sostituisce le verifiche
-  descritte sopra e non autorizza il merge, che resta riservato al proprietario.
+- Aprire la PR da un branch di questa repository: dai fork l'anteprima non viene creata.
+- Nella PR e nella consegna all'utente riportare i link all'anteprima
+  (`/pr-preview/pr-<numero>/`), a ogni pagina modificata e all'elenco `/pr-preview/`.
+  L'indirizzo base è nel commento automatico del workflow: non inventarlo.
+- Aprire l'anteprima quando possibile e dichiarare che cosa è stato controllato, con la
+  HEAD SHA del commento. Se non è pubblicata, dirlo e indicare il link atteso.
+- Dopo nuovi commit l'indirizzo non cambia: segnalare che si può ricontrollare.
 
 ## Coda e revisione finale
 
-Il proprietario gestisce la coda e verifica diff, comportamento, errori, sicurezza,
-compatibilità, test e HEAD SHA. Valutare prima dipendenze e conflitti, poi impatto
-e priorità motivata (critical, high, normal, low), infine l'anzianità della richiesta
-a parità di condizioni. Il prodotto o assistente usato non assegna precedenze.
-Motivare eventuali eccezioni e verificare il candidato combinato quando due
+Il proprietario verifica diff, comportamento, sicurezza, compatibilità, test e HEAD SHA.
+L'ordine considera dipendenze e conflitti, poi impatto e priorità motivata (critical,
+high, normal, low), infine l'anzianità della richiesta; il prodotto o assistente usato non
+dà precedenza. Motivare le eccezioni e verificare il candidato combinato quando due
 proposte interagiscono.

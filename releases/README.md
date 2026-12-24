@@ -10,9 +10,8 @@ Le regole di versione sono in [VERSIONING_POLICY.md](../VERSIONING_POLICY.md).
 | Approvare e integrare la PR | Davide (`Dadevendra`). |
 | Scegliere versione e commit, avviare la preparazione, creare tag e pubblicare | Davide. |
 
-Il workflow ha solo `contents: read`: esegue test e prepara artefatti. Non crea
-tag o GitHub Releases. Queste regole non configurano i permessi degli utenti:
-le protezioni di branch e tag restano una configurazione del proprietario.
+Il workflow ha solo `contents: read`: esegue test e prepara artefatti, non crea
+tag o GitHub Releases.
 
 ## Struttura
 
@@ -22,7 +21,6 @@ le protezioni di branch e tag restano una configurazione del proprietario.
 | `releases/notes/TEMPLATE.md` | Modello da copiare per ogni versione. |
 | `releases/notes/<versione>.md` | Note completate e incluse nel commit candidato, senza `v` nel nome. |
 | `tools/build_release.py` | Generazione e verifica del pacchetto, con la sola libreria standard Python. |
-| `tests/test_build_release.py` | Test dello strumento di packaging. |
 | `.github/workflows/release.yml` | Check sulle PR e su `main`; preparazione degli artefatti su avvio manuale. |
 | `dist/v<versione>/` | Output locale escluso da Git. |
 
@@ -35,13 +33,11 @@ Il manifest contiene convenzioni di selezione, senza nomi di singoli strumenti:
 | --- | --- |
 | `files` | File comuni obbligatori, inclusa la homepage `index.html`. |
 | `tool_pattern` | Tutti gli HTML conformi a `*-inator.html` nella radice del commit. |
-| `asset_directories` | Tutti i file, anche nelle sottocartelle, delle directory pubbliche indicate; inizialmente `assets`. |
+| `asset_directories` | Tutti i file, anche nelle sottocartelle, delle directory pubbliche indicate. |
 | `optional_files` | File comuni facoltativi, come una licenza, solo se presenti nel commit. |
 
-Nuovi strumenti, rinomine e rimozioni sono recepiti automaticamente. Aggiornare
-la navigazione della homepage nella stessa PR; non aggiungere nomi di strumenti
-alle policy, al manifest o ai workflow. Le directory degli asset possono ancora
-non esistere: crearle quando servono. Inserirvi esclusivamente contenuti pubblici.
+Nuovi strumenti, rinomine e rimozioni sono recepiti automaticamente. Le directory
+degli asset contengono esclusivamente file pubblici.
 Documentazione, test, configurazioni e HTML dimostrativi fuori dalla selezione
 restano esclusi. Symlink, submodule e percorsi nascosti selezionati causano errore.
 
@@ -78,8 +74,6 @@ SHA completa: test, pacchetto e tag devono riferirsi a quel commit esatto.
 
 ### Da GitHub Actions
 
-Dopo l'integrazione del workflow nel branch predefinito:
-
 1. Aprire **Actions → Release checks and package → Run workflow**.
 2. Selezionare `main`, inserire la versione senza `v` e la SHA completa del commit
    candidato già contenuto in `main`.
@@ -90,9 +84,7 @@ Dopo l'integrazione del workflow nel branch predefinito:
    descritti sotto. La conservazione richiesta dal workflow è di 14 giorni,
    soggetta ai limiti della repository.
 
-L'artefatto di Actions è un candidato temporaneo. Il pulsante manuale richiede
-il workflow sul branch predefinito: [eventi dei workflow](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch).
-Per download e conservazione vedere la [guida agli artefatti](https://docs.github.com/en/actions/tutorials/store-and-share-data).
+L'artefatto di Actions è un candidato temporaneo. Per download e conservazione vedere la [guida agli artefatti](https://docs.github.com/en/actions/tutorials/store-and-share-data).
 
 ### Dal clone locale
 
@@ -139,8 +131,7 @@ Estrarre lo ZIP applicativo e aprire `tool-inator-v<versione>/index.html`. Verif
 homepage, collegamenti agli strumenti e funzioni modificate nel browser previsto.
 I test Python coprono il packaging, non le funzioni o la compatibilità dei browser.
 Il controllo dei collegamenti copre gli attributi HTML `href` e `src` locali;
-non analizza URL costruiti da JavaScript o riferimenti CSS. Il caricamento dei
-font usa Google Fonts, con caratteri di ripiego in assenza di rete.
+non analizza URL costruiti da JavaScript o riferimenti CSS.
 
 Il pattern usa un confronto sensibile alle maiuscole, uguale su ogni piattaforma,
 con [fnmatchcase](https://docs.python.org/3.12/library/fnmatch.html#fnmatch.fnmatchcase).
@@ -200,9 +191,7 @@ Riferimento ufficiale: [gestione delle release GitHub](https://docs.github.com/e
 
 ## Relazione con GitHub Pages
 
-La GitHub Release distribuisce una versione scaricabile. Il workflow Pages
-pubblica invece il sito su push a `main` o avvio manuale: il merge
-può aggiornare il sito prima della release. Le anteprime delle PR aperte sono
-pubblicate in `/pr-preview/pr-<numero>/` e non modificano la radice del sito. Il nuovo workflow di packaging non
-modifica né avvia quel deploy. Merge, tag, release e deploy restano decisioni
-distinte, secondo la [policy](../VERSIONING_POLICY.md).
+La GitHub Release distribuisce una versione scaricabile; il sito è pubblicato a parte dal
+[workflow Pages](../docs/DEVELOPMENT.md#pubblicazione-su-pages), quindi il merge può aggiornarlo
+prima della release. Merge, tag, release e deploy restano decisioni distinte, secondo la
+[policy](../VERSIONING_POLICY.md).

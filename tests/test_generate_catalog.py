@@ -14,7 +14,7 @@ class GenerateCatalogTests(unittest.TestCase):
     def make_tool(self, root: Path, name: str) -> None:
         (root / f"{name}.html").write_text(
             f'<html><head><title>{name}</title>'
-            f'<meta name="description" content="Descrizione di {name}.">'
+            f'<meta name="description" content="L\'uso: Descrizione di {name}.">'
             '</head></html>',
             encoding="utf-8",
         )
@@ -105,6 +105,8 @@ class GenerateCatalogTests(unittest.TestCase):
             root = Path(temporary)
             for name in ("Spelling-inator", "Crono-inator", "Nuovo-inator", "Request-inator"):
                 self.make_tool(root, name)
+            with (root / "Nuovo-inator.html").open("a", encoding="utf-8") as page:
+                page.write('<template id="scheda">\n  <p>Testo della scheda.</p>\n</template>')
             (root / "index.html").write_text(
                 '<span id="toolCount">Strumenti pronti all\'uso</span>'
                 '<div class="grid" id="grid">'
@@ -128,6 +130,9 @@ class GenerateCatalogTests(unittest.TestCase):
             result = (root / "index.html").read_text(encoding="utf-8")
 
             self.assertEqual(count, 4)
+            # The sheet written by the tool lands in its card; without one there is no empty block.
+            self.assertIn('<div class="more" hidden><p>Testo della scheda.</p></div>', result)
+            self.assertEqual(result.count('class="more"'), 1)
             # Spelling moved first, new tool generated in the local grid.
             self.assertLess(result.index('href="./Spelling-inator.html"'), result.index('href="./Crono-inator.html"'))
             self.assertLess(result.index('href="./Nuovo-inator.html"'), result.index('id="esterni"'))

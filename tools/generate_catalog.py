@@ -20,33 +20,37 @@ CARD_RE = re.compile(
 )
 HREF_RE = re.compile(r'\bhref=["\']([^"\']+)["\']', re.I)
 TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title\s*>", re.I | re.S)
-DESCRIPTION_RE = re.compile(r'<meta\s+name=["\']description["\']\s+content=["\'](.*?)["\']', re.I | re.S)
+DESCRIPTION_RE = re.compile(r'<meta\s+name=["\']description["\']\s+content=(["\'])(.*?)\1', re.I | re.S)
+# Text of the sheet, written by the tool itself: assets/tool-sheet.js reads it from .more.
+SHEET_RE = re.compile(r'<template\s+id=["\']scheda["\']\s*>(.*?)</template\s*>', re.I | re.S)
 # Match the id attribute regardless of its position among the span attributes.
 COUNT_RE = re.compile(
     r'(<span\b(?=[^>]*\bid\s*=\s*["\']toolCount["\'])[^>]*>)(.*?)(</span\s*>)',
     re.I | re.S,
 )
 
-def _metadata(path: Path) -> tuple[str, str]:
+def _metadata(path: Path) -> tuple[str, str, str]:
     source = path.read_text(encoding="utf-8")
     title_match = TITLE_RE.search(source)
     description_match = DESCRIPTION_RE.search(source)
     title = html.unescape(re.sub(r"\s+", " ", title_match.group(1)).strip()) if title_match else path.stem
-    description = html.unescape(description_match.group(1)).strip() if description_match else f"Apri {title} nel browser."
+    description = html.unescape(description_match.group(2)).strip() if description_match else f"Apri {title} nel browser."
     description = re.sub(r"\s+", " ", description)
-    return title, description
+    sheet_match = SHEET_RE.search(source)
+    return title, description, sheet_match.group(1).strip() if sheet_match else ""
 
 
-def _card(filename: str, title: str, description: str, *, article: bool = False) -> str:
+def _card(filename: str, title: str, description: str, sheet: str = "", *, article: bool = False) -> str:
     safe_file = html.escape(filename, quote=True)
     safe_title = html.escape(title)
     safe_description = html.escape(description)
     if article:
         # assets/tool-sheet.js adds the drawing and the sheet from the tool name.
+        more = f'\n          <div class="more" hidden>{sheet}</div>' if sheet else ""
         return f'''        <article class="card tool-card" tabindex="-1">
           <a class="card-link" data-tool href="./{safe_file}" aria-label="Apri {safe_title}"></a>
           <h3>{safe_title}</h3>
-          <p>{safe_description}</p>
+          <p>{safe_description}</p>{more}
         </article>'''
     return f'''        <a class="tool-card" data-tool href="./{safe_file}">
           <div class="card-top"><span class="tool-icon" aria-hidden="true">◇</span><span class="online">ONLINE</span></div>
