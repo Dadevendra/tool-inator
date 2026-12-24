@@ -26,7 +26,7 @@ def main():
     base = f'http://127.0.0.1:{server.server_port}'
     try:
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch()
+            browser = playwright.chromium.launch(args=['--enable-unsafe-swiftshader'])
             page = browser.new_page(viewport={'width': 1365, 'height': 900})
             errors = []
             page.on('pageerror', lambda error: errors.append(str(error)))
@@ -51,11 +51,24 @@ def main():
             search.fill('')
             expect(cards).to_have_count(tool_count)
             expect(page.locator('#empty')).to_be_hidden()
-            # The pointed machine takes its colours; every picture on the page exists.
-            colours = page.locator('#grid .card').nth(1).locator('img').nth(1)
-            expect(colours).to_be_hidden()
-            page.locator('#grid .card').nth(1).hover()
-            expect(colours).to_be_visible()
+            # Every tool has a sheet: the machine is rendered, Vesper's sketch stays a sketch.
+            sheets = page.get_by_role('button', name='Scheda di')
+            expect(sheets).to_have_count(tool_count)
+            sheet = page.get_by_role('dialog')
+            for name, words, rendered in [('Crono-inator', 'Festività italiane', 1), ('Convert-inator', '40 grandezze', 1), ('Planim-inator', 'francescofdd5.github.io', 0)]:
+                key = page.get_by_role('button', name=f'Scheda di {name}')
+                key.click()
+                expect(sheet.get_by_role('heading')).to_have_text(name)
+                expect(sheet).to_contain_text(words)
+                expect(sheet.locator('canvas.on')).to_have_count(rendered)
+                page.keyboard.press('Escape')
+                expect(sheet).to_be_hidden()
+                expect(key).to_be_focused()
+            page.get_by_role('button', name='Scheda di Spelling-inator').click()
+            sheet.get_by_role('link', name='Apri Spelling-inator').click()
+            expect(page).to_have_url(f'{base}/index.html#tool=Spelling-inator.html')
+            page.get_by_role('link', name='Tool-inator, homepage').click()
+            # Every picture on the page exists.
             for picture in page.locator('main img').evaluate_all('images => images.map(image => image.getAttribute("src"))'):
                 assert (ROOT / picture).is_file(), picture
             spelling = page.get_by_role('link', name='Apri Spelling-inator')

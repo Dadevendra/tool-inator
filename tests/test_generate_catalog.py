@@ -103,12 +103,8 @@ class GenerateCatalogTests(unittest.TestCase):
     def test_article_cards_keep_vesper_section_and_insert_locally(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            for name in ("Spelling-inator", "Crono-inator", "Meta-inator", "Nuovo-inator", "Request-inator"):
+            for name in ("Spelling-inator", "Crono-inator", "Nuovo-inator", "Request-inator"):
                 self.make_tool(root, name)
-            pictures = root / "assets" / "inator"
-            pictures.mkdir(parents=True)
-            for picture in ("Nuovo.webp", "Nuovo-color.webp", "Meta.webp"):
-                (pictures / picture).touch()
             (root / "index.html").write_text(
                 '<span id="toolCount">Strumenti pronti all\'uso</span>'
                 '<div class="grid" id="grid">'
@@ -131,11 +127,7 @@ class GenerateCatalogTests(unittest.TestCase):
             count = generate_catalog(root)
             result = (root / "index.html").read_text(encoding="utf-8")
 
-            self.assertEqual(count, 5)
-            # Pictures are linked only when both exist.
-            self.assertIn('src="./assets/inator/Nuovo.webp"', result)
-            self.assertIn('src="./assets/inator/Nuovo-color.webp"', result)
-            self.assertNotIn("Meta.webp", result)
+            self.assertEqual(count, 4)
             # Spelling moved first, new tool generated in the local grid.
             self.assertLess(result.index('href="./Spelling-inator.html"'), result.index('href="./Crono-inator.html"'))
             self.assertLess(result.index('href="./Nuovo-inator.html"'), result.index('id="esterni"'))
@@ -148,7 +140,7 @@ class GenerateCatalogTests(unittest.TestCase):
             self.assertIn("vesper-foto-archivio.jpg", result)
             self.assertIn("pulsante rosso", result)
             self.assertLess(result.index('id="esterni"'), result.index("Planim-inator"))
-            self.assertIn('<span id="toolCount">5 strumenti pronti all\'uso</span>', result)
+            self.assertIn('<span id="toolCount">4 strumenti pronti all\'uso</span>', result)
 
 
 if __name__ == "__main__":

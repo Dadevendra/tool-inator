@@ -21,7 +21,9 @@ disabilitato fino alla configurazione del proprietario.
 | `assets/layer-inator/` | Modelli U²-Net (soggetto), MiDaS (profondità) e MobileSAM (oggetti) con le relative licenze, caricati solo in modalità Foto. |
 | `index.html` | Homepage, contenitore degli strumenti e indicazione/copia del fuso locale attuale. |
 | `assets/laboratory.css` | Stili della homepage: rilievi, pozzetti e tasti ripresi da neu (licenza MIT), senza dipendenze. |
-| `assets/inator/` | Immagini della homepage. Per ogni strumento locale `<Nome>.webp` (bianca) e `<Nome>-color.webp` (a colori, mostrata quando la scheda è indicata), 480×428 con sfondo trasparente; senza entrambe la scheda usa `Prototype.webp`. Per gli strumenti esterni, lo schizzo. |
+| `assets/light.js` | La luce della homepage: segue il mouse e scrive il verso delle ombre sugli elementi visibili. |
+| `assets/tool-sheet.js` | Disegno e pulsante **Scheda** su ogni strumento, e finestra della scheda. Il testo è il blocco `.more` della scheda o, se manca, la sua descrizione. |
+| `assets/inator/` | `<Nome>.webp`: il disegno a linee di ogni strumento locale (560×500, sfondo trasparente) o lo schizzo di quelli esterni; senza file si usa `Prototype.webp`. `engine.js` (WebGL2, senza librerie) e `machines.js` (i modelli) sono scaricati solo quando serve una scheda; uno strumento senza modello riceve il prototipo. Senza WebGL2 la scheda mostra il disegno. |
 | `assets/laboratory.js` e `tool-navigation.js` | Ricerca nel catalogo, frame conservati, Home, routing, schede interne e messaggi verificati per finestra/origine. |
 | `assets/request-form.*` e `Request-inator.html` | Modulo pubblico condiviso e relativo entry point autonomo. |
 | `server/request-inator/` | Worker, quote/idempotenza persistenti, triage e creazione issue; nessun deploy automatico. |

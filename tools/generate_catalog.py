@@ -37,17 +37,14 @@ def _metadata(path: Path) -> tuple[str, str]:
     return title, description
 
 
-def _card(filename: str, title: str, description: str, *, article: bool = False, pictured: bool = False) -> str:
+def _card(filename: str, title: str, description: str, *, article: bool = False) -> str:
     safe_file = html.escape(filename, quote=True)
     safe_title = html.escape(title)
     safe_description = html.escape(description)
     if article:
-        # Without its own pictures the stylesheet shows the generic prototype.
-        name = safe_file.removesuffix("-inator.html")
-        well = f'''
-          <div class="well"><img src="./assets/inator/{name}.webp" alt="" width="480" height="428"><img src="./assets/inator/{name}-color.webp" alt="" width="480" height="428" loading="lazy"></div>''' if pictured else ""
+        # assets/tool-sheet.js adds the drawing and the sheet from the tool name.
         return f'''        <article class="card tool-card" tabindex="-1">
-          <a class="card-link" data-tool href="./{safe_file}" aria-label="Apri {safe_title}"></a>{well}
+          <a class="card-link" data-tool href="./{safe_file}" aria-label="Apri {safe_title}"></a>
           <h3>{safe_title}</h3>
           <p>{safe_description}</p>
         </article>'''
@@ -109,12 +106,7 @@ def generate_catalog(site_root: Path) -> int:
 
     # Keep authored cards and their descriptions. Discover only newly added files.
     missing = sorted(set(tools) - existing - {"Spelling-inator.html"})
-    pictures = site_root / "assets" / "inator"
-    generated = [
-        _card(name, *tools[name], article=article_style, pictured=all(
-            (pictures / name.replace("-inator.html", kind)).is_file() for kind in (".webp", "-color.webp")))
-        for name in missing
-    ]
+    generated = [_card(name, *tools[name], article=article_style) for name in missing]
 
     insertions: dict[int, list[str]] = {}
 

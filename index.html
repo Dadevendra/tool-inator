@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#e2e5e9">
+  <meta name="theme-color" content="#ebe9e6">
   <meta name="description" content="Tool-inator, il laboratorio di piccoli strumenti per risolvere problemi quotidiani.">
   <title>Tool-inator · Il laboratorio degli -inator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,6 +15,7 @@
   <noscript><style>.search{display:none}</style></noscript>
 </head>
 <body>
+<div class="lamp" aria-hidden="true"></div>
 <header class="topbar">
   <a class="logo" href="#home" aria-label="Tool-inator, homepage">Tool-inator</a>
   <nav aria-label="Sezioni">
@@ -46,45 +47,80 @@
     <div class="tray" id="grid">
       <article class="card tool-card" tabindex="-1" data-search="testo alfabeto fonetico compitare targhe codici italiano nato">
         <a class="card-link" data-tool href="./Spelling-inator.html" aria-label="Apri Spelling-inator"></a>
-        <div class="well"><img src="./assets/inator/Spelling.webp" alt="" width="480" height="428"><img src="./assets/inator/Spelling-color.webp" alt="" width="480" height="428" loading="lazy"></div>
+        <div class="well"><img src="./assets/inator/Spelling.webp" alt="" width="560" height="500"></div>
         <h3>Spelling-inator</h3>
         <p>Compita parole, nomi e codici da dettare a voce.</p>
+        <div class="more" hidden>
+          <p>Scrivi un nome, una targa o un codice e te lo restituisce lettera per lettera, pronto da dettare al telefono senza farsi fraintendere.</p>
+          <ul><li>Sette alfabeti: italiano, spagnolo, francese, NATO, sardo, modenese e siciliano</li><li>Numeri, simboli e lettere accentate</li><li>Il risultato cambia mentre scrivi e si copia con un clic</li></ul>
+          <p class="use">Quando serve: dettare codici, targhe, cognomi difficili.</p>
+        </div>
       </article>
       <article class="card tool-card" tabindex="-1" data-search="tempo calendario ore scadenze festività">
         <a class="card-link" data-tool href="./Crono-inator.html" aria-label="Apri Crono-inator"></a>
-        <div class="well"><img src="./assets/inator/Crono.webp" alt="" width="480" height="428"><img src="./assets/inator/Crono-color.webp" alt="" width="480" height="428" loading="lazy"></div>
+        <div class="well"><img src="./assets/inator/Crono.webp" alt="" width="560" height="500"></div>
         <h3>Crono-inator</h3>
         <p>Calcola date, durate, fusi orari e giorni lavorativi.</p>
+        <div class="more" hidden>
+          <p>Fa i conti con il calendario al posto tuo: somma e sottrae tempo, misura intervalli, conta i giorni lavorativi e passa da un fuso all’altro.</p>
+          <ul><li>Festività italiane già comprese</li><li>Durate, somma di ore e fusi orari</li><li>Timestamp Unix e informazioni su ogni data</li></ul>
+          <p class="use">Quando serve: scadenze, turni, riunioni con chi vive altrove.</p>
+        </div>
       </article>
       <article class="card tool-card" tabindex="-1" data-search="conversioni misure unità">
         <a class="card-link" data-tool href="./Convert-inator.html" aria-label="Apri Convert-inator"></a>
-        <div class="well"><img src="./assets/inator/Convert.webp" alt="" width="480" height="428"><img src="./assets/inator/Convert-color.webp" alt="" width="480" height="428" loading="lazy"></div>
+        <div class="well"><img src="./assets/inator/Convert.webp" alt="" width="560" height="500"></div>
         <h3>Convert-inator</h3>
         <p>Converte oltre 40 grandezze e unità di misura.</p>
+        <div class="more" hidden>
+          <p>Metti un valore su un piatto e sull’altro compaiono tutte le unità che gli corrispondono, dalle lunghezze ai dati digitali.</p>
+          <ul><li>Oltre 40 grandezze, tecniche e di tutti i giorni</li><li>Tutte le unità a confronto, insieme</li><li>Un righello da trascinare per regolare il valore</li></ul>
+          <p class="use">Quando serve: ricette, progetti, viaggi, schede tecniche.</p>
+        </div>
       </article>
       <article class="card tool-card" tabindex="-1" data-search="qr code condivisione">
         <a class="card-link" data-tool href="./Qreator-inator.html" aria-label="Apri Qreator-inator"></a>
-        <div class="well"><img src="./assets/inator/Qreator.webp" alt="" width="480" height="428"><img src="./assets/inator/Qreator-color.webp" alt="" width="480" height="428" loading="lazy"></div>
+        <div class="well"><img src="./assets/inator/Qreator.webp" alt="" width="560" height="500"></div>
         <h3>Qreator-inator</h3>
         <p>Crea QR code per link, testi, Wi-Fi e WhatsApp.</p>
+        <div class="more" hidden>
+          <p>Traccia un QR code da quello che gli dai: un link, un testo, le credenziali del Wi-Fi, un’email, un numero di telefono o un messaggio WhatsApp.</p>
+          <ul><li>Forme, colori e logo a scelta</li><li>Avviso se il contrasto è troppo basso per essere letto</li><li>Si salva in PNG, JPG o SVG</li></ul>
+          <p class="use">Quando serve: menu, biglietti, cartelli, ospiti che vogliono il Wi-Fi.</p>
+        </div>
       </article>
       <article class="card tool-card" tabindex="-1" data-search="rete reti ip subnetting">
         <a class="card-link" data-tool href="./Subnet-inator.html" aria-label="Apri Subnet-inator"></a>
-        <div class="well"><img src="./assets/inator/Subnet.webp" alt="" width="480" height="428"><img src="./assets/inator/Subnet-color.webp" alt="" width="480" height="428" loading="lazy"></div>
+        <div class="well"><img src="./assets/inator/Subnet.webp" alt="" width="560" height="500"></div>
         <h3>Subnet-inator</h3>
         <p>Ricava rete, broadcast e host da un indirizzo IPv4.</p>
+        <div class="more" hidden>
+          <p>Imposti un indirizzo IPv4 e un prefisso: lui accende i bit giusti e ti dice dove comincia e dove finisce la rete.</p>
+          <ul><li>Prefissi da /0 a /32 o subnet mask</li><li>Network, broadcast, wildcard e primo e ultimo host</li><li>Regole speciali per /31 e /32</li></ul>
+          <p class="use">Quando serve: piani di indirizzamento e verifiche.</p>
+        </div>
       </article>
       <article class="card tool-card" tabindex="-1" data-search="confronto differenze revisioni">
         <a class="card-link" data-tool href="./Diff-inator.html" aria-label="Apri Diff-inator"></a>
-        <div class="well"><img src="./assets/inator/Diff.webp" alt="" width="480" height="428"><img src="./assets/inator/Diff-color.webp" alt="" width="480" height="428" loading="lazy"></div>
+        <div class="well"><img src="./assets/inator/Diff.webp" alt="" width="560" height="500"></div>
         <h3>Diff-inator</h3>
         <p>Confronta due testi riga per riga.</p>
+        <div class="more" hidden>
+          <p>Mette due testi uno accanto all’altro e li legge in parallelo: ti segna che cosa è stato aggiunto, tolto o cambiato.</p>
+          <ul><li>Confronto riga per riga, con le differenze evidenziate anche dentro la riga</li><li>Può ignorare spazi, maiuscole e righe vuote</li><li>Apre file e lavora senza inviarli a nessuno</li></ul>
+          <p class="use">Quando serve: revisioni, configurazioni, due versioni dello stesso testo.</p>
+        </div>
       </article>
       <article class="card tool-card" tabindex="-1" data-search="sicurezza">
         <a class="card-link" data-tool href="./Passw-inator.html" aria-label="Apri Passw-inator"></a>
-        <div class="well"><img src="./assets/inator/Passw.webp" alt="" width="480" height="428"><img src="./assets/inator/Passw-color.webp" alt="" width="480" height="428" loading="lazy"></div>
+        <div class="well"><img src="./assets/inator/Passw.webp" alt="" width="560" height="500"></div>
         <h3>Passw-inator</h3>
         <p>Genera password casuali, senza inviarle a nessuno.</p>
+        <div class="more" hidden>
+          <p>Gira i rulli e ferma una password casuale, con il generatore crittografico del browser. Quello che esce resta sul tuo dispositivo.</p>
+          <ul><li>Da 8 a 128 caratteri</li><li>Scegli i gruppi di caratteri ed escludi quelli ambigui</li><li>Ne genera anche più di una alla volta</li></ul>
+          <p class="use">Quando serve: un account nuovo o una password da cambiare.</p>
+        </div>
       </article>
     </div>
   </section>
@@ -104,6 +140,11 @@
         <h3>Planim-inator</h3>
         <p>Il divano ci starà? Lo misuro prima di spostarlo.</p>
         <p class="where">Si apre nel browser, su <b>francescofdd5.github.io</b></p>
+        <div class="more" hidden>
+          <p>Disegno muri e stanze, ci metto dentro i mobili in scala vera e misuro tutto prima di spostarne uno. Poi esporto la pianta.</p>
+          <ul><li>44 oggetti in scala</li><li>Riconosce le stanze e ne calcola i metri quadri</li><li>Esporta in PNG o SVG</li></ul>
+          <p class="use">Misurare due volte, tagliare una. Io taglio, poi misuro ridendo.</p>
+        </div>
       </article>
       <article class="ext tool-card" tabindex="-1" data-search="rete apparati firmware switch router">
         <a class="card-link" href="https://github.com/FrancescoFdd5/FileTrasf-inator" aria-label="Apri FileTrasf-inator, strumento esterno del Dott. Vesper su github.com/FrancescoFdd5"></a>
@@ -111,6 +152,11 @@
         <h3>FileTrasf-inator</h3>
         <p>Copia firmware e configurazioni sugli apparati, in fila.</p>
         <p class="where">Programma per Windows, su <b>github.com/FrancescoFdd5</b></p>
+        <div class="more" hidden>
+          <p>Il firmware non si carica da solo, gliel’ho chiesto. Questo copia immagini, configurazioni e licenze fra il PC e switch, router e firewall, via SCP.</p>
+          <ul><li>Un apparato solo o un’intera coda</li><li>Verifica il checksum a fine copia</li><li>Cisco, Huawei, HP, Juniper e Linux</li></ul>
+          <p class="use">I file arrivano quasi sempre interi. Il quasi è parte del fascino.</p>
+        </div>
       </article>
       <article class="ext tool-card" tabindex="-1" data-search="rete cavi mappa cisco">
         <a class="card-link" href="https://github.com/FrancescoFdd5/FabricIP-inator" aria-label="Apri FabricIP-inator, strumento esterno del Dott. Vesper su github.com/FrancescoFdd5"></a>
@@ -118,6 +164,11 @@
         <h3>FabricIP-inator</h3>
         <p>Chi è attaccato a quale porta? La mappa si disegna da sola.</p>
         <p class="where">Programma per Windows, su <b>github.com/FrancescoFdd5</b></p>
+        <div class="more" hidden>
+          <p>Entro negli apparati Cisco via SSH o telnet, leggo CDP e LLDP e la mappa della rete si disegna da sola, con l’inventario.</p>
+          <ul><li>Mappa interattiva degli apparati e dei collegamenti</li><li>Esporta in draw.io e CSV</li><li>Usa solo comandi show: guarda e non tocca</li></ul>
+          <p class="use">Se la rete risponde, è viva. Se non risponde, sta tramando qualcosa.</p>
+        </div>
       </article>
       <article class="ext tool-card" tabindex="-1" data-search="giochi sport calcio">
         <a class="card-link" href="https://matiz311.github.io/FrontEndBalilla/" aria-label="Apri Balilla-inator, strumento esterno del Dott. Vesper su matiz311.github.io"></a>
@@ -125,6 +176,11 @@
         <h3>Balilla-inator</h3>
         <p>Chi ha vinto davvero? Lo dice la classifica Elo.</p>
         <p class="where">App per Android, su <b>matiz311.github.io</b></p>
+        <div class="more" hidden>
+          <p>Al calcio balilla si entra in partita con un QR, ognuno firma il risultato con la passkey e la classifica si aggiorna da sola.</p>
+          <ul><li>Ingresso in partita con QR</li><li>Risultato firmato da ogni giocatore</li><li>Classifica Elo sempre aggiornata</li></ul>
+          <p class="use">La classifica Elo non mente. I giocatori, invece, mentono eccome.</p>
+        </div>
       </article>
     </div>
   </section>
@@ -194,5 +250,7 @@
 <script src="./assets/request-inator-config.js"></script>
 <script src="./assets/request-form.js" defer></script>
 <script src="./assets/laboratory.js" defer></script>
+<script src="./assets/light.js" defer></script>
+<script src="./assets/tool-sheet.js" defer></script>
 </body>
 </html>
