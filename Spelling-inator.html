@@ -12,34 +12,32 @@
 <link rel="icon" type="image/png" href="https://png2.cleanpng.com/sh/e84e216ae45be5d416f3a154403d6591/L0KzQYm3UsA0N5N2iZH0aYP2gLBuTfZifppoh9C2Y3zsgH7okwQuaqZsf9s2NXG6RYq8hPUzO5JqTqk3MUe7R4G4UMkyPWI8TqcANUG7QYW9Ur5xdpg=/kisspng-favicon-clip-art-buggi-5a7595de23ae67.1787010915176555181462.png">
 <style>
 :root { --accent: #b3261a; }
-#testo { font-size: 20px; }
+#testo { height: 76px; padding-inline: 24px; border-radius: 20px; font-size: 30px; letter-spacing: -.01em; }
 .lead span { white-space: nowrap; }
-.vuoto { padding: 8px 0; }
-.parola + .parola { margin-top: 32px; }
-.parola h2 { margin-bottom: 6px; color: #e8b23c; overflow-wrap: anywhere; }
-.riga { display: flex; align-items: center; gap: 18px; padding: 5px 0; }
-/* la giostra dei sette alfabeti: sette ruote sullo stesso asse, quella scelta sporge */
-.ruote { display: flex; align-items: center; gap: 6px; height: 140px; padding: 0 12px; background: linear-gradient(#f4f6f7, #98a1a7) center / 100% 8px no-repeat; }
-.ruote::before, .ruote::after { content: ""; flex: none; width: 9px; height: 76px; border-radius: 4px; background: linear-gradient(90deg, #efcb80, #d9a441 45%, #a87a2e); }
-.ruote button { flex: 1 1 0; min-width: 0; height: 112px; padding: 0; border-radius: 9px; background: linear-gradient(#0007, #0000 32% 68%, #0007), repeating-linear-gradient(#0004 0 3px, #0000 3px 9px) 0 var(--giro, 0px) / 5px 100%, repeating-linear-gradient(#0004 0 3px, #0000 3px 9px) 100% var(--giro, 0px) / 5px 100%, var(--c); background-repeat: no-repeat, repeat-y, repeat-y, repeat; box-shadow: calc(var(--dx, .6) * 5px) calc(var(--dy, .8) * 5px) 8px #3b332b66; color: var(--t, #fff); font-size: 15px; font-weight: 600; text-align: center; writing-mode: vertical-rl; transition: height .25s ease-out, background-position .3s ease-out; }
-.ruote [aria-pressed=true] { height: 140px; font-size: 17px; }
-/* il tabellone a palette */
-#out { border: 10px solid #f1e8d3; background: #17191a; box-shadow: var(--raised), inset 0 5px 16px #000; color: #f6efdc; }
-#out > p { color: #d8d1c0; }
-.lett { position: relative; flex: none; display: grid; place-items: center; width: 50px; height: 56px; border-radius: 7px; background: linear-gradient(#363c3e 50%, #26292b 0); font-size: 30px; font-weight: 600; line-height: 1; }
-.lett::after { content: ""; position: absolute; inset: 50% 0 auto; height: 1px; background: #0a0b0bbf; }
-.nome { --cella: calc(1ch + 9px); flex: 1; max-width: round(down, 100% - 68px, var(--cella)); padding-left: 4px; background: linear-gradient(#17191a 2px, #0000 2px 21px, #0a0b0b 21px 22px, #0000 22px 40px, #17191a 40px) 0 0 / 100% 42px, repeating-linear-gradient(90deg, #303537 0 calc(var(--cella) - 2px), #17191a 0 var(--cella)); font: 600 19px/42px var(--mono); letter-spacing: 9px; text-transform: uppercase; }
-.ini { color: #f2c14e; }
-.riga.ignota .lett { background: none; box-shadow: inset 0 0 0 1px #fff6; }
-.riga.ignota .lett::after { content: none; }
+.scheda { display: grid; gap: 32px; }
+/* i sette alfabeti sono anelli dello stesso tamburo, ognuno con la sua riga di colore */
+.ruote { flex: 1 1 600px; display: flex; flex-wrap: wrap; gap: 1px; border-radius: 14px; background: #8d8781; box-shadow: var(--key); overflow: hidden; }
+.ruote button { flex: 1 1 auto; height: 48px; padding: 0 12px 0 16px; border-radius: 0; background: linear-gradient(var(--c), var(--c)) 0 / 4px 100% no-repeat, linear-gradient(#d3cec7, #fbfaf7 34% 58%, #cbc6be); box-shadow: none; transition: none; }
+.ruote [aria-pressed=true] { background: linear-gradient(var(--c), var(--c)) 0 / 4px 100% no-repeat, linear-gradient(#17191b, #3a3e42 34% 58%, #17191b); color: #fff; }
+.ruote :focus-visible { outline-offset: -4px; }
+.ruote [aria-pressed=true]:focus-visible { outline-color: #fff; }
+/* le risposte: una colonna per parola. Senza testo non c'è riquadro, così si scrive solo in alto */
+#out { grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 36px 40px; }
+#out:empty { padding: 0; box-shadow: none; }
+.parola h2 { margin-bottom: 10px; color: var(--soft); overflow-wrap: anywhere; }
+.riga { display: flex; align-items: center; gap: 16px; padding: 4px 0; }
+.lett { flex: none; display: grid; place-items: center; width: 44px; height: 48px; border-radius: 6px; background: linear-gradient(#0000 50%, #0009 0 calc(50% + 1px), #0000 0), var(--slate); color: #f6f3ec; font-size: 25px; font-weight: 600; line-height: 1; }
+.nome { min-width: 0; font-size: 23px; font-weight: 500; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.nome::first-letter { text-transform: uppercase; }
+.ini { color: var(--accent); font-weight: 700; }
+.riga.ignota .lett { background: none; box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink); }
 .nuova .lett { animation: flap .25s ease-out; }
 @keyframes flap { from { scale: 1 .1; } }
 @media (max-width: 600px) {
-	.ruote { gap: 4px; padding: 0; }
-	.ruote::before, .ruote::after { width: 6px; }
-	#out { border-width: 7px; }
-	.riga { gap: 12px; }
-	.nome { --cella: calc(1ch + 6px); max-width: round(down, 100% - 62px, var(--cella)); padding-left: 3px; font-size: 16px; letter-spacing: 6px; }
+	#testo { height: 64px; padding-inline: 18px; font-size: 22px; }
+	.ruote { flex-basis: 100%; }
+	.ruote button { padding: 0 8px 0 12px; }
+	.scheda { gap: 24px; }
 }
 </style>
 </head>
@@ -52,19 +50,19 @@
   <div><h1>Spelling-inator</h1><p class="lead">Compita parole, nomi e codici da dettare a voce. <span>Versione 2.2</span></p></div>
 </header>
 
-<div class="layout">
+<div class="scheda">
 <div class="panel">
 	<input id="testo" type="text" placeholder="Scrivi qui il testo da compitare" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus aria-label="Testo da compitare">
+	<div class="row">
 	<div class="ruote" role="group" aria-label="Alfabeto">
 		<button type="button" data-mode="it" aria-pressed="true" style="--c:#b8301f">Italiano</button>
-		<button type="button" data-mode="es" aria-pressed="false" style="--c:#e0a020;--t:#231a05">Spagnolo</button>
+		<button type="button" data-mode="es" aria-pressed="false" style="--c:#e0a020">Spagnolo</button>
 		<button type="button" data-mode="en" aria-pressed="false" style="--c:#2c6a4c">NATO</button>
 		<button type="button" data-mode="fr" aria-pressed="false" style="--c:#1a5a70">Francese</button>
-		<button type="button" data-mode="sc" aria-pressed="false" style="--c:#f1ece0;--t:#232427">Sardo</button>
+		<button type="button" data-mode="sc" aria-pressed="false" style="--c:#b9b2a6">Sardo</button>
 		<button type="button" data-mode="egl" aria-pressed="false" style="--c:#94501f">Modenese</button>
 		<button type="button" data-mode="scn" aria-pressed="false" style="--c:#26292b">Siciliano</button>
 	</div>
-	<div class="row">
 		<button type="button" class="go" id="copia">Copia</button>
 		<button type="button" id="cancella">Cancella</button>
 	</div>
@@ -251,20 +249,20 @@
 
 	/* testi dell'interfaccia */
 	var UI = {
-		it: { ph: 'Scrivi qui il testo da compitare', empty: 'Scrivi qualcosa per vedere la compitazione.',
+		it: { ph: 'Scrivi qui il testo da compitare',
 			copy: 'Copia', copied: 'Copiato', fail: 'Non copiato', clear: 'Cancella', none: 'non riconosciuto' },
-		es: { ph: 'Escribe aquí el texto a deletrear', empty: 'Escribe algo para ver el deletreo.',
+		es: { ph: 'Escribe aquí el texto a deletrear',
 			copy: 'Copiar', copied: 'Copiado', fail: 'No copiado', clear: 'Borrar', none: 'no reconocido' },
-		fr: { ph: 'Écrivez ici le texte à épeler', empty: 'Écrivez quelque chose pour voir l’épellation.',
+		fr: { ph: 'Écrivez ici le texte à épeler',
 			copy: 'Copier', copied: 'Copié', fail: 'Échec', clear: 'Effacer', none: 'non reconnu' },
-		en: { ph: 'Type the text to spell', empty: 'Type something to see the spelling.',
+		en: { ph: 'Type the text to spell',
 			copy: 'Copy', copied: 'Copied', fail: 'Copy failed', clear: 'Clear', none: 'not recognized' }
 	};
 	// Regional UI translations are editorial drafts, pending native-speaker review.
 	Object.assign(UI, {
-		sc: { ph: 'Iscrie inoghe su testu de cumpitare', empty: 'Iscrie calicuna cosa pro bìdere sa cumpitatzione.', copy: 'Còpia', copied: 'Copiadu', fail: 'Non copiadu', clear: 'Iscantzella', none: 'non reconnotu' },
-		egl: { ph: 'Scrîv chè al tèst da cumpitèr', empty: 'Scrîv qualcòsa per vèder la cumpitaziòun.', copy: 'Còpia', copied: 'Cupiê', fail: 'Mia cupiê', clear: 'Scanzèla', none: 'mia ricgnusû' },
-		scn: { ph: 'Scrivi ccà lu testu di cumpitari', empty: 'Scrivi quarchi cosa pi vìdiri la cumpitazzioni.', copy: 'Copia', copied: 'Cupiatu', fail: 'Nun cupiatu', clear: 'Cancella', none: 'nun canusciutu' }
+		sc: { ph: 'Iscrie inoghe su testu de cumpitare', copy: 'Còpia', copied: 'Copiadu', fail: 'Non copiadu', clear: 'Iscantzella', none: 'non reconnotu' },
+		egl: { ph: 'Scrîv chè al tèst da cumpitèr', copy: 'Còpia', copied: 'Cupiê', fail: 'Mia cupiê', clear: 'Scanzèla', none: 'mia ricgnusû' },
+		scn: { ph: 'Scrivi ccà lu testu di cumpitari', copy: 'Copia', copied: 'Cupiatu', fail: 'Nun cupiatu', clear: 'Cancella', none: 'nun canusciutu' }
 	});
 	var labels = {
 		it: ['Alfabeto','Italiano','Spagnolo','NATO','Francese','Sardo','Modenese','Siciliano'],
@@ -300,13 +298,7 @@
 	function render(popLast) {
 		var data = spell(input.value);
 		out.textContent = '';
-		if (!data.length) {
-			var p = document.createElement('p');
-			p.className = 'vuoto';
-			p.textContent = UI[mode].empty;
-			out.appendChild(p);
-			return;
-		}
+		if (!data.length) return;
 		var frag = document.createDocumentFragment();
 		data.forEach(function (w) {
 			var box = document.createElement('div');
@@ -404,7 +396,6 @@
 	input.addEventListener('input', function () {
 		var grew = input.value.length > prevLen;
 		prevLen = input.value.length;
-		modeButtons[0].parentElement.style.setProperty('--giro', prevLen * 9 + 'px');
 		render(grew);
 	});
 	$('cancella').addEventListener('click', function () { input.value = ''; prevLen = 0; render(); input.focus(); });

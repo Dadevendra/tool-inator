@@ -20,26 +20,22 @@
 .sublabel{margin-bottom:10px}
 .chips,.presets{display:flex;flex-wrap:wrap;gap:12px}
 .chip{padding:8px 14px}
-/* i pennini del plotter, infilati nel carrello: quello scelto è abbassato sul foglio */
-.presets{position:relative;flex-wrap:nowrap;gap:10px;width:fit-content;max-width:100%;height:112px;padding:0 18px}
-.presets::before{content:"";position:absolute;inset:26px 0 auto;height:34px;border-radius:8px;background:linear-gradient(#e0604b,#c8402c 30%,#a93220);box-shadow:var(--key)}
-.preset{position:relative;width:40px;height:92px;padding:0;border-radius:8px;background:none;box-shadow:none;transition:translate .25s ease-out}
-.preset:active{background:none;box-shadow:none}
-.preset::before{content:"";position:absolute;inset:0 5px;background:linear-gradient(90deg,#fff6,#0000 40%,#0003),var(--c);clip-path:polygon(0 4px,4px 0,calc(100% - 4px) 0,100% 4px,100% 66%,64% 86%,64% 95%,50% 100%,36% 95%,36% 86%,0 66%)}
-.preset[aria-pressed=true]{translate:0 18px;background:none;box-shadow:none}
+/* i pennini del plotter, in fila nella loro sede */
+.presets{flex-wrap:nowrap;gap:4px;width:fit-content;max-width:100%;padding:6px;border-radius:20px;box-shadow:var(--field)}
+.preset{width:48px;min-width:0;height:64px;padding:0;background:none;box-shadow:none}
+.preset::before{content:"";display:block;width:12px;height:44px;margin:auto;border-radius:6px 6px 8px 8px/6px 6px 16px 16px;background:var(--c)}
+.preset[aria-pressed=true]{background:var(--ivory);box-shadow:var(--key)}
 .colors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .color{display:grid;gap:6px;font-size:15px}
 .color input{width:100%}
 .color input:disabled{opacity:.35;cursor:not-allowed}
-/* il plotter: corpo smaltato, piano nero, foglio fermato da quattro mollette, spia e comandi */
-#stage{background:linear-gradient(160deg,#f0b83c,#e0a020 40%,#cc8c12);box-shadow:var(--raised)}
-#stage p{display:flex;gap:10px;color:var(--on)}
-#stage p::before{content:"";flex:none;width:12px;height:12px;margin-top:5px;border-radius:50%;background:#3ddc84;box-shadow:0 0 8px #3ddc84,inset 0 0 0 1px #0005}
-#stage .note::before{background:#ff5436;box-shadow:0 0 8px #ff5436,inset 0 0 0 1px #0005}
-#stage .note:not([hidden])~#meta::before{background:#4a3a12;box-shadow:inset 0 0 0 1px #0005}
-#stage .go{background:#26292b;color:#fff}
-.qrbox{position:relative;width:calc(100% - 28px);max-width:350px;margin:14px auto;aspect-ratio:1;background:#fff;box-shadow:0 0 0 14px #26292b;border-radius:3px}
-.qrbox::after{--clip:#0000 8px,#a9b0b4 9px,#dfe3e5 13px 16px,#0000 17px;content:"";position:absolute;inset:-3px;background:linear-gradient(135deg,var(--clip)) 0 0,linear-gradient(225deg,var(--clip)) 100% 0,linear-gradient(315deg,var(--clip)) 100% 100%,linear-gradient(45deg,var(--clip)) 0 100%;background-size:30px 30px;background-repeat:no-repeat;pointer-events:none}
+/* il foglio del plotter, con i crocini di registro agli angoli */
+#stage p{display:flex;gap:10px}
+#stage p::before{content:"";flex:none;width:8px;height:8px;margin-top:7px;border-radius:50%;background:#2f8a57}
+#stage .note::before{background:#c8321f}
+#stage .note:not([hidden])~#meta::before{background:#8d8781}
+.qrbox{position:relative;width:calc(100% - 40px);max-width:330px;margin:20px auto;aspect-ratio:1;background:#fff;box-shadow:0 1px 2px #3b332b59,0 10px 24px #3b332b33}
+.qrbox::after{--l:linear-gradient(#5f5c58,#5f5c58);--v:1px 12px no-repeat;--o:12px 1px no-repeat;--z:calc(100% - 20px);content:"";position:absolute;inset:-20px;background:var(--l) 20px 0/var(--v),var(--l) var(--z) 0/var(--v),var(--l) 20px 100%/var(--v),var(--l) var(--z) 100%/var(--v),var(--l) 0 20px/var(--o),var(--l) 100% 20px/var(--o),var(--l) 0 var(--z)/var(--o),var(--l) 100% var(--z)/var(--o);pointer-events:none}
 .qrbox canvas{display:block;width:100%!important;height:100%!important}
 .hint{position:absolute;inset:0;display:none;place-items:center;padding:24px;background:#fffd;color:var(--ink);font-weight:600;text-align:center}
 .is-empty .hint{display:grid}

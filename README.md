@@ -51,7 +51,7 @@ Sette funzioni, una per scheda, raccolte dentro Crono-inator. La scheda attiva f
 
 ## Spelling-inator
 
-Spelling-inator trasforma il testo digitato in una sequenza di lettere e relative parole di riferimento, aggiornando i risultati in tempo reale. Supporta sette modalità: alfabeto italiano, alfabeto telefonico spagnolo, alfabeto tradizionale francese, alfabeto NATO/ICAO e modalità regionali **sardo**, **modenese** e **siciliano**. Gestisce anche numeri, simboli e lettere accentate, adatta le etichette dell'interfaccia alla lingua selezionata e permette di copiare il risultato in testo semplice. Ogni alfabeto ha la sua ruota colorata, sempre visibile. La scelta resta salvata nel browser.
+Spelling-inator trasforma il testo digitato in una sequenza di lettere e relative parole di riferimento, aggiornando i risultati in tempo reale. Supporta sette modalità: alfabeto italiano, alfabeto telefonico spagnolo, alfabeto tradizionale francese, alfabeto NATO/ICAO e modalità regionali **sardo**, **modenese** e **siciliano**. Gestisce anche numeri, simboli e lettere accentate, adatta le etichette dell'interfaccia alla lingua selezionata e permette di copiare il risultato in testo semplice. I sette alfabeti sono sempre visibili. La scelta resta salvata nel browser.
 
 Le modalità regionali sono alfabeti personalizzati con parole documentate, non
 standard fonetici ufficiali. Le etichette dell'interfaccia sono localizzate (traduzioni regionali da validare); numeri, simboli e descrizioni degli accenti restano in italiano; le lettere senza voce regionale usano il NATO. [Parole, fonti e convenzioni](docs/SPELLING_LANGUAGES.md).
@@ -148,8 +148,8 @@ non effettua un deploy del servizio e non abilita automaticamente gli invii.
 
 Homepage e strumenti condividono un'unica grafica chiara: i comandi sono in
 rilievo, i risultati incisi, e la luce segue il mouse. Ogni strumento prende i
-colori dalla macchina che lo rappresenta e ha i comandi fatti come i suoi pezzi:
-ruote, quadranti, levette, tamburi. Non c'è un tema scuro.
+colori dalla macchina che lo rappresenta e ne riprende i pezzi nei comandi:
+tamburi, quadranti, levette, telaietti. Non c'è un tema scuro.
 
 ## Accessibilità
 

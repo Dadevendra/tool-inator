@@ -1,5 +1,5 @@
 /* Strumenti: ciò che si imposta è in rilievo (.panel), ciò che lo strumento risponde è inciso (.panel.result). */
-:root{--good:#17502f;--bad:#8a1f14;--warn:#6b4300;--line:#a9a49d99;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+:root{--good:#17502f;--bad:#8a1f14;--warn:#6b4300;--slate:#26292c;--ivory:#f8f7f4;--line:#a9a49d99;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
 .wrap{padding:24px max(var(--side),env(safe-area-inset-right)) 96px max(var(--side),env(safe-area-inset-left))}
 .lab-home{display:inline-block;margin-bottom:20px;padding:8px 0;font-size:20px;font-weight:700;letter-spacing:-.02em;text-decoration:none}
 .head{display:flex;flex-wrap:wrap;align-items:center;gap:20px 28px;margin-bottom:32px}

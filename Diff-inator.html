@@ -18,21 +18,16 @@
 .statusbar{display:flex;flex-wrap:wrap;gap:6px 24px;color:var(--soft);font-size:15px}
 /* i contatori del comparatore */
 .statusbar span{display:flex;align-items:center;gap:8px}
-.statusbar strong{min-width:34px;padding:3px 9px;border-radius:7px;background:#17191a;box-shadow:inset 0 2px 5px #000;color:#f6efdc;font-weight:600;font-variant-numeric:tabular-nums;text-align:center}
+.statusbar strong{min-width:34px;padding:3px 9px;border-radius:7px;background:var(--slate);color:#fff;font-weight:600;font-variant-numeric:tabular-nums;text-align:center}
 .statusbar .added{color:var(--good)}
 .statusbar .added strong{color:#8fd8a4}
 .statusbar .removed{color:var(--bad)}
 .statusbar .removed strong{color:#f3a08c}
 .statusbar .changed{color:var(--warn)}
 .statusbar .changed strong{color:#f2c14e}
-/* il piano del comparatore: due fogli affiancati, con il montante d'ottone nel mezzo */
-.editors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;padding:20px;border-radius:24px;background:linear-gradient(90deg,#a87a2e,#efcb80 40%,#d9a441) center/8px 100% no-repeat,linear-gradient(160deg,#3a8462,#2c6a4c 45%,#235a3f);box-shadow:var(--key)}
-.editors b{color:#fff}
-.editors :is(textarea,.filename){border-color:#0000;background:#fdfaf1}
-.editors textarea{border-radius:5px;box-shadow:0 1px 2px #0006,0 8px 18px #0005}
-.editors .filename{background:#fdfaf1e6}
-/* la rotella zigrinata per passare da una differenza all'altra */
-:is(#prev,#next){padding-inline:22px;background:repeating-linear-gradient(90deg,#0004 0 2px,#0000 2px 5px) 0 0/12px 100% no-repeat,repeating-linear-gradient(90deg,#0004 0 2px,#0000 2px 5px) 100% 0/12px 100% no-repeat,linear-gradient(#efcb80,#d9a441 45%,#b98632);color:#2a1c05}
+/* il comparatore: due fogli affiancati */
+.editors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.editors textarea{border-color:#0000;border-radius:8px;background:#fdfcf9;box-shadow:0 1px 2px #3b332b59,0 8px 20px #3b332b2e}
 .editor{min-width:0}
 .editor-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .editor-head b{font-size:16px;font-weight:600;white-space:nowrap}
@@ -55,12 +50,12 @@
 .inline-add{border-radius:3px;background:#9ccda3}
 .blank{background:#efede8}
 .chunk-start{border-top:1px solid var(--line)}
-/* il rullo d'acciaio segna la riga in esame */
+/* la riga di lettura del comparatore */
 .active{position:relative}
-.active::after{content:"";position:absolute;inset:-4px 0;border:solid;border-width:6px 0;border-image:linear-gradient(90deg,#d9a441 14px,#8b959b 0 calc(100% - 14px),#d9a441 0) 6 0;pointer-events:none}
+.active::after{content:"";position:absolute;inset:-1px 0;border:solid var(--accent);border-width:2px 0;pointer-events:none}
 .empty{padding:36px 24px;color:var(--soft);font-size:16px;text-align:center}
 @media(max-width:380px){.editor-head{flex-wrap:wrap}.editors .filename{order:1;flex-basis:100%}.file-button{margin-left:auto}}
-@media(max-width:760px){.editors{grid-template-columns:minmax(0,1fr);gap:28px;padding:14px;background:linear-gradient(160deg,#3a8462,#2c6a4c 45%,#235a3f)}.editor textarea{height:180px}.spacer{display:none}}
+@media(max-width:760px){.editors{grid-template-columns:minmax(0,1fr);gap:24px}.editor textarea{height:180px}.spacer{display:none}}
 </style>
 </head>
 <body>

@@ -5,15 +5,15 @@
 ### Changed
 
 - Più colore: i progetti della homepage, gli schizzi di Vesper e i fogli delle schede sono dipinti con i colori veri delle macchine. Passw-inator diventa blu e Layer-inator viola, per distinguerli da Spelling-inator.
-- I comandi degli strumenti sono fatti come le loro macchine, con lo smalto di ognuna su tasti, spunte e barre:
-  - Spelling-inator: sette ruote colorate, una per alfabeto e tutte in vista, al posto dei tre pulsanti e del menu Altro; il risultato è il tabellone a palette.
-  - Crono-inator: l'anno è un quadrante con i mesi e l'indice rosso su adesso; mese, trimestre e giorno sono tre quadranti piccoli.
-  - Convert-inator: i due valori sono i piatti di una bilancia, il tasto per scambiarli è il perno, il risultato è in cifre accese; categoria e unità scelte sono pesi d'ottone.
-  - Qreator-inator: l'anteprima è il plotter, con piano, mollette e spia rossa quando il QR rischia di non essere letto; le combinazioni di colori sono pennini.
-  - Subnet-inator: l'indirizzo si imposta anche con 32 levette, una per bit (lampada arancione la rete, verde gli host), e il prefisso con un cursore.
-  - Diff-inator: due fogli sul piano verde del comparatore, rotelle zigrinate per passare da una differenza all'altra, un rullo sulla riga in esame.
+- I comandi degli strumenti riprendono le loro macchine, disegnate come strumenti di precisione: una sola superficie chiara, incisioni sottili, grafite per le letture e il colore della macchina solo su tasti principali, spunte, indici e scelte attive.
+  - Spelling-inator: il campo di testo è in alto, grande e a tutta larghezza, e la risposta compare sotto, una colonna per parola, solo quando c'è qualcosa da compitare. I sette alfabeti sono anelli dello stesso tamburo, tutti in vista, al posto dei tre pulsanti e del menu Altro; le lettere sono palette da tabellone.
+  - Crono-inator: l'anno è un quadrante con i mesi, le tacche e la lancetta rossa su adesso; mese, trimestre e giorno sono tre quadranti piccoli.
+  - Convert-inator: i due valori stanno alla pari ai lati del tasto che li scambia, come sui bracci di una bilancia.
+  - Qreator-inator: l'anteprima è il foglio del plotter, con i crocini di registro e una spia rossa quando il QR rischia di non essere letto; le combinazioni di colori sono pennini nella loro sede.
+  - Subnet-inator: l'indirizzo si imposta anche con 32 levette, una per bit (petrolio la rete, ambra gli host), e il prefisso con un cursore.
+  - Diff-inator: i testi sono due fogli affiancati e una riga di lettura segna la differenza in esame.
   - Passw-inator: un tamburo per carattere, che gira a ogni nuova password.
-  - Layer-inator: telaietti d'ottone attorno all'immagine e ai livelli, aste graduate per la vista esplosa.
+  - Layer-inator: immagine e livelli stanno in telaietti da diapositiva, con cursori graduati per la vista esplosa.
 - Tutti gli strumenti e Request-inator hanno la grafica della homepage: stessa superficie, stessa luce, stessi tasti e un solo font, con i comandi in rilievo e i risultati incisi. Calcoli, scorciatoie e indirizzi non cambiano. Palette, font e temi dei singoli strumenti sono rimossi, compresi il selettore chiaro/scuro di Crono-inator e il tema scuro automatico di Convert-inator e Qreator-inator. Gli strumenti non scaricano più font esterni: Instrument Sans è in `assets/fonts/`.
 - Homepage ridisegnata come il banco di un laboratorio, nello stile di [neu](https://neu.beyondtheinnovation.com): una superficie sola illuminata da una luce che segue il mouse, con un alloggiamento scavato per ogni strumento e dentro il disegno CAD della sua macchina, che apre lo strumento. Ogni strumento ha il pulsante **Scheda**: il foglio di progetto si stende sul banco, i pezzi si alzano dal disegno uno alla volta, diventano materiali veri e si montano; accanto c'è la spiegazione. Gli strumenti esterni sono gli appunti del Dott. Vesper: quattro fogli con schizzo, nome scritto a mano, destinazione del link e scheda, dove lo strumento si costruisce a partire dal suo schizzo. Restano ricerca (anche fra gli appunti e nelle schede), navigazione incorporata, fuso orario e modulo richieste. Rimossi marquee, striscia dei numeri e filtri per categoria.
 - `tools/generate_catalog.py` genera le schede nel nuovo formato e non aggiorna più la striscia dei numeri, rimossa.

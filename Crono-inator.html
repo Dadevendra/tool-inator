@@ -20,15 +20,18 @@
 .timezone strong{color:var(--ink);font-weight:500;overflow-wrap:anywhere}
 
 .year{grid-template-columns:auto minmax(0,1fr);gap:16px 40px;align-items:center;margin-bottom:28px}
-/* il quadrante: anello petrolio con i mesi, arco d'ottone per il tempo passato, indice rosso su adesso */
-.dial{position:relative;grid-row:span 2;width:264px;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,#f8f2e3 64%,#d9a441 0 66%,#125468 0);box-shadow:var(--raised)}
+/* il quadrante: arco petrolio per il tempo passato, una tacca ogni cinque giorni, lancetta rossa su adesso */
+.dial{position:relative;grid-row:span 2;width:264px;aspect-ratio:1;border-radius:50%;background:var(--ivory);box-shadow:var(--raised)}
 .dial>*{position:absolute;inset:0;border-radius:50%}
-.dial .ring{inset:15.5%;background:conic-gradient(#d9a441 calc(var(--p,0)*1%),#e2d8c1 0);mask:radial-gradient(closest-side,#0000 87%,#000 88%)}
-.months span{position:absolute;inset:0;padding-top:11px;rotate:var(--a);color:#fff;font-size:15px;font-weight:500;text-align:center}
-.months i{position:absolute;inset:0;rotate:var(--a);background:linear-gradient(#ffffff73,#ffffff73) 50% 0/1px 16% no-repeat}
-.months .on{color:#ffd27a;font-weight:700}
+.dial .ring,.mini .ring{--arc:conic-gradient(#125468 calc(var(--p,0)*1%),#cdc8c0 0)}
+.dial .ring{inset:7px;background:var(--arc);mask:radial-gradient(closest-side,#0000 calc(100% - 5px),#000 calc(100% - 4px))}
+.months{background:repeating-conic-gradient(from -.25deg,#6f6a64 0 .5deg,#0000 0 4.9315deg);mask:radial-gradient(closest-side,#000 82%,#0000 0 86%,#000 0 90%,#0000 0)}
+.months::before{content:"";position:absolute;inset:18px;border-radius:50%;background:var(--ivory)}
+.months span{position:absolute;inset:0;padding-top:25px;rotate:var(--a);color:var(--soft);font-size:14px;text-align:center}
+.months i{position:absolute;inset:0;rotate:var(--a);background:linear-gradient(var(--ink),var(--ink)) 50% 0/1.5px 18px no-repeat}
+.months .on{color:var(--ink);font-weight:700}
 .hand{rotate:calc(var(--p,0)*3.6deg);transition:rotate .85s cubic-bezier(.22,1,.36,1)}
-.hand::before{content:"";position:absolute;top:13.5%;left:50%;translate:-50%;border:9px solid transparent;border-top:15px solid #c8321f;border-bottom:0}
+.hand::before{content:"";position:absolute;top:3px;left:50%;width:2px;height:24px;translate:-50%;border-radius:1px;background:#c8321f}
 .face{display:grid;place-content:center;gap:2px;text-align:center;font-variant-numeric:tabular-nums}
 .year .face span{font-size:16px}
 .year-pct{color:var(--ink);font-size:27px;line-height:1.1;letter-spacing:-.02em}
@@ -37,7 +40,7 @@
 .minis{display:flex;flex-wrap:wrap;gap:16px 28px}
 .mini{display:grid;justify-items:center;gap:8px;color:var(--soft);font-size:15px}
 .mini>*{grid-column:1}
-.mini .ring{grid-row:1;width:104px;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,#f8f2e3 72%,#d9a441 0 75%,#0000 0),conic-gradient(#125468 calc(var(--p,0)*1%),#bdb7ae 0);box-shadow:var(--key)}
+.mini .ring{grid-row:1;width:96px;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,var(--ivory) calc(100% - 5px),#0000 calc(100% - 4px)),var(--arc);box-shadow:var(--key)}
 .mini b{grid-row:1;align-self:center;color:var(--ink);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
 
 .tabs{position:sticky;top:10px;z-index:5;flex-wrap:nowrap;margin-bottom:28px;overflow-x:auto;scrollbar-width:none}
@@ -74,7 +77,7 @@ footer.footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 
   .units{grid-template-columns:repeat(2,minmax(0,1fr))}
   .year{grid-template-columns:minmax(0,1fr);justify-items:center}
   .dial{width:212px}
-  .months span{padding-top:7px;font-size:14px}
+  .months span{padding-top:23px;font-size:13px}
   .year-pct{font-size:22px}
   .year-stats{justify-content:center;text-align:center}
   .minis{gap:12px;justify-content:center}
