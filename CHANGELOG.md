@@ -4,6 +4,7 @@
 
 ### Added
 
+- Valut-inator: converte valute di oggi e del passato, lira compresa, e riporta un importo da un anno all'altro con l'inflazione del Paese (#38). Cambi del giorno, o quelli salvati se manca la connessione; `tools/update_currency_data.py` aggiorna i dati una volta l'anno.
 - Guida per i nuovi strumenti (`docs/NUOVO_STRUMENTO.md`): pagina di partenza, macchina 3D, disegno, scheda, regole dell'interfaccia. `tests/test_tool_style.py` controlla in ogni PR che pagina, macchina, disegno e scheda ci siano e seguano lo stile comune.
 - `tools/draw_machine.py` crea il disegno CAD di una macchina dal suo modello 3D.
 - Uno strumento può scrivere il testo della propria scheda in `<template id="scheda">`: il catalogo lo riporta in homepage. Layer-inator, finora senza spiegazione, ora ce l'ha.
@@ -33,6 +34,14 @@
 
 ### Fixed
 
+- Qreator-inator: accenti, `€` ed emoji finivano sbagliati nel QR. Un testo troppo lungo lasciava a video il QR precedente; ora al suo posto c'è l'avviso, e il download è fermo. I colori di partenza e la combinazione Tramonto non fanno più scattare l'avviso di contrasto basso. I numeri WhatsApp con `00` davanti funzionano.
+- Crono-inator: «un'ora e mezza» e «tre giorni e 4 ore» perdevano un pezzo senza dirlo; ora mezzi e numeri in lettere sono capiti, e ciò che non è chiaro è segnalato. Accettati gli apostrofi dei telefoni e i timestamp con decimali. Con un dato non valido non restano i dettagli del calcolo precedente; le chiusure scritte male sono elencate.
+- Convert-inator arrotondava i numeri interi oltre dieci cifre: 1 TiB ora è 1.099.511.627.776 byte.
+- Diff-inator: un testo vuoto contava come una riga; la pagina si spostava mentre si scriveva; l'esportazione non teneva conto di **Ignora righe vuote**. **Copia A** e **Copia B** confermano la copia, le scorciatoie valgono anche con Cmd.
+- Subnet-inator accetta `10.0.0.5/26`, `/26` e le virgole al posto dei punti (la tastiera numerica dell'iPhone), e si aggiorna mentre si scrive.
+- Spelling-inator non riconosceva apostrofi, virgolette e trattini inseriti dai telefoni; l'icona della pagina non arriva più da un sito esterno.
+- Passw-inator: «Copiata» torna «Copia» dopo un momento, **Copia tutte** compare solo con più password e la barra è piena a 128 bit, già una password robusta, invece che a 256.
+- La ricerca in homepage ignora gli accenti: «festivita» trova Crono-inator.
 - Il catalogo troncava al primo apostrofo la descrizione degli strumenti inseriti automaticamente.
 - Su schermi molto stretti la riga data e **Adesso** di Crono-inator poteva sporgere dalla pagina.
 - Passw-inator poteva mostrare una password diversa da quella copiata quando conteneva `&` seguito da `lt`, `gt` o simili.

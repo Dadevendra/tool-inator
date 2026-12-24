@@ -11,7 +11,6 @@
 <link rel="stylesheet" href="./assets/tool.css">
 <script src="./assets/tool-navigation.js" defer></script>
 <script src="./assets/light.js" defer></script>
-<link rel="icon" type="image/png" href="https://png2.cleanpng.com/sh/e84e216ae45be5d416f3a154403d6591/L0KzQYm3UsA0N5N2iZH0aYP2gLBuTfZifppoh9C2Y3zsgH7okwQuaqZsf9s2NXG6RYq8hPUzO5JqTqk3MUe7R4G4UMkyPWI8TqcANUG7QYW9Ur5xdpg=/kisspng-favicon-clip-art-buggi-5a7595de23ae67.1787010915176555181462.png">
 <style>
 :root { --enamel:#b3261a; }
 #testo { height: 76px; padding-inline: 24px; border-radius: 20px; font-size: 30px; letter-spacing: -.01em; }
@@ -285,7 +284,9 @@
 	/* trasforma il testo in [{word, rows:[{c, n, ok}]}] */
 	function spell(text) {
 		var dict = DICT[mode];
-		return text.normalize('NFC').split(/\s+/).filter(Boolean).map(function (w) {
+		/* apostrofi, virgolette e trattini tipografici: li inseriscono da sole le tastiere dei telefoni */
+		text = text.normalize('NFC').replace(/[‘’]/g, "'").replace(/[“”„]/g, '"').replace(/[‐-―−]/g, '-');
+		return text.split(/\s+/).filter(Boolean).map(function (w) {
 			return {
 				word: w,
 				rows: Array.from(w).map(function (ch) {

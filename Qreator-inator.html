@@ -132,8 +132,8 @@
         <h2 id="l-color">Colori</h2>
         <div class="presets" id="presets" role="group" aria-label="Combinazioni pronte"></div>
         <div class="colors">
-          <label class="color">Colore 1<input type="color" id="c1" value="#ff4f7b"></label>
-          <label class="color">Colore 2<input type="color" id="c2" value="#ff9a3d"></label>
+          <label class="color">Colore 1<input type="color" id="c1" value="#f0386a"></label>
+          <label class="color">Colore 2<input type="color" id="c2" value="#e06a00"></label>
           <label class="color">Sfondo<input type="color" id="bg" value="#ffffff"></label>
         </div>
         <label class="check"><input type="checkbox" id="grad" checked> Sfumatura tra colore 1 e colore 2</label>
@@ -167,7 +167,7 @@
 
     <aside class="preview" aria-label="Anteprima">
       <div class="panel result" id="stage">
-        <div class="qrbox"><canvas id="pv" width="672" height="672"></canvas><div class="hint">Scrivi qualcosa per generare il QR code</div></div>
+        <div class="qrbox"><canvas id="pv" width="672" height="672"></canvas><div class="hint" id="hint" role="status">Scrivi qualcosa per generare il QR code</div></div>
         <p class="note" id="note" hidden></p>
         <div class="dl">
           <button class="go" data-ext="png">PNG</button>
@@ -186,18 +186,19 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var SAMPLE = 'https://www.esempio.it';
-  var st = { mode: 'url', dots: 'rounded', cs: 'extra-rounded', cd: 'dot', c1: '#ff4f7b', c2: '#ff9a3d', grad: true, bg: '#ffffff', ec: 'M', size: 1024, image: null };
+  var st = { mode: 'url', dots: 'rounded', cs: 'extra-rounded', cd: 'dot', c1: '#f0386a', c2: '#e06a00', grad: true, bg: '#ffffff', ec: 'M', size: 1024, image: null };
   var cur = '';
+  var fault = ''; /* perché l'ultimo QR non c'è: finché resta, niente file da scaricare */
   var qr = null;
   var raf = 0;
   var PW = Math.round(336 * Math.min(2, window.devicePixelRatio || 1));
 
   var PRESETS = [
-    { n: 'Aurora', a: '#ff4f7b', b: '#ff9a3d', bg: '#ffffff', g: true },
+    { n: 'Aurora', a: '#f0386a', b: '#e06a00', bg: '#ffffff', g: true },
     { n: 'Oceano', a: '#0b8bd6', b: '#2b3cff', bg: '#ffffff', g: true },
     { n: 'Foresta', a: '#0f766e', b: '#6aa51a', bg: '#ffffff', g: true },
     { n: 'Viola', a: '#7a2cf0', b: '#e5309a', bg: '#ffffff', g: true },
-    { n: 'Tramonto', a: '#d9341f', b: '#f2a900', bg: '#fff8ec', g: true },
+    { n: 'Tramonto', a: '#c42d1a', b: '#bd7a00', bg: '#fff8ec', g: true },
     { n: 'Grafite', a: '#14161f', b: '#14161f', bg: '#ffffff', g: false }
   ];
 
@@ -226,7 +227,7 @@
       }
       case 'tel': { var n = val('f-tel').replace(/[^\d+]/g, ''); return n ? 'tel:' + n : ''; }
       case 'wa': {
-        var d = val('f-wa').replace(/\D/g, ''); if (!d) return '';
+        var d = val('f-wa').replace(/\D/g, '').replace(/^00/, ''); if (!d) return '';
         return 'https://wa.me/' + d + (val('f-wamsg') ? '?text=' + encodeURIComponent(val('f-wamsg')) : '');
       }
     }
@@ -238,9 +239,11 @@
     return { type: 'linear', rotation: Math.PI / 4, colorStops: [
       { offset: 0, color: st.c1 }, { offset: 1, color: st.grad ? st.c2 : st.c1 } ] };
   }
+  /* il generatore scrive un byte per carattere: senza il passaggio a UTF-8 accenti, € ed emoji si rompono */
+  function bytes(s) { return Array.from(new TextEncoder().encode(s), function (b) { return String.fromCharCode(b); }).join(''); }
   function opts(w, type) {
     return {
-      width: w, height: w, type: type, data: cur || SAMPLE, margin: Math.round(w * 0.09),
+      width: w, height: w, type: type, data: bytes(cur || SAMPLE), margin: Math.round(w * 0.09),
       qrOptions: { typeNumber: 0, mode: 'Byte', errorCorrectionLevel: st.ec },
       dotsOptions: { type: st.dots, color: st.c1, gradient: grad() },
       cornersSquareOptions: { type: st.cs, color: st.c1, gradient: grad() },
@@ -298,7 +301,9 @@
   async function draw() {
     var my = ++token;
     cur = payload();
-    $('stage').classList.toggle('is-empty', !cur);
+    fault = typeof QRCodeStyling === 'undefined' ? 'Non riesco a caricare il generatore. Controlla la connessione e ricarica.' : '';
+    state();
+    if (fault) return;
     $('meta').textContent = cur ? 'Controlla con la fotocamera del telefono prima di stampare.' : 'Il QR di prova qui sopra si aggiorna mentre scrivi.';
     try {
       var c = await composite(PW);
@@ -306,9 +311,15 @@
       var pv = $('pv'); pv.width = pv.height = PW;
       pv.getContext('2d').drawImage(c, 0, 0);
     } catch (e) {
-      if (my === token) toast('Testo troppo lungo per un QR code. Accorcialo o abbassa la resistenza agli errori.');
+      if (my !== token) return;
+      fault = 'Testo troppo lungo per un QR code. Accorcialo o abbassa la resistenza agli errori.';
+      state();
     }
     checkNote();
+  }
+  function state() {
+    $('stage').classList.toggle('is-empty', !cur || !!fault);
+    $('hint').textContent = fault || 'Scrivi qualcosa per generare il QR code';
   }
   function sched() { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
 
@@ -400,6 +411,7 @@
   var busy = false;
   document.querySelector('.dl').addEventListener('click', async function (e) {
     var b = e.target.closest('button'); if (!b || busy) return;
+    if (fault) { toast(fault); return; }
     if (!cur) { toast('Scrivi prima il contenuto del QR code.'); return; }
     var ext = b.dataset.ext;
     busy = true;
@@ -429,11 +441,7 @@
 
   /* avvio */
   syncColors();
-  if (typeof QRCodeStyling === 'undefined') {
-    toast('Non riesco a caricare il generatore. Controlla la connessione e ricarica.');
-  } else {
-    draw();
-  }
+  draw();
 })();
 </script>
 </body>

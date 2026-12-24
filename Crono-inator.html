@@ -65,6 +65,8 @@
 .neg{color:var(--bad)}
 .parsed{min-height:1.5em;color:var(--soft);font-size:15px}
 .parsed.err{color:var(--bad)}
+/* con un dato non valido resta solo il messaggio: niente dettagli del calcolo precedente */
+.muto>:not(h2,.big,:has(>.big)),.muto .big-sub:not(.big){display:none}
 .zones{width:100%;border-collapse:collapse;font-size:15px}
 .zones td{padding:9px 0;border-top:1px solid var(--line);color:var(--soft)}
 .zones tr:first-child td{border-top:0}
@@ -274,6 +276,7 @@ footer.footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 
       <div class="field">
         <label for="wExtra">Altre chiusure (gg/mm o gg/mm/aaaa, separate da virgola)</label>
         <input type="text" id="wExtra" placeholder="es. 31/01 (San Geminiano), 24/12, 14/08/2027" autocomplete="off">
+        <div class="parsed err" id="wErr"></div>
       </div>
       <p>Festività incluse: Capodanno, Epifania, Pasquetta, 25 aprile, 1 maggio, 2 giugno, Ferragosto, 4 ottobre (San Francesco, dal 2026), Ognissanti, Immacolata, Natale, Santo Stefano. Il santo patrono va aggiunto a mano.</p>
     </div>
@@ -469,6 +472,7 @@ function addMonths(date, n){ const r = new Date(date); const day = r.getDate(); 
 function addDays(date, n){ const r = new Date(date); r.setDate(r.getDate()+n); return r; }
 function isoWeek(d){ const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const dn = (t.getUTCDay()+6)%7; t.setUTCDate(t.getUTCDate()-dn+3); const wy = t.getUTCFullYear(); const f = new Date(Date.UTC(wy,0,4)); return {week: 1+Math.round(((t-f)/DAY - 3 + ((f.getUTCDay()+6)%7))/7), year: wy}; }
 function calDays(a,b){ return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate()) - Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/DAY); }
+function invalid(id, message){ $(id).closest('.result').classList.toggle('muto', !!message); if(message) $(id).textContent = message; return !!message; }
 function plural(n, s, p){ return `${nf(n,2)} ${Math.abs(n)===1?s:p}`; }
 function durText(ms){ // giorni, ore, minuti, secondi
   const neg = ms<0; ms = Math.round(Math.abs(ms)/1000)*1000;
@@ -577,18 +581,22 @@ const unitWords = [
   ['anni','y'],['anno','y'],['years','y'],['year','y'],['aa','y'],['a','y'],['y','y'],
   ['ore','h'],['ora','h'],['hours','h'],['hour','h'],['hrs','h'],['hr','h'],['h','h']
 ].sort((a,b)=>b[0].length-a[0].length);
-const unitRe = new RegExp('(\\d+(?:\\.\\d+)?)\\s*(' + unitWords.map(u=>u[0].replace(/[.*+?^${}()|[\]\\']/g,'\\$&')).join('|') + ')(?![a-zà-ù])','gi');
+const NUM = {due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,dieci:10,undici:11,dodici:12,quindici:15,venti:20,trenta:30};
+const numRe = new RegExp('(^|[^a-zà-ù])(' + Object.keys(NUM).join('|') + ')(?=\\s)','g');
+const HALF = {y:['mo',6], mo:['d',15]}; // mezzo anno sono sei mesi, mezzo mese quindici giorni
+const unitRe = new RegExp('(\\d+(?:\\.\\d+)?)\\s*(' + unitWords.map(u=>u[0].replace(/[.*+?^${}()|[\]\\']/g,'\\$&')).join('|') + ')(?![a-zà-ù])(\\s+e\\s+mezz[oa](?![a-zà-ù]))?','gi');
 const unitMap = Object.fromEntries(unitWords);
 function parseExpr(t){
-  let s = ' ' + t.toLowerCase() + ' ';
-  s = s.replace(/(\d),(\d)/g,'$1.$2').replace(/mezz'?\s?ora/g,'30 minuti').replace(/mezza giornata/g,'12 ore')
-       .replace(/(^|[^a-zà-ù])un'(?=[a-zà-ù])/g,'$1 1 ').replace(/(^|[^a-zà-ù])(una|uno|un)(?=\s)/g,'$1 1 ');
+  let s = ' ' + t.toLowerCase().replace(/[‘’]/g,"'") + ' ';
+  s = s.replace(/(\d),(\d)/g,'$1.$2').replace(/mezz'?\s?ora/g,'30 minuti').replace(/mezza giornata/g,'12 ore').replace(/mezz(?:'|o )anno/g,'6 mesi')
+       .replace(/(^|[^a-zà-ù])un'(?=[a-zà-ù])/g,'$1 1 ').replace(/(^|[^a-zà-ù])(una|uno|un)(?=\s)/g,'$1 1 ').replace(numRe,(_,p,w)=>p+NUM[w]);
   let sg = null;
   if(/(togli|toglie|sottrai|meno|indietro|prima|\bfa\b|rimuovi|leva|subtract|minus|ago|before)/.test(s) || /^\s*-/.test(s)) sg = -1;
   else if(/(aggiungi|somma|più|piu|avanti|dopo|\btra\b|\bfra\b|add|plus|after|later)/.test(s) || /^\s*\+/.test(s)) sg = 1;
   const v = {y:0,mo:0,w:0,d:0,h:0,mi:0,s:0}; let found = false, m;
   unitRe.lastIndex = 0;
-  while((m = unitRe.exec(s))){ v[unitMap[m[2]]] += parseFloat(m[1]); found = true; }
+  while((m = unitRe.exec(s))){ const u = unitMap[m[2]]; v[u] += parseFloat(m[1]); if(m[3]){ const [k,n] = HALF[u] || [u,.5]; v[k] += n; } found = true; }
+  if(found && /\d|mezz|quart/.test(s.replace(unitRe,' '))) return null; // meglio non capire che calcolarne solo una parte
   // formato hh:mm come "togli 3:30"
   const hm = s.match(/(\d+):(\d{2})(?::(\d{2}))?/); if(hm && !found){ v.h += +hm[1]; v.mi += +hm[2]; v.s += +(hm[3]||0); found = true; }
   return found ? {v, sg} : null;
@@ -605,8 +613,8 @@ function shift(date, v, sg){
 function calc(){
   const start = parseLocal($('cStart').value);
   const v = readUnits();
-  if(!start){ $('cRes').textContent='Inserisci una data di partenza'; return; }
-  const r = shift(start, v, sign);
+  const r = start && shift(start, v, sign);
+  if(invalid('cRes', !start ? 'Inserisci una data di partenza' : isNaN(r) ? 'Fuori dal calendario' : '')) return;
   $('cRes').textContent = fmtShort(r);
   $('cResLong').textContent = fmtLongDT(r);
   $('cOpPill').textContent = (sign<0?'− ':'+ ') + describe(v);
@@ -652,7 +660,7 @@ function breakdown(a,b){
 }
 function diff(){
   const A = parseLocal($('dA').value), B = parseLocal($('dB').value);
-  if(!A||!B){ $('dRes').textContent='Inserisci entrambe le date'; return; }
+  if(invalid('dRes', !A||!B ? 'Inserisci entrambe le date' : '')) return;
   const ms = B - A, neg = ms<0, lo = neg?B:A, hi = neg?A:B, abs = Math.abs(ms);
   const bd = breakdown(lo,hi);
   $('dRes').textContent = describe(bd).replace('nulla','0 secondi');
@@ -675,8 +683,8 @@ diff();
 /* ---------- 3. giorni lavorativi ---------- */
 let wMode = 'count';
 function extraSet(){
-  const out = {any:new Set(), exact:new Set()};
-  $('wExtra').value.split(/[,;\n]+/).forEach(x=>{ const m = x.trim().match(/^(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?/); if(!m) return;
+  const out = {any:new Set(), exact:new Set(), bad:[]};
+  $('wExtra').value.split(/[,;\n]+/).forEach(x=>{ const m = x.trim().match(/^(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?/); if(!m){ if(x.trim()) out.bad.push(x.trim()); return; }
     if(m[3]){ let y=+m[3]; if(y<100) y+=2000; out.exact.add(`${y}-${+m[2]-1}-${+m[1]}`); } else out.any.add(`${+m[2]-1}-${+m[1]}`); });
   return out;
 }
@@ -693,20 +701,21 @@ function work(){
   const A = parseLocal($('wA').value); const ex = extraSet();
   $('wBWrap').hidden = wMode!=='count'; $('wNWrap').hidden = wMode==='count'; $('wIncWrap').hidden = wMode!=='count';
   $('wModeCount').setAttribute('aria-pressed', wMode==='count'); $('wModeAdd').setAttribute('aria-pressed', wMode!=='count');
-  if(!A){ $('wRes').textContent='Inserisci la data iniziale'; return; }
+  $('wErr').textContent = ex.bad.length ? `Chiusure non riconosciute (ignorate): ${ex.bad.join(', ')}` : '';
+  if(invalid('wRes', A ? '' : 'Inserisci la data iniziale')) return;
   let we=0, hol=0, cal=0, list=[];
   const note = (d,s)=>{ if(s.kind==='we') we++; else { hol++; if(list.length<40) list.push(`${fmtDateShort(d)} (${d.toLocaleDateString('it-IT',{weekday:'short'})}) · ${s.name}`); } };
   if(wMode==='count'){
-    let B = parseLocal($('wB').value); if(!B){ $('wRes').textContent='Inserisci la data finale'; return; }
+    let B = parseLocal($('wB').value); if(invalid('wRes', B ? '' : 'Inserisci la data finale')) return;
     let a=A, b=B, sg=1; if(b<a){ a=B; b=A; sg=-1; }
-    let n=0; const span = calDays(a,b); if(span>366*200){ $('wRes').textContent='Intervallo troppo lungo'; return; }
+    let n=0; const span = calDays(a,b); if(invalid('wRes', span>366*200 ? 'Intervallo troppo lungo' : '')) return;
     for(let i=0;i<=span;i++){ const d = addDays(a,i); if(i===0 && !$('wInc').checked && sg===1) continue; if(i===span && !$('wInc').checked && sg===-1) continue; cal++; const s = dayStatus(d,ex); if(s.off) note(d,s); else n++; }
     $('wResLbl').textContent = 'Giorni lavorativi';
     $('wRes').textContent = nf(n);
     $('wResSub').textContent = `dal ${fmtDateShort(a)} al ${fmtDateShort(b)}`;
   } else {
     const N = Math.trunc(parseFloat($('wN').value)||0); const step = N<0?-1:1; let left = Math.abs(N), d = new Date(A);
-    if(left>100000){ $('wRes').textContent='Numero troppo grande'; return; }
+    if(invalid('wRes', left>100000 ? 'Numero troppo grande' : '')) return;
     while(left>0){ d = addDays(d, step); cal++; const s = dayStatus(d,ex); if(s.off) note(d,s); else left--; }
     $('wResLbl').textContent = `${N>=0?'+':'−'}${Math.abs(N)} giorni lavorativi`;
     $('wRes').textContent = fmtDateShort(d);
@@ -724,7 +733,7 @@ work();
 
 /* ---------- 4. somma ore ---------- */
 function parseDur(line){ // -> secondi; null se non capito, undefined se riga vuota
-  let s = line.trim().toLowerCase().replace(/(\d),(\d)/g,'$1.$2'); if(!s) return undefined;
+  let s = line.trim().toLowerCase().replace(/[‘’]/g,"'").replace(/(\d),(\d)/g,'$1.$2'); if(!s) return undefined;
   let sg = 1; if(/^[-−]/.test(s)){ sg=-1; s=s.slice(1).trim(); } else if(s[0]==='+') s=s.slice(1).trim();
   let m;
   if((m = s.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/))) return sg*(+m[1]*3600 + +m[2]*60 + +(m[3]||0));
@@ -770,7 +779,7 @@ const offStr = m => 'UTC' + (m>=0?'+':'−') + Math.floor(Math.abs(m)/60) + (Mat
 function fmtIn(ms, tz){ const p = partsIn(ms,tz); return `${pad(p.d)}/${pad(p.mo)}/${p.y} ${pad(p.h)}:${pad(p.mi)}:${pad(p.s)}`; }
 function longIn(ms, tz){ return new Date(ms).toLocaleString('it-IT',{timeZone:tz,weekday:'long',day:'numeric',month:'long',year:'numeric'}); }
 function zones(){
-  const p = parseParts($('zDt').value); if(!p){ $('zRes').textContent='Inserisci data e ora'; return; }
+  const p = parseParts($('zDt').value); if(invalid('zRes', p ? '' : 'Inserisci data e ora')) return;
   const from = $('zFrom').value, to = $('zTo').value;
   const ms = zonedToMs(p, from);
   const oF = offsetMin(ms,from), oT = offsetMin(ms,to);
@@ -791,15 +800,17 @@ zones();
 /* ---------- 6. timestamp ---------- */
 function relText(ms){ const diff = ms - Date.now(); const a = Math.abs(diff); if(a<1000) return 'adesso'; const t = durText(a); return diff<0 ? `${t} fa` : `tra ${t}`; }
 function ts(){
-  const raw = $('tIn').value.trim().replace(/[\s.'_]/g,'');
-  if(!/^-?\d+$/.test(raw)){ $('tKind').textContent = raw ? 'Inserisci solo cifre.' : ''; $('tRes').textContent='—'; $('tResLong').textContent=''; return; }
+  let raw = $('tIn').value.replace(/[\s'_]/g,''); if(/^-?\d{1,3}(\.\d{3})+$/.test(raw)) raw = raw.replace(/\./g,''); else raw = raw.replace(',','.');
+  const ok = /^-?\d+(\.\d+)?$/.test(raw);
+  if(!ok) $('tKind').textContent = raw ? 'Inserisci solo cifre.' : '';
+  if(invalid('tRes', ok ? '' : '—')) return;
   let n = Number(raw), kind;
   const abs = Math.abs(n);
   if(abs >= 1e14){ n = n/1000; kind = 'microsecondi'; }
   else if(abs >= 1e11){ kind = 'millisecondi'; }
   else { n = n*1000; kind = 'secondi'; }
-  const d = new Date(n); if(isNaN(d)){ $('tRes').textContent='Fuori intervallo'; $('tResLong').textContent=''; return; }
   $('tKind').textContent = `Interpretato come ${kind}`;
+  const d = new Date(n); if(invalid('tRes', isNaN(d) ? 'Fuori intervallo' : '')) return;
   $('tRes').textContent = fmtShort(d);
   $('tResLong').textContent = fmtLongDT(d);
   $('tUtc').textContent = d.toISOString().replace('T',' ').replace(/\.\d+Z$/,' UTC');
@@ -814,7 +825,7 @@ ts(); ts2();
 
 /* ---------- 7. info data ---------- */
 function info(){
-  const d = parseLocal($('iD').value); if(!d){ $('iRes').textContent='Inserisci una data'; return; }
+  const d = parseLocal($('iD').value); if(invalid('iRes', d ? '' : 'Inserisci una data')) return;
   const y = d.getFullYear(); const w = isoWeek(d);
   const doy = calDays(mkDate(y,0,1), d) + 1; const len = yearLength(y);
   $('iRes').textContent = fmtLong(d);

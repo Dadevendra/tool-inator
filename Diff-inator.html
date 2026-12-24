@@ -99,10 +99,11 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const state={rows:[],chunks:[],active:-1,rendered:false,timer:0,scrolling:false};
+const EMPTY=$('empty').textContent;
 const controls=['ignoreSpace','trimLines','ignoreCase','ignoreBlank','inlineDiff','syncScroll','onlyChanges'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function normalized(s){let v=s;if($('ignoreCase').checked)v=v.toLocaleLowerCase();if($('ignoreSpace').checked)v=v.replace(/\s+/g,'');if($('trimLines').checked)v=v.trim();return v}
-function splitLines(s){return s.replace(/\r\n?/g,'\n').split('\n')}
+function splitLines(s){return s===''?[]:s.replace(/\r\n?/g,'\n').split('\n')}
 function myers(a,b){
  const n=a.length,m=b.length,max=n+m,offset=max+1,v=new Int32Array(2*max+3);v.fill(-1);v[offset+1]=0;
  const trace=[];
@@ -162,7 +163,7 @@ function buildRows(a,b){
 function makeDiff(){
  $('error').textContent='';
  const a=splitLines($('left').value),b=splitLines($('right').value);
- try{state.rows=buildRows(a,b)}catch(e){$('error').textContent=e.message;return}
+ try{state.rows=buildRows(a,b)}catch(e){reset();$('error').textContent=e.message;return}
  state.chunks=[];let adds=0,dels=0,changes=0;
  state.rows.forEach((r,i)=>{if(r.kind!=='equal'){if(!state.chunks.length||state.chunks[state.chunks.length-1].end!==i-1)state.chunks.push({start:i,end:i});else state.chunks[state.chunks.length-1].end=i;
  if(r.kind==='insert')adds++;else if(r.kind==='delete')dels++;else changes++;}});
@@ -174,9 +175,10 @@ function makeDiff(){
  render();
 }
 function render(){
- const root=$('diff');root.replaceChildren();$('empty').classList.toggle('hidden',state.rows.length>0);root.classList.toggle('hidden',!state.rows.length);
- if(!state.rows.length)return;
- const only=$('onlyChanges').checked;
+ const root=$('diff'),only=$('onlyChanges').checked,shown=only?state.chunks.length:state.rows.length;
+ root.replaceChildren();$('empty').classList.toggle('hidden',shown>0);root.classList.toggle('hidden',!shown);
+ $('empty').textContent=state.rows.length?'Nessuna differenza tra i due testi.':EMPTY;
+ if(!shown)return;
  let previousChanged=false;
  state.rows.forEach((r,index)=>{
   if(only&&r.kind==='equal')return;
@@ -193,35 +195,42 @@ function render(){
  });
  updateActive();
 }
-function updateActive(){
+function updateActive(scroll){
  const target=state.chunks[state.active];$('position').textContent=target?'Differenza '+(state.active+1)+' di '+state.chunks.length:(state.chunks.length?'Nessuna selezione':'Nessuna differenza');
  $('prev').disabled=state.active<=0;$('next').disabled=state.active<0||state.active>=state.chunks.length-1;
  document.querySelectorAll('.diff-row.active').forEach(e=>e.classList.remove('active'));
- if(target){const el=$('diff').querySelector('[data-index="'+target.start+'"]');if(el){el.classList.add('active');el.scrollIntoView({block:'nearest'});}}
+ if(target){const el=$('diff').querySelector('[data-index="'+target.start+'"]');if(el){el.classList.add('active');if(scroll)el.scrollIntoView({block:'nearest'});}}
 }
-function navigate(delta){if(!state.chunks.length)return;state.active=Math.max(0,Math.min(state.chunks.length-1,state.active+delta));updateActive()}
+function navigate(delta){if(!state.chunks.length)return;state.active=Math.max(0,Math.min(state.chunks.length-1,state.active+delta));updateActive(true)}
 function schedule(){clearTimeout(state.timer);state.timer=setTimeout(makeDiff,220)}
 function loadFile(input,side){const file=input.files&&input.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{$(side).value=String(reader.result??'');$('name'+(side==='left'?'A':'B')).value=file.name;schedule();input.value=''};reader.onerror=()=>{$('error').textContent='Impossibile leggere il file selezionato.'};reader.readAsText(file)}
-async function copyText(value){try{await navigator.clipboard.writeText(value)}catch{const t=document.createElement('textarea');t.value=value;document.body.append(t);t.select();document.execCommand('copy');t.remove()}}
+async function copyText(value,button){try{await navigator.clipboard.writeText(value)}catch{const t=document.createElement('textarea');t.value=value;document.body.append(t);t.select();document.execCommand('copy');t.remove()}
+ const label=button.dataset.label??=button.textContent;button.textContent='Copiato';clearTimeout(button.timer);button.timer=setTimeout(()=>{button.textContent=label},1800)}
+/* stesse righe del confronto a video, opzioni comprese: in ogni blocco prima le tolte e poi le aggiunte */
 function unified(){
- const a=splitLines($('left').value),b=splitLines($('right').value),aa=a.map(normalized),bb=b.map(normalized),ops=myers(aa,bb);
- let out='--- '+$('nameA').value+'\n+++ '+$('nameB').value+'\n@@ -1,'+a.length+' +1,'+b.length+' @@\n',ai=1,bi=1;
- for(const op of ops){if(op.type==='equal'){out+=' '+a[op.a]+'\n';ai++;bi++}else if(op.type==='delete'){out+='-'+a[op.a]+'\n';ai++}else{out+='+'+b[op.b]+'\n';bi++}}
- return out;
+ const na=state.rows.filter(r=>r.a!==undefined).length,nb=state.rows.filter(r=>r.b!==undefined).length;
+ let out='--- '+$('nameA').value+'\n+++ '+$('nameB').value+'\n@@ -'+(na?1:0)+','+na+' +'+(nb?1:0)+','+nb+' @@\n',added='';
+ for(const r of state.rows){
+  if(r.kind==='equal'){out+=added+' '+r.a+'\n';added='';continue}
+  if(r.a!==undefined)out+='-'+r.a+'\n';
+  if(r.b!==undefined)added+='+'+r.b+'\n';
+ }
+ return out+added;
 }
 function download(){const blob=new Blob([unified()],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='diff-inator.txt';a.click();URL.revokeObjectURL(url)}
-$('compare').addEventListener('click',makeDiff);$('left').addEventListener('input',schedule);$('right').addEventListener('input',schedule);
+$('compare').addEventListener('click',()=>{makeDiff();updateActive(true)});$('left').addEventListener('input',schedule);$('right').addEventListener('input',schedule);
 controls.forEach(id=>$(id).addEventListener('change',()=>{if(id==='onlyChanges'&&state.rendered)render();else if(state.rendered)schedule()}));
 $('swap').addEventListener('click',()=>{const v=$('left').value;$('left').value=$('right').value;$('right').value=v;const n=$('nameA').value;$('nameA').value=$('nameB').value;$('nameB').value=n;schedule()});
-$('clear').addEventListener('click',()=>{$('left').value='';$('right').value='';state.rows=[];state.chunks=[];state.rendered=false;$('diff').replaceChildren();$('diff').classList.add('hidden');$('empty').classList.remove('hidden');$('empty').textContent='Inserisci o carica due file, il confronto si aggiornerà automaticamente.';$('stats').innerHTML='<span>Righe confrontate <strong>—</strong></span><span class="added">Aggiunte <strong>0</strong></span><span class="removed">Rimosse <strong>0</strong></span><span class="changed">Modificate <strong>0</strong></span><span>Differenze <strong>0</strong></span>';$('position').textContent='Nessun confronto eseguito';['export','prev','next','copyA','copyB'].forEach(id=>$(id).disabled=true);$('error').textContent=''});
+$('clear').addEventListener('click',()=>{clearTimeout(state.timer);$('left').value='';$('right').value='';reset()});
+function reset(){state.rows=[];state.chunks=[];state.rendered=false;$('diff').replaceChildren();$('diff').classList.add('hidden');$('empty').classList.remove('hidden');$('empty').textContent=EMPTY;$('stats').innerHTML='<span>Righe confrontate <strong>—</strong></span><span class="added">Aggiunte <strong>0</strong></span><span class="removed">Rimosse <strong>0</strong></span><span class="changed">Modificate <strong>0</strong></span><span>Differenze <strong>0</strong></span>';$('position').textContent='Nessun confronto eseguito';['export','prev','next','copyA','copyB'].forEach(id=>$(id).disabled=true);$('error').textContent=''}
 $('prev').addEventListener('click',()=>navigate(-1));$('next').addEventListener('click',()=>navigate(1));$('export').addEventListener('click',download);
-$('copyA').addEventListener('click',()=>copyText($('left').value));$('copyB').addEventListener('click',()=>copyText($('right').value));
+$('copyA').addEventListener('click',e=>copyText($('left').value,e.target));$('copyB').addEventListener('click',e=>copyText($('right').value,e.target));
 $('fileA').addEventListener('change',e=>loadFile(e.target,'left'));$('fileB').addEventListener('change',e=>loadFile(e.target,'right'));
 let syncLock=false;
 $('viewport').addEventListener('scroll',()=>{if(!$('syncScroll').checked||syncLock)return;syncLock=true;const x=$('viewport');$('left').scrollTop=x.scrollTop;$('right').scrollTop=x.scrollTop;syncLock=false},{passive:true});
 $('left').addEventListener('scroll',()=>{if(!$('syncScroll').checked||syncLock)return;syncLock=true;$('right').scrollTop=$('left').scrollTop;syncLock=false},{passive:true});
 $('right').addEventListener('scroll',()=>{if(!$('syncScroll').checked||syncLock)return;syncLock=true;$('left').scrollTop=$('right').scrollTop;syncLock=false},{passive:true});
-document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();if(e.shiftKey)$('swap').click();else makeDiff()}});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();if(e.shiftKey)$('swap').click();else makeDiff()}});
 })();
 </script>
 </body></html>
