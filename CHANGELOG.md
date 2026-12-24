@@ -33,6 +33,7 @@
 
 ### Fixed
 
+- Il catalogo troncava al primo apostrofo la descrizione degli strumenti inseriti automaticamente.
 - Passw-inator poteva mostrare una password diversa da quella copiata quando conteneva `&` seguito da `lt`, `gt` o simili.
 - Negli strumenti aperti dalla homepage, la scelta delle unità di Convert-inator e gli avvisi di Convert-inator e Qreator-inator comparivano fuori dalla parte visibile della pagina.
 - Qreator-inator mostrava insieme i campi di tutti i tipi di contenuto invece dei soli campi del tipo scelto.

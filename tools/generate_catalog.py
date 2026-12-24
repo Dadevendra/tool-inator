@@ -20,7 +20,7 @@ CARD_RE = re.compile(
 )
 HREF_RE = re.compile(r'\bhref=["\']([^"\']+)["\']', re.I)
 TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title\s*>", re.I | re.S)
-DESCRIPTION_RE = re.compile(r'<meta\s+name=["\']description["\']\s+content=["\'](.*?)["\']', re.I | re.S)
+DESCRIPTION_RE = re.compile(r'<meta\s+name=["\']description["\']\s+content=(["\'])(.*?)\1', re.I | re.S)
 # Text of the sheet, written by the tool itself: assets/tool-sheet.js reads it from .more.
 SHEET_RE = re.compile(r'<template\s+id=["\']scheda["\']\s*>(.*?)</template\s*>', re.I | re.S)
 # Match the id attribute regardless of its position among the span attributes.
@@ -34,7 +34,7 @@ def _metadata(path: Path) -> tuple[str, str, str]:
     title_match = TITLE_RE.search(source)
     description_match = DESCRIPTION_RE.search(source)
     title = html.unescape(re.sub(r"\s+", " ", title_match.group(1)).strip()) if title_match else path.stem
-    description = html.unescape(description_match.group(1)).strip() if description_match else f"Apri {title} nel browser."
+    description = html.unescape(description_match.group(2)).strip() if description_match else f"Apri {title} nel browser."
     description = re.sub(r"\s+", " ", description)
     sheet_match = SHEET_RE.search(source)
     return title, description, sheet_match.group(1).strip() if sheet_match else ""

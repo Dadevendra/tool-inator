@@ -14,7 +14,7 @@ class GenerateCatalogTests(unittest.TestCase):
     def make_tool(self, root: Path, name: str) -> None:
         (root / f"{name}.html").write_text(
             f'<html><head><title>{name}</title>'
-            f'<meta name="description" content="Descrizione di {name}.">'
+            f'<meta name="description" content="L\'uso: Descrizione di {name}.">'
             '</head></html>',
             encoding="utf-8",
         )
