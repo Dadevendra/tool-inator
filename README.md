@@ -1,7 +1,7 @@
 # Tool-inator
 
 Tool-inator è una raccolta di strumenti web statici. Contiene **Spelling-inator**, per compitare testi con alfabeti fonetici in più lingue, **Crono-inator**, per date, orari e durate, **Convert-inator**, per convertire oltre 40 grandezze e unità di misura, e **Qreator-inator**, per creare QR code personalizzati. Sono inclusi anche **Subnet-inator** per il calcolo delle reti IPv4, **Diff-inator** per confrontare file e testi affiancati, **Passw-inator** per generare password sicure e **Layer-inator** per togliere lo sfondo e scomporre un'immagine in livelli.
-Gli strumenti HTML si aprono direttamente nel browser: niente installazione e niente server. Le elaborazioni applicative avvengono localmente, mentre Qreator-inator carica la libreria QR da jsDelivr e i font da Google Fonts, e Layer-inator carica da jsDelivr il motore di analisi.
+Gli strumenti HTML si aprono direttamente nel browser: niente installazione e niente server. Le elaborazioni applicative avvengono localmente, mentre Qreator-inator carica la libreria QR da jsDelivr e Layer-inator carica da jsDelivr il motore di analisi.
 Gli strumenti locali sono accessibili senza cambiare pagina, con ritorno alla Home, cronologia
 Indietro/Avanti e conservazione degli input nella sessione. In fondo alla homepage si trova **Request-inator**, un canale separato dal catalogo
 per proporre nuove funzioni e segnalare problemi senza account GitHub. Non è un tool
@@ -58,7 +58,7 @@ standard fonetici ufficiali. Le etichette dell'interfaccia sono localizzate (tra
 
 ## Qreator-inator
 
-Crea QR code per link e testo libero, reti Wi-Fi, email, numeri di telefono e WhatsApp. Permette di personalizzare colori, forme e logo, con anteprima e download nei formati PNG, JPG e SVG. Il generatore QR viene caricato da jsDelivr; i font sono forniti da Google Fonts.
+Crea QR code per link e testo libero, reti Wi-Fi, email, numeri di telefono e WhatsApp. Permette di personalizzare colori, forme e logo, con anteprima e download nei formati PNG, JPG e SVG. Il generatore QR viene caricato da jsDelivr.
 
 ## Convert-inator
 
@@ -105,7 +105,7 @@ Apri `index.html` e seleziona uno strumento: si carica all'interno della raccolt
 Il logo **Tool-inator** torna al catalogo mantenendo gli input; i comandi Indietro/Avanti del
 browser funzionano anche fra le schede interne. Puoi condividere l'URL dell'index
 con lo strumento e la scheda selezionati. Un reload ricrea gli input iniziali.
-I file HTML degli strumenti restano apribili direttamente, con un link Home. `Qreator-inator.html` richiede una connessione per caricare la libreria QR e i font esterni; `Layer-inator.html` la richiede per il motore di analisi delle foto.
+I file HTML degli strumenti restano apribili direttamente, con un link Home. `Qreator-inator.html` richiede una connessione per caricare la libreria QR; `Layer-inator.html` la richiede per il motore di analisi delle foto.
 Conservare la directory `assets/` accanto agli HTML, anche quando si usa `file://`.
 
 Per i pacchetti versionati, quando pubblicati nella sezione **Releases**, scaricare
@@ -144,11 +144,10 @@ non effettua un deploy del servizio e non abilita automaticamente gli invii.
   Ognissanti, Immacolata, Natale e Santo Stefano. La Pasqua è calcolata, non
   tabellata, quindi vale per qualunque anno.
 
-## Tema
+## Grafica
 
-Il pulsante in alto a destra passa fra **Auto**, **Chiaro** e **Scuro**. In Auto
-la pagina segue l'impostazione del sistema. La scelta resta memorizzata nel
-browser.
+Homepage e strumenti condividono un'unica grafica chiara: i comandi sono in
+rilievo, i risultati incisi, e la luce segue il mouse. Non c'è un tema scuro.
 
 ## Accessibilità
 
@@ -159,7 +158,7 @@ visibile e le animazioni si fermano con `prefers-reduced-motion`.
 ## Compatibilità
 
 Un browser aggiornato: Chrome, Edge, Firefox o Safari. Servono `Intl`,
-`color-mix()` e le proprietà personalizzate CSS.
+`:has()` e le proprietà personalizzate CSS.
 
 La compatibilità prevista richiede una verifica manuale sul browser interessato;
 non è disponibile una matrice automatizzata di compatibilità.
@@ -167,8 +166,8 @@ non è disponibile una matrice automatizzata di compatibilità.
 ## Sviluppo, test e struttura
 
 Per usare localmente la raccolta non serve una build o installare pacchetti applicativi.
-Ogni strumento rimane un documento HTML autonomo; navigazione e modulo condividono
-piccoli asset locali, senza framework o build applicativa.
+Ogni strumento rimane un documento HTML autonomo; grafica, navigazione e modulo
+condividono piccoli asset locali, senza framework o build applicativa.
 La scelta del file singolo è documentata in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 Per avviare un server locale opzionale, dalla radice della repository con Python 3:

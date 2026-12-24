@@ -1,0 +1,41 @@
+/* Base comune a homepage e strumenti. Rilievi, pozzetti e tasti riprendono neu (https://neu.beyondtheinnovation.com,
+   licenza MIT): una superficie, una luce. light.js scrive --dx e --dy, il verso delle ombre, su ogni elemento .lit;
+   senza script la luce resta ferma in alto a sinistra. */
+@font-face{font-family:"Instrument Sans";src:url("./fonts/InstrumentSans.woff2") format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:light;--ink:#232427;--soft:#434448;--blue:#0b55c4;--edge:#a9a49d;--side:max(20px,calc((100vw - 1240px)/2))}
+/* dichiarate su ogni elemento illuminato, altrimenti var() si risolve una volta sola sulla radice */
+:root,.lamp,.lit{
+  --glow:radial-gradient(circle max(130vw,130vh) at var(--x,30vw) var(--y,-60px),#fdfcfa,#ebe9e5 28%,#d0ccc6 62%,#b4afa8);
+  --raised:calc(var(--dx,.6)*2px) calc(var(--dy,.8)*2px) 3px #3b332b4d,calc(var(--dx,.6)*9px) calc(var(--dy,.8)*9px) 16px #3b332b38,calc(var(--dx,.6)*28px) calc(var(--dy,.8)*28px) 46px #3b332b45,calc(var(--dx,.6)*60px) calc(var(--dy,.8)*60px) 96px #3b332b38,calc(var(--dx,.6)*-2px) calc(var(--dy,.8)*-2px) 2px #fff,calc(var(--dx,.6)*-14px) calc(var(--dy,.8)*-14px) 34px #ffffffb3;
+  --well:inset calc(var(--dx,.6)*2px) calc(var(--dy,.8)*2px) 3px #3b332b73,inset calc(var(--dx,.6)*11px) calc(var(--dy,.8)*11px) 16px #3b332b47,inset calc(var(--dx,.6)*30px) calc(var(--dy,.8)*30px) 44px #3b332b47,inset calc(var(--dx,.6)*-12px) calc(var(--dy,.8)*-12px) 24px #ffffff8c,calc(var(--dx,.6)*2px) calc(var(--dy,.8)*2px) 2px #ffffffd9;
+  --key:calc(var(--dx,.6)*1px) calc(var(--dy,.8)*1px) 2px #3b332b80,calc(var(--dx,.6)*5px) calc(var(--dy,.8)*5px) 8px #3b332b4d,calc(var(--dx,.6)*12px) calc(var(--dy,.8)*12px) 22px #3b332b47,inset calc(var(--dx,.6)*1.5px) calc(var(--dy,.8)*1.5px) 1px #fff,inset calc(var(--dx,.6)*-3px) calc(var(--dy,.8)*-3px) 5px #3b332b1f;
+  --field:inset calc(var(--dx,.6)*2px) calc(var(--dy,.8)*2px) 3px #3b332b73,inset calc(var(--dx,.6)*7px) calc(var(--dy,.8)*7px) 13px #3b332b3d,calc(var(--dx,.6)*1.5px) calc(var(--dy,.8)*1.5px) 1px #ffffffd9;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:#dcd8d3;-webkit-text-size-adjust:100%}
+.lamp{position:fixed;inset:0;z-index:-1;background:var(--glow)}
+body{margin:0;color:var(--ink);font:17px/1.5 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3,p{margin:0}
+h1,h2{font-weight:600;line-height:1.08;letter-spacing:-.025em;text-wrap:balance}
+p{color:var(--soft);text-wrap:pretty}
+a{color:inherit}
+img{display:block;height:auto}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+
+/* comandi: tasti in rilievo, campi incisi. :where() lascia l'ultima parola alla singola pagina */
+.key,:where(button,.file-button){border:0;border-radius:14px;padding:9px 16px;background:#f8f7f4;box-shadow:var(--key);color:var(--ink);font:500 15px/1.4 "Instrument Sans",system-ui,sans-serif;cursor:pointer;transition:box-shadow .25s ease-out}
+.key:active,:where(button,.file-button):active{background:#e4e1dc;box-shadow:var(--field);transition-duration:.1s}
+.go{background:var(--blue);color:#fff}
+.go:active{background:#08429a}
+:where(button):disabled{opacity:.5;cursor:default}
+:where(input,select,textarea){display:block;width:100%;min-width:0;margin:0;padding:13px 18px;border:1px solid var(--edge);border-radius:16px;background-color:#ebe9e5b3;box-shadow:var(--field);color:var(--ink);font:inherit;font-weight:400;font-size:max(1em,16px)}
+:where(input:not([type^=date])),:where(select){appearance:none}
+::placeholder{color:var(--soft);opacity:1}
+input[type=checkbox]{flex:none;width:26px;height:26px;padding:0;border-radius:8px;cursor:pointer}
+input[type=checkbox]:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b55c4' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 13 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/18px no-repeat}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+@media(pointer:coarse){.key,:where(button,.file-button){min-height:44px}}
+@media(prefers-contrast:more){.key,:where(button,.file-button,input,select,textarea){border:1px solid var(--ink)}}
+@media(forced-colors:active){input[type=checkbox],input[type=range]{appearance:auto}.key,:where(button,.file-button){border:1px solid}}

@@ -26,7 +26,7 @@ def main():
     base = f'http://127.0.0.1:{server.server_port}'
     try:
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch()
+            browser = playwright.chromium.launch(args=['--enable-unsafe-swiftshader'])
             page = browser.new_page(viewport={'width': 1365, 'height': 900})
             errors = []
             page.on('pageerror', lambda error: errors.append(str(error)))
@@ -38,14 +38,47 @@ def main():
             page.goto(f'{base}/index.html')
             tool_count = page.locator('.tool-card').count()
             expect(page.locator('#toolCount')).to_contain_text(f'{tool_count:02d} invenzioni attualmente disponibili')
-            spelling = page.locator('.tool-card', has_text='Spelling-inator')
+            # The search covers the bench and Vesper's notes, and hides the sections left empty.
+            cards = page.locator('.tool-card:visible h3')
+            expect(cards).to_have_count(tool_count)
+            search = page.get_by_label('Cerca uno strumento')
+            search.fill('RETE')
+            expect(cards).to_have_text(['Subnet-inator', 'FileTrasf-inator', 'FabricIP-inator'])
+            search.fill('balilla')
+            expect(page.locator('#tools')).to_be_hidden()
+            search.fill('nessuno-lo-ha')
+            expect(page.locator('#empty a')).to_have_attribute('href', '#requests')
+            search.fill('')
+            expect(cards).to_have_count(tool_count)
+            expect(page.locator('#empty')).to_be_hidden()
+            # Every tool has a sheet: the machine is rendered, Vesper's sketch stays a sketch.
+            sheets = page.get_by_role('button', name='Scheda di')
+            expect(sheets).to_have_count(tool_count)
+            sheet = page.get_by_role('dialog')
+            for name, words in [('Crono-inator', 'Festività italiane'), ('Convert-inator', '40 grandezze'), ('Planim-inator', 'francescofdd5.github.io'), ('Balilla-inator', 'matiz311.github.io')]:
+                key = page.get_by_role('button', name=f'Scheda di {name}')
+                key.click()
+                expect(sheet.get_by_role('heading')).to_have_text(name)
+                expect(sheet).to_contain_text(words)
+                expect(sheet.locator('canvas.on')).to_have_count(1)
+                page.keyboard.press('Escape')
+                expect(sheet).to_be_hidden()
+                expect(key).to_be_focused()
+            page.get_by_role('button', name='Scheda di Spelling-inator').click()
+            sheet.get_by_role('link', name='Apri Spelling-inator').click()
+            expect(page).to_have_url(f'{base}/index.html#tool=Spelling-inator.html')
+            page.get_by_role('link', name='Tool-inator, homepage').click()
+            # Every picture on the page exists.
+            for picture in page.locator('main img').evaluate_all('images => images.map(image => image.getAttribute("src"))'):
+                assert (ROOT / picture).is_file(), picture
+            spelling = page.get_by_role('link', name='Apri Spelling-inator')
             spelling.click()
             expect(page).to_have_url(f'{base}/index.html#tool=Spelling-inator.html')
             spell = page.frame_locator('iframe[title="Spelling-inator"]')
             spell.locator('#testo').fill('Matteo 123')
             expect(spell.locator('#out')).to_contain_text('Milano', ignore_case=True)
             page.get_by_role('link', name='Tool-inator, homepage').press('Enter')
-            expect(spelling).to_be_focused()
+            expect(page.locator('.tool-card').first).to_be_focused()
             spelling.click()
             expect(spell.locator('#testo')).to_have_value('Matteo 123')
             # Regional modes merged from main keep working inside the embedded frame.
@@ -58,7 +91,7 @@ def main():
                     expect(spell.locator('#out')).to_contain_text(word, ignore_case=True)
             spell.locator('.seg button[data-mode="it"]').click()
             page.get_by_role('link', name='Tool-inator, homepage').click()
-            page.locator('.tool-card', has_text='Crono-inator').click()
+            page.get_by_role('link', name='Apri Crono-inator').click()
             crono = page.frame_locator('iframe[title="Crono-inator"]')
             crono.get_by_role('link', name='Fusi orari', exact=True).click()
             expect(page).to_have_url(f'{base}/index.html#tool=Crono-inator.html&view=fusi')
@@ -72,16 +105,24 @@ def main():
             page.get_by_role('link', name='Tool-inator, homepage').click()
             # Newly added local tools use the same embedded navigation.
             for tool in ['Convert-inator', 'Qreator-inator']:
-                page.locator('.tool-card', has_text=tool).click()
+                page.get_by_role('link', name=f'Apri {tool}').click()
                 expect(page).to_have_url(f'{base}/index.html#tool={tool}.html')
                 frame = page.frame_locator(f'iframe[title="{tool}"]')
                 expect(frame.locator('html')).to_have_attribute('data-lab-embedded', 'true')
                 expect(frame.locator('[data-lab-home]')).to_be_hidden()
+                if tool == 'Convert-inator':
+                    # The frame is as tall as its page: the dialog must open in the part on screen.
+                    frame.locator('#ub').click()
+                    expect(frame.locator('#sheet')).to_be_in_viewport(ratio=.9)
+                    frame.locator('#close').click()
+                else:
+                    expect(frame.locator('#f-text')).to_be_visible()
+                    expect(frame.locator('#f-ssid')).to_be_hidden()
                 page.get_by_role('link', name='Tool-inator, homepage').click()
                 expect(page.locator('#homeView')).to_be_visible()
             # Subnet-inator: IPv4 network boundaries and RFC 3021 handling.
             page.get_by_role('link', name='Tool-inator, homepage').click()
-            page.locator('.tool-card', has_text='Subnet-inator').click()
+            page.get_by_role('link', name='Apri Subnet-inator').click()
             subnet = page.frame_locator('iframe[title="Subnet-inator"]')
             expect(subnet.locator('#results')).to_contain_text('192.168.1.0')
             expect(subnet.locator('#results')).to_contain_text('192.168.1.255')
@@ -91,7 +132,7 @@ def main():
             page.get_by_role('link', name='Tool-inator, homepage').click()
 
             # Diff-inator: line alignment, change counts and escaped user content.
-            page.locator('.tool-card', has_text='Diff-inator').click()
+            page.get_by_role('link', name='Apri Diff-inator').click()
             diff = page.frame_locator('iframe[title="Diff-inator"]')
             diff.locator('#left').fill('alpha\nbeta\n<img src=x>')
             diff.locator('#right').fill('alpha\nBETA\n<img src=x>\nnew')
@@ -123,7 +164,7 @@ def main():
             page.get_by_role('link', name='Tool-inator, homepage').click()
 
             # Passw-inator: every selected character class must be represented.
-            page.locator('.tool-card', has_text='Passw-inator').click()
+            page.get_by_role('link', name='Apri Passw-inator').click()
             password = page.frame_locator('iframe[title="Passw-inator"]')
             password.locator('#count').select_option('1')
             password.locator('#generate').click()
@@ -170,7 +211,7 @@ def main():
                 page.set_viewport_size({'width': width, 'height': 812})
                 page.locator('#requests').scroll_into_view_if_needed()
                 assert_width(page)
-                page.locator('.tool-card', has_text='Spelling-inator').click()
+                page.get_by_role('link', name='Apri Spelling-inator').click()
                 assert_width(page)
                 page.get_by_role('link', name='Tool-inator, homepage').click()
             # Request-inator is a permanent, expanded intake section at the bottom of the homepage.
@@ -184,7 +225,7 @@ def main():
                 page.locator('[data-lab-home]').click()
                 expect(page).to_have_url(__import__('re').compile(r'/index\.html#(tools|requests)$'))
             page.goto((ROOT / 'index.html').as_uri())
-            page.locator('.tool-card', has_text='Crono-inator').click()
+            page.get_by_role('link', name='Apri Crono-inator').click()
             page.frame_locator('iframe[title="Crono-inator"]').get_by_role('link', name='Somma ore', exact=True).click()
             expect(page.frame_locator('iframe[title="Crono-inator"]').locator('#v-durate')).to_be_visible()
             page.get_by_role('link', name='Tool-inator, homepage').click()

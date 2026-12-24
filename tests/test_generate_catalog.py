@@ -106,10 +106,6 @@ class GenerateCatalogTests(unittest.TestCase):
             for name in ("Spelling-inator", "Crono-inator", "Nuovo-inator", "Request-inator"):
                 self.make_tool(root, name)
             (root / "index.html").write_text(
-                '<div class="specs">'
-                '<div class="spec"><b data-count="9">09<i>.</i></b><span>Strumenti nel laboratorio</span></div>'
-                '<div class="spec"><b data-count="9">09<i>.</i></b><span>In prestito dal Dott. Vesper</span></div>'
-                '</div>'
                 '<span id="toolCount">Strumenti pronti all\'uso</span>'
                 '<div class="grid" id="grid">'
                 '<article class="card tool-card" tabindex="-1">'
@@ -144,10 +140,7 @@ class GenerateCatalogTests(unittest.TestCase):
             self.assertIn("vesper-foto-archivio.jpg", result)
             self.assertIn("pulsante rosso", result)
             self.assertLess(result.index('id="esterni"'), result.index("Planim-inator"))
-            # Counters: total in #toolCount, local/external in the spec strip.
             self.assertIn('<span id="toolCount">4 strumenti pronti all\'uso</span>', result)
-            self.assertIn('<b data-count="3">03<i>.</i></b><span>Strumenti nel laboratorio</span>', result)
-            self.assertIn('<b data-count="1">01<i>.</i></b><span>In prestito dal Dott. Vesper</span>', result)
 
 
 if __name__ == "__main__":

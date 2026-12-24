@@ -26,12 +26,6 @@ COUNT_RE = re.compile(
     r'(<span\b(?=[^>]*\bid\s*=\s*["\']toolCount["\'])[^>]*>)(.*?)(</span\s*>)',
     re.I | re.S,
 )
-# Spec-strip counters, keyed by their visible label.
-SPEC_RE = re.compile(
-    r'(<b\b[^>]*\bdata-count=["\'])\d+(["\'][^>]*>)\d+(<i>\.</i></b>\s*<span>)([^<]+)(</span>)',
-    re.I,
-)
-
 
 def _metadata(path: Path) -> tuple[str, str]:
     source = path.read_text(encoding="utf-8")
@@ -43,21 +37,16 @@ def _metadata(path: Path) -> tuple[str, str]:
     return title, description
 
 
-def _card(filename: str, title: str, description: str, *, article: bool = False, exp: int = 1) -> str:
+def _card(filename: str, title: str, description: str, *, article: bool = False) -> str:
     safe_file = html.escape(filename, quote=True)
     safe_title = html.escape(title)
     safe_description = html.escape(description)
     if article:
-        search = html.escape(f"{title} {description}".lower(), quote=True)
-        return f'''        <article class="card tool-card" tabindex="-1" data-cat="Strumento" data-search="{search}">
+        # assets/tool-sheet.js adds the drawing and the sheet from the tool name.
+        return f'''        <article class="card tool-card" tabindex="-1">
           <a class="card-link" data-tool href="./{safe_file}" aria-label="Apri {safe_title}"></a>
-          <span class="tape" aria-hidden="true"></span>
-          <div class="card-top"><span class="exp">EXP<i>-</i>{exp:03d}</span><span class="state">Operativo</span></div>
-          <div class="card-body"><div><h3>{safe_title}</h3>
-          <span class="cat" style="display:block">Strumento · Browser</span></div>
-          <p>{safe_description}</p></div>
-          <div class="card-foot"><span class="open">Apri fascicolo <b>→</b></span>
-          <span class="barcode" aria-hidden="true"></span></div>
+          <h3>{safe_title}</h3>
+          <p>{safe_description}</p>
         </article>'''
     return f'''        <a class="tool-card" data-tool href="./{safe_file}">
           <div class="card-top"><span class="tool-icon" aria-hidden="true">◇</span><span class="online">ONLINE</span></div>
@@ -117,10 +106,7 @@ def generate_catalog(site_root: Path) -> int:
 
     # Keep authored cards and their descriptions. Discover only newly added files.
     missing = sorted(set(tools) - existing - {"Spelling-inator.html"})
-    generated = [
-        _card(name, *tools[name], article=article_style, exp=len(local) + offset + 1)
-        for offset, name in enumerate(missing)
-    ]
+    generated = [_card(name, *tools[name], article=article_style) for name in missing]
 
     insertions: dict[int, list[str]] = {}
 
@@ -130,7 +116,7 @@ def generate_catalog(site_root: Path) -> int:
     # Spelling-inator is always the first local card.
     spelling = next((match for match, name in local if name == "Spelling-inator.html"), None)
     if spelling is None:
-        card = _card("Spelling-inator.html", *tools["Spelling-inator.html"], article=article_style, exp=1)
+        card = _card("Spelling-inator.html", *tools["Spelling-inator.html"], article=article_style)
         anchor = local[0][0].start() if local else matches[0].start()
         insert(anchor, card)
         generated_count = len(generated) + 1
@@ -159,8 +145,7 @@ def generate_catalog(site_root: Path) -> int:
     for start, end, replacement in sorted(edits, key=lambda edit: edit[0], reverse=True):
         source = source[:start] + replacement + source[end:]
 
-    local_count = len(local) + generated_count
-    count = local_count + external_count
+    count = len(local) + generated_count + external_count
 
     def count_text(match: re.Match) -> str:
         inner = match.group(2).strip()
@@ -177,18 +162,6 @@ def generate_catalog(site_root: Path) -> int:
     source, substitutions = COUNT_RE.subn(count_text, source, count=1)
     if substitutions != 1:
         raise ValueError("Elemento #toolCount non trovato nella homepage.")
-
-    def spec_text(match: re.Match) -> str:
-        label = match.group(4).strip().lower()
-        if label.startswith("strumenti nel laboratorio"):
-            value = local_count
-        elif "vesper" in label:
-            value = external_count
-        else:
-            return match.group(0)
-        return f"{match.group(1)}{value}{match.group(2)}{value:02d}{match.group(3)}{match.group(4)}{match.group(5)}"
-
-    source = SPEC_RE.sub(spec_text, source)
 
     index_path.write_text(source, encoding="utf-8")
     return count
