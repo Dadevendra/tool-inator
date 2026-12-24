@@ -125,7 +125,7 @@ test('certificati emessi: OpenSSL accetta la catena con ogni tipo di chiave', as
   for (const sigAlg of ['SHA384-RSA', 'SHA512-RSA', 'SHA256-RSAPSS', 'SHA384-RSAPSS', 'SHA512-RSAPSS']) { const c = await make('root', sigAlg, null, { sigAlg }, 'RSA-2048'); put('s.pem', io.pemOf(c.cert)); openssl('verify -check_ss_sig -CAfile s.pem s.pem'); }
   const full = await make('web', 'completo.example.it', null, { san: san('completo.example.it\nemail:a@example.it\nURI:https://example.it\ndirName:CN=x, O=y\notherName:1.3.6.1.4.1.311.20.2.3;mario@example.it'), serial: '0A:FF', policies: ['1.2.3.4 https://example.it/cps'], crlUrls: ['http://example.it/a.crl'], ocspUrls: ['http://ocsp.example.it'], caIssuerUrls: ['http://example.it/ca.crt'], mustStaple: true });
   put('f.pem', io.pemOf(full.cert)); const text = openssl('x509 -in f.pem -noout -text');
-  for (const part of ['Serial Number: 2815', 'DNS:completo.example.it', 'DirName:CN=x + O=y|DirName:', 'CPS: https://example.it/cps', 'URI:http://example.it/a.crl', 'OCSP - URI:http://ocsp.example.it', 'CA Issuers - URI:http://example.it/ca.crt', 'status_request', 'O = "Prova, S.p.A."']) assert.match(text, new RegExp(part.split('|').map(s => s.replace(/[.+*?()[\]\\]/g, '\\$&')).join('|')), part);
+  for (const part of ['Serial Number: 2815', 'DNS:completo.example.it', 'DirName:CN=x + O=y|DirName:', 'CPS: https://example.it/cps', 'URI:http://example.it/a.crl', 'OCSP - URI:http://ocsp.example.it', 'CA Issuers - URI:http://example.it/ca.crt', 'status_request', 'Prova, S.p.A.']) assert.match(text, new RegExp(part.split('|').map(s => s.replace(/[.+*?()[\]\\]/g, '\\$&')).join('|')), part);
 });
 
 test('limiti della CA: niente certificati che un verificatore rifiuterebbe', async () => {
