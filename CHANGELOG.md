@@ -2,9 +2,23 @@
 
 ## Unreleased
 
+### Added
+
+- Modalità scura per homepage, strumenti e Request-inator, con l'interruttore della lampada in alto a destra: spegnendo, la luce si ritira nell'interruttore; accendendo, sfarfalla e si riallarga sul banco. Finché non si usa l'interruttore vale l'impostazione del sistema; la scelta resta salvata nel browser e vale per tutti gli strumenti. Con movimento ridotto il cambio è immediato. Sul telefono il fuso orario della homepage passa su una riga sopra il nome, che scorre via.
+
 ### Changed
 
-- Tutti gli strumenti e Request-inator hanno la grafica della homepage: stessa superficie, stessa luce, stessi tasti e un solo font, con i comandi in rilievo e i risultati incisi, e in testa il disegno della macchina. Calcoli, scorciatoie e indirizzi non cambiano. Palette, font e temi dei singoli strumenti sono rimossi, compresi il selettore chiaro/scuro di Crono-inator e il tema scuro automatico di Convert-inator e Qreator-inator. Gli strumenti non scaricano più font esterni: Instrument Sans è in `assets/fonts/`.
+- Più colore: i progetti della homepage, gli schizzi di Vesper e i fogli delle schede sono dipinti con i colori veri delle macchine. Passw-inator diventa blu e Layer-inator viola, per distinguerli da Spelling-inator.
+- I comandi degli strumenti riprendono le loro macchine, disegnate come strumenti di precisione: una sola superficie chiara, incisioni sottili, grafite per le letture e il colore della macchina solo su tasti principali, spunte, indici e scelte attive.
+  - Spelling-inator: il campo di testo è in alto, grande e a tutta larghezza, e la risposta compare sotto, una colonna per parola, solo quando c'è qualcosa da compitare. I sette alfabeti sono anelli dello stesso tamburo, tutti in vista, al posto dei tre pulsanti e del menu Altro; le lettere sono palette da tabellone.
+  - Crono-inator: l'anno è un quadrante con i mesi, le tacche e la lancetta rossa su adesso; mese, trimestre e giorno sono tre quadranti piccoli.
+  - Convert-inator: i due valori stanno alla pari ai lati del tasto che li scambia, come sui bracci di una bilancia.
+  - Qreator-inator: l'anteprima è il foglio del plotter, con i crocini di registro e una spia rossa quando il QR rischia di non essere letto; le combinazioni di colori sono pennini nella loro sede.
+  - Subnet-inator: l'indirizzo si imposta anche con 32 levette, una per bit (petrolio la rete, ambra gli host), e il prefisso con un cursore.
+  - Diff-inator: i testi sono due fogli affiancati e una riga di lettura segna la differenza in esame.
+  - Passw-inator: un tamburo per carattere, che gira a ogni nuova password.
+  - Layer-inator: immagine e livelli stanno in telaietti da diapositiva, con cursori graduati per la vista esplosa.
+- Tutti gli strumenti e Request-inator hanno la grafica della homepage: stessa superficie, stessa luce, stessi tasti e un solo font, con i comandi in rilievo e i risultati incisi. Calcoli, scorciatoie e indirizzi non cambiano. Palette, font e temi dei singoli strumenti sono rimossi, compresi il selettore chiaro/scuro di Crono-inator e il tema scuro automatico di Convert-inator e Qreator-inator, sostituiti dalla modalità scura comune. Gli strumenti non scaricano più font esterni: Instrument Sans è in `assets/fonts/`.
 - Homepage ridisegnata come il banco di un laboratorio, nello stile di [neu](https://neu.beyondtheinnovation.com): una superficie sola illuminata da una luce che segue il mouse, con un alloggiamento scavato per ogni strumento e dentro il disegno CAD della sua macchina, che apre lo strumento. Ogni strumento ha il pulsante **Scheda**: il foglio di progetto si stende sul banco, i pezzi si alzano dal disegno uno alla volta, diventano materiali veri e si montano; accanto c'è la spiegazione. Gli strumenti esterni sono gli appunti del Dott. Vesper: quattro fogli con schizzo, nome scritto a mano, destinazione del link e scheda, dove lo strumento si costruisce a partire dal suo schizzo. Restano ricerca (anche fra gli appunti e nelle schede), navigazione incorporata, fuso orario e modulo richieste. Rimossi marquee, striscia dei numeri e filtri per categoria.
 - `tools/generate_catalog.py` genera le schede nel nuovo formato e non aggiorna più la striscia dei numeri, rimossa.
 - Homepage riallineata al mockup approvato: topbar fissa con navigazione, hero TOOL/INATOR con schema tecnico animato e striscia dei numeri, ricerca e filtri per categoria, schede tecniche su carta con nastro e codice a barre, scheda tecnica modale (violino per gli strumenti di Vesper), sezione del Dott. Vesper con timbro, segnale, bolle e schede tratteggiate inclinate, Request-inator con titolo e lista del mockup e footer blueprint. Link, navigazione incorporata, fuso orario e modulo richieste invariati.
@@ -15,6 +29,7 @@
 
 ### Fixed
 
+- Passw-inator poteva mostrare una password diversa da quella copiata quando conteneva `&` seguito da `lt`, `gt` o simili.
 - Negli strumenti aperti dalla homepage, la scelta delle unità di Convert-inator e gli avvisi di Convert-inator e Qreator-inator comparivano fuori dalla parte visibile della pagina.
 - Qreator-inator mostrava insieme i campi di tutti i tipi di contenuto invece dei soli campi del tipo scelto.
 - In Diff-inator i pulsanti **Apri file** sono raggiungibili da tastiera.
@@ -24,6 +39,7 @@
 
 ### Added
 
+- Nella scheda di Spelling-inator un clic su un tasto della macchina, o la stessa lettera sulla tastiera, la fa comparire sul tabellone con la sua parola. In quella di Balilla-inator un clic su una stecca, o un numero da 1 a 8, tira: la pallina corre davvero fra le stecche e si segna.
 - Aggiunto Layer-inator: rimozione dello sfondo, soggetto in primo piano separazione degli oggetti che lo compongono e scomposizione in livelli per profondità (foto) o per colore (grafica), con pennello di correzione, vista esplosa ed export PNG, ZIP e PSD. I modelli U²-Net, MiDaS e MobileSAM sono in `assets/layer-inator/` (circa 46 MB); `tools/pack_layer_models.py` li rigenera dagli originali.
 - Aggiunti Subnet-inator per il calcolo IPv4/CIDR, Diff-inator per confrontare testi e Passw-inator per generare password con Web Crypto. I tre strumenti sono autonomi, lavorano localmente e sono integrati nel catalogo della homepage.
 - Aggiunto Qreator-inator per creare QR code personalizzati per link, testo, Wi-Fi, email, telefono e WhatsApp, con colori, logo ed export PNG/JPG/SVG.

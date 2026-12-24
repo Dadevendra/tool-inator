@@ -21,7 +21,7 @@ spagnolo, francese, NATO/ICAO, sardo, modenese e siciliano. Supporta numeri, sim
 e caratteri accentati, localizza le etichette di tutte le modalità (traduzioni regionali da validare) e copia i
 risultati in testo semplice. Le tre modalità regionali usano parole personalizzate,
 con ripiego NATO per le lettere mancanti e italiano per numeri,
-simboli e accenti: [fonti e tabella delle parole](SPELLING_LANGUAGES.md). Verificare che Altro mostri la lingua selezionata, si riapra e resti utilizzabile a 320 px.
+simboli e accenti: [fonti e tabella delle parole](SPELLING_LANGUAGES.md). Verificare che i sette alfabeti restino leggibili a 320 px in ogni lingua.
 
 Per collaudare queste modalità, selezionarle con mouse e tastiera (Tab, frecce,
 Home, End), verificando un solo radio selezionato e il ripristino dopo ricarica.
@@ -104,8 +104,12 @@ packaging descritti sotto.
   del QR e il logo vengono elaborati nella pagina, senza backend applicativo.
 - I giorni di calendario e le ore effettivamente trascorse hanno significati
   diversi durante i cambi di ora legale: questa distinzione è presente nel codice.
-- Ogni strumento collega `assets/surface.css` e `assets/tool.css` e tiene nel proprio
-  `<style>` solo ciò che gli è proprio: niente palette, font o temi per singolo strumento.
+- Ogni strumento collega `assets/theme.js` (senza `defer`, prima degli stili), `assets/surface.css` e `assets/tool.css` e tiene nel proprio
+  `<style>` solo ciò che gli è proprio: lo smalto della sua macchina (`--enamel`; `--accent` e `--on`
+  solo se lo smalto è troppo chiaro per il testo) e i comandi fatti come i suoi pezzi. I pezzi sono i comandi stessi, non
+  ornamenti accanto, e sono sobri: superficie chiara (`--ivory`), grafite per le letture (`--slate`),
+  linee sottili; niente smalti pieni, metalli sfumati o cornici spesse. Un riquadro vuoto non deve sembrare un campo. Niente font propri.
+  I colori propri si scrivono con `light-dark()` o con le variabili comuni e si guardano in entrambe le modalità.
   Un nuovo strumento parte dall'intestazione, dai pannelli e dagli script di uno esistente.
 - Dentro la homepage il frame è alto quanto la pagina: finestre e avvisi vanno posizionati
   con `--view-top` e `--view-height`, misurati da `assets/tool-navigation.js`.

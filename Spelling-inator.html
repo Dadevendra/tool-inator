@@ -3,32 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <title>Spelling-inator</title>
+<script src="./assets/theme.js"></script>
 <link rel="stylesheet" href="./assets/surface.css">
 <link rel="stylesheet" href="./assets/tool.css">
 <script src="./assets/tool-navigation.js" defer></script>
 <script src="./assets/light.js" defer></script>
 <link rel="icon" type="image/png" href="https://png2.cleanpng.com/sh/e84e216ae45be5d416f3a154403d6591/L0KzQYm3UsA0N5N2iZH0aYP2gLBuTfZifppoh9C2Y3zsgH7okwQuaqZsf9s2NXG6RYq8hPUzO5JqTqk3MUe7R4G4UMkyPWI8TqcANUG7QYW9Ur5xdpg=/kisspng-favicon-clip-art-buggi-5a7595de23ae67.1787010915176555181462.png">
 <style>
-#testo { font-size: 20px; }
+:root { --enamel:#b3261a; }
+#testo { height: 76px; padding-inline: 24px; border-radius: 20px; font-size: 30px; letter-spacing: -.01em; }
 .lead span { white-space: nowrap; }
-.vuoto { padding: 8px 0; }
-.parola + .parola { margin-top: 32px; }
-.parola h2 { margin-bottom: 6px; overflow-wrap: anywhere; }
-.riga { display: flex; align-items: center; gap: 18px; padding: 8px 0; border-top: 1px solid var(--line); }
-h2 + .riga { border-top: 0; }
-.lett { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; background: #f8f7f4; box-shadow: var(--key); font-size: 24px; font-weight: 600; line-height: 1; }
-.nome { font-size: 22px; line-height: 1.3; overflow-wrap: anywhere; }
-.ini { font-weight: 700; }
-.riga.ignota .lett { background: none; box-shadow: var(--field); }
-.riga.ignota .nome { color: var(--soft); font-size: 16px; }
-.nuova .lett { animation: press .25s ease-out; }
-@keyframes press { from { box-shadow: var(--field); scale: .92; } }
-@media (max-width: 420px) {
-	.seg { width: 100%; flex-wrap: nowrap; }
-	.seg > * { flex: 1 1 0; min-width: 0; padding-inline: 6px; }
-	.seg > select { flex-grow: 1.4; padding-right: 26px; background-position: right 6px center; }
+.scheda { display: grid; gap: 32px; }
+/* i sette alfabeti sono anelli dello stesso tamburo, ognuno con la sua riga di colore */
+.ruote { flex: 1 1 600px; display: flex; flex-wrap: wrap; gap: 1px; border-radius: 14px; background: light-dark(#8d8781, #0c0c0d); box-shadow: var(--key); overflow: hidden; }
+.ruote button { flex: 1 1 auto; height: 48px; padding: 0 12px 0 16px; border-radius: 0; background: linear-gradient(var(--c), var(--c)) 0 / 4px 100% no-repeat, linear-gradient(light-dark(#d3cec7, #232325), light-dark(#fbfaf7, #434347) 34% 58%, light-dark(#cbc6be, #1e1e20)); box-shadow: none; transition: none; }
+.ruote [aria-pressed=true] { background: linear-gradient(var(--c), var(--c)) 0 / 4px 100% no-repeat, linear-gradient(light-dark(#17191b, #aaa69f), light-dark(#3a3e42, #f4f2ed) 34% 58%, light-dark(#17191b, #a19d96)); color: light-dark(#fff, #232427); }
+.ruote :focus-visible { outline-offset: -4px; }
+.ruote [aria-pressed=true]:focus-visible { outline-color: light-dark(#fff, #232427); }
+/* le risposte: una colonna per parola. Senza testo non c'è riquadro, così si scrive solo in alto */
+#out { grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 36px 40px; }
+#out:empty { padding: 0; box-shadow: none; }
+.parola h2 { margin-bottom: 10px; color: var(--soft); overflow-wrap: anywhere; }
+.riga { display: flex; align-items: center; gap: 16px; padding: 4px 0; }
+.lett { flex: none; display: grid; place-items: center; width: 44px; height: 48px; border-radius: 6px; background: linear-gradient(#0000 50%, #0009 0 calc(50% + 1px), #0000 0), var(--slate); color: #f6f3ec; font-size: 25px; font-weight: 600; line-height: 1; }
+.nome { min-width: 0; font-size: 23px; font-weight: 500; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.nome::first-letter { text-transform: uppercase; }
+.ini { color: var(--accent); font-weight: 700; }
+.riga.ignota .lett { background: none; box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink); }
+.nuova .lett { animation: flap .25s ease-out; }
+@keyframes flap { from { scale: 1 .1; } }
+@media (max-width: 600px) {
+	#testo { height: 64px; padding-inline: 18px; font-size: 22px; }
+	.ruote { flex-basis: 100%; }
+	.ruote button { padding: 0 8px 0 12px; }
+	.scheda { gap: 24px; }
 }
 </style>
 </head>
@@ -41,22 +51,19 @@ h2 + .riga { border-top: 0; }
   <div><h1>Spelling-inator</h1><p class="lead">Compita parole, nomi e codici da dettare a voce. <span>Versione 2.2</span></p></div>
 </header>
 
-<div class="layout">
+<div class="scheda">
 <div class="panel">
 	<input id="testo" type="text" placeholder="Scrivi qui il testo da compitare" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus aria-label="Testo da compitare">
-	<div class="seg" role="group" aria-label="Alfabeto">
-		<button type="button" data-mode="it" aria-pressed="true">Italiano</button>
-		<button type="button" data-mode="es" aria-pressed="false">Español</button>
-		<button type="button" data-mode="en" aria-pressed="false">NATO</button>
-		<select id="other-mode" aria-label="Altre lingue">
-			<option value="" disabled selected>Altro</option>
-			<option value="fr">Français</option>
-			<option value="sc">Sardu</option>
-			<option value="egl">Mudnés</option>
-			<option value="scn">Sicilianu</option>
-		</select>
-	</div>
 	<div class="row">
+	<div class="ruote" role="group" aria-label="Alfabeto">
+		<button type="button" data-mode="it" aria-pressed="true" style="--c:#b8301f">Italiano</button>
+		<button type="button" data-mode="es" aria-pressed="false" style="--c:#e0a020">Spagnolo</button>
+		<button type="button" data-mode="en" aria-pressed="false" style="--c:#2c6a4c">NATO</button>
+		<button type="button" data-mode="fr" aria-pressed="false" style="--c:#1a5a70">Francese</button>
+		<button type="button" data-mode="sc" aria-pressed="false" style="--c:#b9b2a6">Sardo</button>
+		<button type="button" data-mode="egl" aria-pressed="false" style="--c:#94501f">Modenese</button>
+		<button type="button" data-mode="scn" aria-pressed="false" style="--c:#26292b">Siciliano</button>
+	</div>
 		<button type="button" class="go" id="copia">Copia</button>
 		<button type="button" id="cancella">Cancella</button>
 	</div>
@@ -243,35 +250,34 @@ h2 + .riga { border-top: 0; }
 
 	/* testi dell'interfaccia */
 	var UI = {
-		it: { ph: 'Scrivi qui il testo da compitare', empty: 'Scrivi qualcosa per vedere la compitazione.',
+		it: { ph: 'Scrivi qui il testo da compitare',
 			copy: 'Copia', copied: 'Copiato', fail: 'Non copiato', clear: 'Cancella', none: 'non riconosciuto' },
-		es: { ph: 'Escribe aquí el texto a deletrear', empty: 'Escribe algo para ver el deletreo.',
+		es: { ph: 'Escribe aquí el texto a deletrear',
 			copy: 'Copiar', copied: 'Copiado', fail: 'No copiado', clear: 'Borrar', none: 'no reconocido' },
-		fr: { ph: 'Écrivez ici le texte à épeler', empty: 'Écrivez quelque chose pour voir l’épellation.',
+		fr: { ph: 'Écrivez ici le texte à épeler',
 			copy: 'Copier', copied: 'Copié', fail: 'Échec', clear: 'Effacer', none: 'non reconnu' },
-		en: { ph: 'Type the text to spell', empty: 'Type something to see the spelling.',
+		en: { ph: 'Type the text to spell',
 			copy: 'Copy', copied: 'Copied', fail: 'Copy failed', clear: 'Clear', none: 'not recognized' }
 	};
 	// Regional UI translations are editorial drafts, pending native-speaker review.
 	Object.assign(UI, {
-		sc: { ph: 'Iscrie inoghe su testu de cumpitare', empty: 'Iscrie calicuna cosa pro bìdere sa cumpitatzione.', copy: 'Còpia', copied: 'Copiadu', fail: 'Non copiadu', clear: 'Iscantzella', none: 'non reconnotu' },
-		egl: { ph: 'Scrîv chè al tèst da cumpitèr', empty: 'Scrîv qualcòsa per vèder la cumpitaziòun.', copy: 'Còpia', copied: 'Cupiê', fail: 'Mia cupiê', clear: 'Scanzèla', none: 'mia ricgnusû' },
-		scn: { ph: 'Scrivi ccà lu testu di cumpitari', empty: 'Scrivi quarchi cosa pi vìdiri la cumpitazzioni.', copy: 'Copia', copied: 'Cupiatu', fail: 'Nun cupiatu', clear: 'Cancella', none: 'nun canusciutu' }
+		sc: { ph: 'Iscrie inoghe su testu de cumpitare', copy: 'Còpia', copied: 'Copiadu', fail: 'Non copiadu', clear: 'Iscantzella', none: 'non reconnotu' },
+		egl: { ph: 'Scrîv chè al tèst da cumpitèr', copy: 'Còpia', copied: 'Cupiê', fail: 'Mia cupiê', clear: 'Scanzèla', none: 'mia ricgnusû' },
+		scn: { ph: 'Scrivi ccà lu testu di cumpitari', copy: 'Copia', copied: 'Cupiatu', fail: 'Nun cupiatu', clear: 'Cancella', none: 'nun canusciutu' }
 	});
 	var labels = {
-		it: ['Italiano','Spagnolo','Altro','Alfabeto','Altre lingue','Francese','Sardo','Modenese','Siciliano'],
-		es: ['Italiano','Español','Otro','Alfabeto','Otros idiomas','Francés','Sardo','Modenés','Siciliano'],
-		en: ['Italian','Spanish','Other','Alphabet','Other languages','French','Sardinian','Modenese','Sicilian'],
-		fr: ['Italien','Espagnol','Autre','Alphabet','Autres langues','Français','Sarde','Modénais','Sicilien'],
-		sc: ['Italianu','Ispagnolu','Àteru','Alfabetu','Àteras limbas','Frantzesu','Sardu','Modenesu','Sitzilianu'],
-		egl: ['Italiàn','Spagnōl','Èter','Alfabèt','Ètri léngui','Franzèis','Sard','Mudnés','Siciliàn'],
-		scn: ['Talianu','Spagnolu','Autru','Alfabbetu','Autri lingui','Francisi','Sardu','Mudinisi','Sicilianu']
+		it: ['Alfabeto','Italiano','Spagnolo','NATO','Francese','Sardo','Modenese','Siciliano'],
+		es: ['Alfabeto','Italiano','Español','NATO','Francés','Sardo','Modenés','Siciliano'],
+		en: ['Alphabet','Italian','Spanish','NATO','French','Sardinian','Modenese','Sicilian'],
+		fr: ['Alphabet','Italien','Espagnol','NATO','Français','Sarde','Modénais','Sicilien'],
+		sc: ['Alfabetu','Italianu','Ispagnolu','NATO','Frantzesu','Sardu','Modenesu','Sitzilianu'],
+		egl: ['Alfabèt','Italiàn','Spagnōl','NATO','Franzèis','Sard','Mudnés','Siciliàn'],
+		scn: ['Alfabbetu','Talianu','Spagnolu','NATO','Francisi','Sardu','Mudinisi','Sicilianu']
 	};
 
 	var $ = function (id) { return document.getElementById(id); };
 	var input = $('testo'), out = $('out');
-	var modeButtons = Array.from(document.querySelectorAll('.seg button'));
-	var other = $('other-mode');
+	var modeButtons = Array.from(document.querySelectorAll('.ruote button'));
 	var mode = 'it';
 	try { var saved = localStorage.getItem('spell-mode'); if (Object.prototype.hasOwnProperty.call(DICT, saved)) mode = saved; } catch (e) {}
 
@@ -293,13 +299,7 @@ h2 + .riga { border-top: 0; }
 	function render(popLast) {
 		var data = spell(input.value);
 		out.textContent = '';
-		if (!data.length) {
-			var p = document.createElement('p');
-			p.className = 'vuoto';
-			p.textContent = UI[mode].empty;
-			out.appendChild(p);
-			return;
-		}
+		if (!data.length) return;
 		var frag = document.createDocumentFragment();
 		data.forEach(function (w) {
 			var box = document.createElement('div');
@@ -349,15 +349,8 @@ h2 + .riga { border-top: 0; }
 		$('copia').textContent = UI[m].copy;
 		$('cancella').textContent = UI[m].clear;
 		var names = labels[m];
-		modeButtons[0].textContent = names[0];
-		modeButtons[1].textContent = names[1];
-		other.options[0].textContent = names[2];
-		other.setAttribute('aria-label', names[4]);
-		other.parentElement.setAttribute('aria-label', names[3]);
-		for (var i = 1; i < other.options.length; i++) other.options[i].textContent = names[i + 4];
-		var isOther = !['it','es','en'].includes(m);
-		other.value = isOther ? m : '';
-		other.setAttribute('aria-current', String(isOther));
+		modeButtons[0].parentElement.setAttribute('aria-label', names[0]);
+		modeButtons.forEach(function (b, i) { b.textContent = names[i + 1]; });
 		document.documentElement.lang = UI[m].lang || m;
 		try { localStorage.setItem('spell-mode', m); } catch (e) {}
 		render();
@@ -410,9 +403,6 @@ h2 + .riga { border-top: 0; }
 	$('copia').addEventListener('click', copy);
 	modeButtons.forEach(function (b) {
 		b.addEventListener('click', function () { setMode(b.dataset.mode); });
-	});
-	other.addEventListener('change', function () {
-		if (Object.prototype.hasOwnProperty.call(DICT, other.value)) setMode(other.value);
 	});
 
 	setMode(mode);

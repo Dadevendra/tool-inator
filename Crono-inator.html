@@ -3,36 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Crono-inator · Tool-inator</title>
+<script src="./assets/theme.js"></script>
 <link rel="stylesheet" href="./assets/surface.css">
 <link rel="stylesheet" href="./assets/tool.css">
 <script src="./assets/tool-navigation.js" defer></script>
 <script src="./assets/light.js" defer></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230b55c4'/%3E%3Cpath d='M12 6.5V12l4 2.5' stroke='white' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
 <style>
+:root{--enamel:#6d3f22}
 .head>.clock{flex:none;text-align:right;font-variant-numeric:tabular-nums}
 .clock span{display:block;color:var(--soft);font-size:14px}
 .clock .t{color:var(--ink);font-size:34px;font-weight:600;line-height:1.2;letter-spacing:-.02em}
 .timezone{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:24px;color:var(--soft);font-size:15px}
 .timezone strong{color:var(--ink);font-weight:500;overflow-wrap:anywhere}
 
-.year{gap:12px;margin-bottom:28px}
-.year-head,.mini-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.year-head{font-size:20px;font-weight:600}
-.year-pct{font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.year .meter>:first-child{transition:width .85s cubic-bezier(.22,1,.36,1)}
-.ticks i{position:absolute;top:0;bottom:0;width:1px;background:#fff;mix-blend-mode:difference;opacity:.45}
-.months{position:relative;height:20px;color:var(--soft);font-size:14px}
-.months span{position:absolute;translate:-50%}
+.year{grid-template-columns:auto minmax(0,1fr);gap:16px 40px;align-items:center;margin-bottom:28px}
+/* il quadrante: arco petrolio per il tempo passato, una tacca ogni cinque giorni, lancetta rossa su adesso */
+.dial{position:relative;grid-row:span 2;width:264px;aspect-ratio:1;border-radius:50%;background:var(--ivory);box-shadow:var(--raised)}
+.dial>*{position:absolute;inset:0;border-radius:50%}
+.dial .ring,.mini .ring{--arc:conic-gradient(light-dark(#125468,#5fb6cd) calc(var(--p,0)*1%),light-dark(#cdc8c0,#55555a) 0)}
+.dial .ring{inset:7px;background:var(--arc);mask:radial-gradient(closest-side,#0000 calc(100% - 5px),#000 calc(100% - 4px))}
+.months{background:repeating-conic-gradient(from -.25deg,light-dark(#6f6a64,#a3a19d) 0 .5deg,#0000 0 4.9315deg);mask:radial-gradient(closest-side,#000 82%,#0000 0 86%,#000 0 90%,#0000 0)}
+.months::before{content:"";position:absolute;inset:18px;border-radius:50%;background:var(--ivory)}
+.months span{position:absolute;inset:0;padding-top:25px;rotate:var(--a);color:var(--soft);font-size:14px;text-align:center}
+.months i{position:absolute;inset:0;rotate:var(--a);background:linear-gradient(var(--ink),var(--ink)) 50% 0/1.5px 18px no-repeat}
 .months .on{color:var(--ink);font-weight:700}
+.hand{rotate:calc(var(--p,0)*3.6deg);transition:rotate .85s cubic-bezier(.22,1,.36,1)}
+.hand::before{content:"";position:absolute;top:3px;left:50%;width:2px;height:24px;translate:-50%;border-radius:1px;background:light-dark(#c8321f,#ff6a52)}
+.face{display:grid;place-content:center;gap:2px;text-align:center;font-variant-numeric:tabular-nums}
+.year .face span{font-size:16px}
+.year-pct{color:var(--ink);font-size:27px;line-height:1.1;letter-spacing:-.02em}
 .year-stats{display:flex;flex-wrap:wrap;gap:4px 24px}
 .year-stats b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-.minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 28px;margin-top:8px}
-.mini{display:grid;gap:8px}
-.mini-head{color:var(--soft);font-size:15px}
-.mini-head b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.minis{display:flex;flex-wrap:wrap;gap:16px 28px}
+.mini{display:grid;justify-items:center;gap:8px;color:var(--soft);font-size:15px}
+.mini>*{grid-column:1}
+.mini .ring{grid-row:1;width:96px;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,var(--ivory) calc(100% - 5px),#0000 calc(100% - 4px)),var(--arc);box-shadow:var(--key)}
+.mini b{grid-row:1;align-self:center;color:var(--ink);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
 
 .tabs{position:sticky;top:10px;z-index:5;flex-wrap:nowrap;margin-bottom:28px;overflow-x:auto;scrollbar-width:none}
 .tabs a{display:inline-flex;flex:none;align-items:center;gap:8px}
@@ -65,10 +75,15 @@ footer.footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 
 @media(max-width:600px){
   .head>.clock{flex:1 1 100%;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
   .clock .t{font-size:26px}
-  .year-head{font-size:18px}
   .units{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .minis{gap:12px}
-  .mini-head{flex-direction:column;gap:0}
+  .year{grid-template-columns:minmax(0,1fr);justify-items:center}
+  .dial{width:212px}
+  .months span{padding-top:23px;font-size:13px}
+  .year-pct{font-size:22px}
+  .year-stats{justify-content:center;text-align:center}
+  .minis{gap:12px;justify-content:center}
+  .mini .ring{width:76px}
+  .mini b{font-size:15px}
   .tabs{width:auto;margin-inline:-4px}
 }
 </style>
@@ -100,15 +115,12 @@ footer.footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 
 
   <!-- BARRA DELL'ANNO -->
   <div class="panel year">
-    <div class="year-head">
-      <span class="year-label" id="yrLabel">Anno</span>
-      <span class="year-pct" id="yrPct">—</span>
+    <div class="dial" id="yrDial">
+      <div class="ring" id="yrTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Avanzamento dell'anno"></div>
+      <div class="months" id="yrMonths" aria-hidden="true"></div>
+      <i class="hand"></i>
+      <p class="face"><span class="year-label" id="yrLabel">Anno</span><b class="year-pct" id="yrPct">—</b></p>
     </div>
-    <div class="meter" id="yrTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Avanzamento dell'anno">
-      <div id="yrFill"></div>
-      <div class="ticks" id="yrTicks"></div>
-    </div>
-    <div class="months" id="yrMonths" aria-hidden="true"></div>
     <p class="year-stats">
       <span>giorno <b id="yrDoy">—</b> di <b id="yrLen">—</b></span>
       <span>settimana ISO <b id="yrWeek">—</b></span>
@@ -117,16 +129,16 @@ footer.footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 
     </p>
     <div class="minis">
       <div class="mini">
-        <div class="mini-head"><span>Mese</span><b id="mMonthPct">—</b></div>
-        <div class="meter" id="mMonthTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Avanzamento del mese"><i id="mMonthFill"></i></div>
+        <div class="ring" id="mMonthTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Avanzamento del mese"></div>
+        <b id="mMonthPct">—</b><span>Mese</span>
       </div>
       <div class="mini">
-        <div class="mini-head"><span>Trimestre</span><b id="mQuarterPct">—</b></div>
-        <div class="meter" id="mQuarterTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Avanzamento del trimestre"><i id="mQuarterFill"></i></div>
+        <div class="ring" id="mQuarterTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Avanzamento del trimestre"></div>
+        <b id="mQuarterPct">—</b><span>Trimestre</span>
       </div>
       <div class="mini">
-        <div class="mini-head"><span>Giorno</span><b id="mDayPct">—</b></div>
-        <div class="meter" id="mDayTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Avanzamento del giorno"><i id="mDayFill"></i></div>
+        <div class="ring" id="mDayTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Avanzamento del giorno"></div>
+        <b id="mDayPct">—</b><span>Giorno</span>
       </div>
     </div>
   </div>
@@ -491,20 +503,20 @@ function miniBar(k, a, b, now){
   const p = (now - a) / (b - a) * 100;
   $(k+'Pct').textContent = nf(p,1) + ' %';
   $(k+'Track').setAttribute('aria-valuenow', p.toFixed(1));
-  requestAnimationFrame(()=>{ $(k+'Fill').style.width = p.toFixed(3) + '%'; });
+  $(k+'Track').style.setProperty('--p', p.toFixed(3));
 }
 let scaleYear = 0;
 function buildYearScale(y){
   const a = mkDate(y,0,1).getTime(), tot = mkDate(y+1,0,1).getTime() - a;
-  const ticks = $('yrTicks'), months = $('yrMonths');
-  ticks.textContent = ''; months.textContent = '';
+  const months = $('yrMonths');
+  months.textContent = '';
   const nowMonth = new Date().getMonth();
   for(let i=0;i<12;i++){
     const s0 = mkDate(y,i,1).getTime(), s1 = mkDate(y,i+1,1).getTime();
-    if(i>0){ const t = document.createElement('i'); t.style.left = ((s0-a)/tot*100) + '%'; ticks.appendChild(t); }
+    const t = document.createElement('i'); t.style.setProperty('--a', (s0-a)/tot*360 + 'deg'); months.appendChild(t);
     const sp = document.createElement('span');
     sp.textContent = MINI[i];
-    sp.style.left = (((s0+s1)/2 - a)/tot*100) + '%';
+    sp.style.setProperty('--a', ((s0+s1)/2 - a)/tot*360 + 'deg');
     if(i===nowMonth) sp.className = 'on';
     months.appendChild(sp);
   }
@@ -518,7 +530,7 @@ function yearBar(now){
   $('yrLabel').textContent = 'Anno ' + y;
   $('yrPct').textContent = nf(pct,4) + ' %';
   $('yrTrack').setAttribute('aria-valuenow', pct.toFixed(2));
-  requestAnimationFrame(()=>{ $('yrFill').style.width = pct.toFixed(4) + '%'; });
+  requestAnimationFrame(()=>{ $('yrDial').style.setProperty('--p', pct.toFixed(4)); });
   $('yrDoy').textContent = calDays(a, now) + 1;
   $('yrLen').textContent = yearLength(y);
   $('yrWeek').textContent = isoWeek(now).week;

@@ -3,14 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <meta name="description" content="Converti oltre 40 grandezze e unità di misura, dalle misure quotidiane alle unità tecniche e digitali.">
 <title>Convert-inator</title>
+<script src="./assets/theme.js"></script>
 <link rel="stylesheet" href="./assets/surface.css">
 <link rel="stylesheet" href="./assets/tool.css">
 <script src="./assets/tool-navigation.js" defer></script>
 <script src="./assets/light.js" defer></script>
 <style>
+:root{--enamel:#9a3d0b}
 /* telefono: una colonna con fogli a scomparsa; desktop: categorie a sinistra e banco di conversione */
 svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .icon{display:grid;flex:none;place-items:center;width:46px;height:46px;padding:0}
@@ -28,13 +30,14 @@ svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:
 .unit svg{width:18px;height:18px}
 .mini{display:grid;flex:none;place-items:center;min-width:46px;min-height:40px;padding:0 12px}
 #va,#out{display:block;width:100%;height:76px;padding:0 18px;border-radius:18px;font-size:44px;font-weight:600;line-height:74px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-#out{box-shadow:var(--well);overflow:auto hidden;white-space:nowrap;user-select:all;scrollbar-width:none}
+#out{background:var(--slate);box-shadow:inset 0 1px 4px #000,calc(var(--dx,.6)*1.5px) calc(var(--dy,.8)*1.5px) 1px light-dark(#ffffffd9,#ffffff17);color:#ffd2a1;overflow:auto hidden;white-space:nowrap;user-select:all;scrollbar-width:none}
 #swap{display:grid;place-items:center;justify-self:center;width:54px;height:54px;margin:4px 0;padding:0;border-radius:50%}
 #swap svg{transition:rotate .3s}
 #formula{overflow-wrap:anywhere}
-.dial{position:relative;height:72px;border:1px solid var(--edge);border-radius:18px;background:#ebe9e5b3;box-shadow:var(--field);overflow:hidden;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
-.dial i{position:absolute;inset:0 0 26px;background:linear-gradient(90deg,var(--soft) 2px,transparent 2px) var(--x,0px) 100%/60px 26px repeat-x,linear-gradient(90deg,#8d8781 1px,transparent 1px) var(--x,0px) 100%/12px 14px repeat-x}
-.dial::after{content:"";position:absolute;top:0;left:50%;width:4px;height:48px;margin-left:-1px;border-radius:0 0 2px 2px;background:var(--blue)}
+/* la bilancia: due valori alla pari, l'asta fra i due e il tasto per scambiarli come perno */
+.dial{position:relative;height:72px;border:1px solid var(--edge);border-radius:18px;background:var(--tray);box-shadow:var(--field);overflow:hidden;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.dial i{position:absolute;inset:0 0 26px;background:linear-gradient(90deg,var(--soft) 2px,transparent 2px) var(--x,0px) 100%/60px 26px repeat-x,linear-gradient(90deg,light-dark(#8d8781,#77757a) 1px,transparent 1px) var(--x,0px) 100%/12px 14px repeat-x}
+.dial::after{content:"";position:absolute;top:0;left:50%;width:2px;height:48px;margin-left:-1px;background:light-dark(#c0271a,#ff6a52)}
 .dial span{position:absolute;inset:auto 0 3px;color:var(--soft);font-size:14px;text-align:center}
 #all{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:4px 12px}
 .res{display:flex;min-width:0;border-radius:14px}
@@ -43,8 +46,8 @@ svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:
 .res small,.opt small{display:block;color:var(--soft);font-size:14px;font-weight:400}
 .res b,.opt b{display:block;font-size:18px;font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .res .copy{display:grid;place-items:center;padding:0 13px;color:var(--soft)}
-.sel{background:#e4e1dc;box-shadow:var(--field)}
-.sel b{color:var(--blue)}
+.sel,:is(.tile,.opt)[aria-current=true]{background:var(--press);box-shadow:var(--field)}
+.sel b{color:var(--accent)}
 .fam{margin:22px 0 8px;font-size:16px;font-weight:600}
 .fam:first-child{margin-top:0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px}
@@ -52,8 +55,7 @@ svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:
 .opt{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:8px 14px;text-align:left}
 .opt .glyph{width:76px;overflow-wrap:anywhere}
 .opt span:last-child{min-width:0}
-:is(.tile,.opt)[aria-current=true]{background:#e4e1dc;box-shadow:var(--field)}
-@media(hover:hover){.tile:hover,.opt:hover,.res:not(.sel):hover{background-color:#e4e1dc}}
+@media(hover:hover){:is(.tile,.opt):not([aria-current=true]):hover,.res:not(.sel):hover{background-color:var(--press)}}
 dialog{width:100%;max-width:100%;height:88dvh;max-height:none;margin:auto 0 0;padding:0;border:0;border-radius:30px 30px 0 0;background:var(--glow);color:var(--ink);box-shadow:0 2px 4px #0006,0 40px 90px #0009;overflow:hidden}
 dialog[open]{display:flex;flex-direction:column;animation:rise .3s ease-out}
 dialog::backdrop{background:#24201cb3}
@@ -64,6 +66,15 @@ html[data-lab-embedded] dialog{top:calc(var(--view-top,0px) + var(--view-height,
 @media(min-width:860px){
   .app{grid-template-columns:350px minmax(0,1fr);gap:32px}
   #side{display:block}
+  .bench{grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);gap:18px 20px}
+  .bench>*{grid-column:1}
+  .bench>.row:first-child,#note{grid-column:1/-1}
+  .bench>#ub-row,#out,#formula{grid-column:3}
+  .bench>#ua-row,.bench>#ub-row{grid-row:2}
+  #va,#out,#swap,.bench::after{grid-row:3}
+  .dial,#formula{grid-row:4}
+  #swap{grid-column:2;z-index:1}
+  .bench::after{content:"";grid-column:2;align-self:center;height:2px;margin:0 -20px;background:#8d8781}
   #side .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
   .catbtn{padding:0;background:none;box-shadow:none;pointer-events:none}
   .catbtn>svg,.hint{display:none}
@@ -86,11 +97,11 @@ html[data-lab-embedded] dialog{top:calc(var(--view-top,0px) + var(--view-height,
 <div class="column">
  <section class="panel bench">
   <div class="row"><button class="catbtn" id="catbtn"><span class="glyph" id="glyph"></span><span class="tx"><b id="title"></b><small id="count"></small></span><svg><use href="#i-d"/></svg></button><button class="icon" id="find" aria-label="Cerca un'unità"><svg><use href="#i-s"/></svg></button></div>
-  <div class="row"><button class="unit" id="ua" aria-label="Unità di partenza"></button><button class="mini" id="sign" aria-label="Cambia segno">+/−</button></div>
+  <div class="row" id="ua-row"><button class="unit" id="ua" aria-label="Unità di partenza"></button><button class="mini" id="sign" aria-label="Cambia segno">+/−</button></div>
   <input id="va" inputmode="decimal" value="1" autocomplete="off" enterkeyhint="done" aria-label="Valore da convertire">
   <div class="dial" id="dial" tabindex="0" role="spinbutton" aria-label="Regola il valore"><i></i><span>Trascina il righello per regolare il valore</span></div>
   <button id="swap" aria-label="Inverti le unità"><svg><use href="#i-w"/></svg></button>
-  <div class="row"><button class="unit" id="ub" aria-label="Unità di arrivo"></button><button class="mini" id="cp" aria-label="Copia il risultato"><svg><use href="#i-c"/></svg></button></div>
+  <div class="row" id="ub-row"><button class="unit" id="ub" aria-label="Unità di arrivo"></button><button class="mini" id="cp" aria-label="Copia il risultato"><svg><use href="#i-c"/></svg></button></div>
   <output id="out" aria-live="polite"></output>
   <p id="formula"></p>
   <p id="note"></p>

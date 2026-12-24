@@ -51,6 +51,26 @@ def main():
             search.fill('')
             expect(cards).to_have_count(tool_count)
             expect(page.locator('#empty')).to_be_hidden()
+            # The lamp key switches theme, keeps it after a reload and is followed by the open tool.
+            theme = 'document.documentElement.dataset.theme + getComputedStyle(document.documentElement).colorScheme'
+            lamp = browser.new_page(color_scheme='light')
+            lamp.on('pageerror', lambda error: errors.append(str(error)))
+            lamp.goto(f'{base}/index.html#tool=Subnet-inator.html')
+            tool = lamp.frame_locator('iframe[title="Subnet-inator"]')
+            expect(tool.locator('h1')).to_be_visible()
+            expect(tool.locator('.lamp-key')).to_have_count(0)
+            key = lamp.get_by_role('button', name='Modalità scura')
+            expect(key).to_have_attribute('aria-pressed', 'false')
+            key.click()
+            expect(key).to_have_attribute('aria-pressed', 'true')
+            expect(tool.locator('html')).to_have_attribute('data-theme', 'dark')
+            lamp.reload()
+            assert lamp.evaluate(theme) == 'darkdark'
+            lamp.goto(f'{base}/Diff-inator.html')
+            assert lamp.evaluate(theme) == 'darkdark'
+            lamp.get_by_role('button', name='Modalità scura').click()
+            expect(lamp.locator('html')).to_have_attribute('data-theme', 'light')
+            lamp.close()
             # Every tool has a sheet: the machine is rendered, Vesper's sketch stays a sketch.
             sheets = page.get_by_role('button', name='Scheda di')
             expect(sheets).to_have_count(tool_count)
@@ -65,6 +85,13 @@ def main():
                 expect(sheet).to_be_hidden()
                 expect(key).to_be_focused()
             page.get_by_role('button', name='Scheda di Spelling-inator').click()
+            # The machine answers to a click on it and to a typed letter.
+            machine = sheet.locator('canvas.on')
+            views = [machine.screenshot()]
+            for act in (machine.click, lambda: page.keyboard.press('F')):
+                act()
+                views.append(machine.screenshot())
+            assert len(set(views)) == 3
             sheet.get_by_role('link', name='Apri Spelling-inator').click()
             expect(page).to_have_url(f'{base}/index.html#tool=Spelling-inator.html')
             page.get_by_role('link', name='Tool-inator, homepage').click()
@@ -77,6 +104,11 @@ def main():
             spell = page.frame_locator('iframe[title="Spelling-inator"]')
             spell.locator('#testo').fill('Matteo 123')
             expect(spell.locator('#out')).to_contain_text('Milano', ignore_case=True)
+            # Without text there is no answer box that could be taken for the input.
+            spell.locator('#cancella').click()
+            expect(spell.locator('#out')).to_be_empty()
+            assert spell.locator('#out').evaluate('node => getComputedStyle(node).boxShadow') == 'none'
+            spell.locator('#testo').fill('Matteo 123')
             page.get_by_role('link', name='Tool-inator, homepage').press('Enter')
             expect(page.locator('.tool-card').first).to_be_focused()
             spelling.click()
@@ -85,11 +117,11 @@ def main():
             for mode, words in [('sc', ['abba', 'bentu', 'cane']),
                                 ('egl', ['amigh', 'butéga', 'cambra']),
                                 ('scn', ['aranciu', 'beddu', 'cannolu'])]:
-                spell.locator('#other-mode').select_option(mode)
+                spell.locator(f'[data-mode={mode}]').click()
                 spell.locator('#testo').fill('ABC')
                 for word in words:
                     expect(spell.locator('#out')).to_contain_text(word, ignore_case=True)
-            spell.locator('.seg button[data-mode="it"]').click()
+            spell.locator('[data-mode=it]').click()
             page.get_by_role('link', name='Tool-inator, homepage').click()
             page.get_by_role('link', name='Apri Crono-inator').click()
             crono = page.frame_locator('iframe[title="Crono-inator"]')
@@ -126,6 +158,9 @@ def main():
             subnet = page.frame_locator('iframe[title="Subnet-inator"]')
             expect(subnet.locator('#results')).to_contain_text('192.168.1.0')
             expect(subnet.locator('#results')).to_contain_text('192.168.1.255')
+            # Each lever is a bit of the address.
+            subnet.get_by_role('button', name='Ottetto 4, bit da 64').click()
+            expect(subnet.locator('#address')).to_have_value('192.168.1.74')
             subnet.locator('#prefix').fill('31')
             subnet.locator('#calc').click()
             expect(subnet.locator('#results .stat').filter(has_text='Host utilizzabili').locator('strong')).to_have_text('2')

@@ -238,7 +238,7 @@ void main(){}`;
 precision highp float; precision highp sampler2DShadow;
 in vec3 P, N; in vec2 U; in vec4 C, M; out vec4 color;
 uniform vec3 eye, sun; uniform mat4 sunM, skyM; uniform sampler2DShadow sunMap, skyMap; uniform sampler2D tex;
-uniform vec4 glow; uniform float clear, sweep, power; uniform vec2 spread;
+uniform vec4 glow; uniform float clear, sweep, power, wash; uniform vec2 spread;
 const float PI = 3.14159265;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f);
@@ -278,15 +278,14 @@ void main(){
     float a = (.5 * (1. - shade(sunMap, sunM, spread.x * 1.8, .002)) + .42 * (1. - shade(skyMap, skyM, spread.y, .012))) * (1. - smoothstep(3.2, 6.5, length(P.xz)));
     a *= glow.a; color = vec4(vec3(.09, .08, .08) * a, a); return; }
   float rough = M.x, metal = M.y, alpha = C.a, kind = floor(M.w * 255. + .5), shine = 1.;
-  if (kind == 1.){ vec4 t = texture(tex, U); base = pow(t.rgb / max(t.a, .001), vec3(2.2)) * base; alpha = clear > 0. ? max(alpha, t.a) : 1.; if (clear > 1.) alpha = t.a; }
+  if (kind == 1.){ vec4 t = texture(tex, U); base = pow(t.rgb / max(t.a, .001), vec3(2.2)) * base; alpha = clear > 0. ? max(alpha, t.a) : 1.; if (clear > 1.) alpha = t.a * glow.a; }
   else if (kind == 2.){ float board = floor(P.z * 1.05), seam = abs(fract(P.z * 1.05) - .5); vec2 g = vec2(P.x * .42 + board * 7.3, P.z * 7.);
     float w = noise(g + 2.4 * noise(g * vec2(1.3, .35))), rings = .5 + .5 * sin(26. * w + P.z * 9.), f = noise(vec2(P.x * 5., P.z * 130.));
     base *= mix(.78, 1.08, hash(vec2(board, 3.))) * (.74 + .16 * rings + .2 * f) * mix(vec3(1), vec3(1.06, .97, .86), w); base *= 1. - .55 * smoothstep(.492, .498, seam); rough += .14 * f; }
   else if (kind == 4.){ rough += .16 * noise(vec2(P.x * 120., P.y * 3.)) - .05; }
-  if (P.y > sweep){ /* non ancora costruito: facce di carta, tre toni secondo l'orientamento */
+  if (P.y > sweep){ /* non ancora costruito: disegno colorato a campiture, tre toni secondo l'orientamento */
     if (clear > 0.) discard;
-    float ink = kind == 1. ? dot(pow(base, vec3(1. / 2.2)), vec3(.3, .59, .11)) : 1.;
-    vec3 paper = vec3(.985, .982, .975) * (.84 + .15 * max(n.y, 0.) + .07 * max(n.z, 0.) - .05 * max(-n.x, 0.)) * mix(.72, 1., ink);
+    vec3 paper = mix(vec3(.985, .982, .975), pow(base, vec3(1. / 2.2)), wash) * (.84 + .15 * max(n.y, 0.) + .07 * max(n.z, 0.) - .05 * max(-n.x, 0.));
     color = vec4(mix(vec3(.05, .36, .86), paper, smoothstep(0., .09, P.y - sweep)), 1.); return; }
   rough = clamp(sqrt(rough * rough + min(.18, 2. * dot(fwidth(n), fwidth(n)))), .05, 1.);
   vec3 f0 = mix(vec3(.045), base, metal), diffuse = base * (1. - metal), r = reflect(-v, n);
@@ -364,7 +363,7 @@ void main(){ float a = ink.a * smoothstep(-.02, .06, Y - sweep); if (a < .01) di
     const hex = value => [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16));
     /* pezzo rigido: elenco di [geometria, materiale, posizione, rotazione, scala, riquadro di trama] */
     function part(parent, {p = [0, 0, 0], r = [0, 0, 0], s = 1, ex = null, tex = null, fixed = false} = {}, solids = []) {
-      const node = {p, r, s, ex, tex, glow: [0, 0, 0, 1], kids: [], local: new Float32Array(16), world: new Float32Array(16), solid: null, glass: null, decal: null, floor: null, lines: null, hidden: false, shadow: true, sweep: 99, low: [9, 9, 9], high: [-9, -9, -9], unit: null};
+      const node = {p, r, s, ex, tex, glow: [0, 0, 0, 1], kids: [], local: new Float32Array(16), world: new Float32Array(16), tap: null, solid: null, glass: null, decal: null, floor: null, lines: null, hidden: false, shadow: true, sweep: 99, low: [9, 9, 9], high: [-9, -9, -9], unit: null};
       if (parent) parent.kids.push(node);
       const kinds = {solid: [], glass: [], decal: [], floor: []};
       solids.forEach(([shape, material, at, turn, scale, uv]) => (Array.isArray(shape) ? shape : [shape]).forEach(g => kinds[material.glass ? 'glass' : material.decal ? 'decal' : material.floor ? 'floor' : 'solid'].push([at || turn || scale ? moved(g, at, turn, scale) : g, material, uv])));
@@ -450,14 +449,34 @@ void main(){ float a = ink.a * smoothstep(-.02, .06, Y - sweep); if (a < .01) di
       unit.nodes.forEach(node => { node.sweep = level; });
     };
     const identity = place();
+    /* il pezzo con `tap` sotto il punto (x, y) della tela, da 0 a 1; se nessuno è centrato, quello a portata di dito.
+       shortcut: guarda le scatole dei pezzi, non chi ci sta davanti; passare a un buffer di selezione se servono pezzi coperti */
+    let seen = null;
+    const pick = (x, y) => {
+      if (!seen) return null;
+      const {eye, at, fov, aspect, list} = seen, m = look(eye, at), t = Math.tan(fov / 2), a = (x * 2 - 1) * t * aspect, b = (1 - y * 2) * t, ray = [0, 1, 2].map(i => m[i * 4] * a + m[i * 4 + 1] * b - m[i * 4 + 2]);
+      for (const slop of [0, .07]) {
+        let near = Infinity, found = null;
+        for (const node of list) if (node.tap) {
+          const w = node.world, [u, v, n, p] = [0, 4, 8, 12].map(c => [w[c], w[c + 1], w[c + 2]]), rows = [cross(v, n), cross(n, u), cross(u, v)], det = dot(u, rows[0]), from = sub(eye, p);
+          let enter = 0, leave = Infinity;
+          rows.forEach((row, i) => { const o = dot(from, row) / det, d = dot(ray, row) / det || 1e-9, q = (node.low[i] - slop - o) / d, r = (node.high[i] + slop - o) / d; enter = max(enter, min(q, r)); leave = min(leave, max(q, r)); });
+          if (enter < leave && enter < near) { near = enter; found = node; }
+        }
+        if (found) return found;
+      }
+      return null;
+    };
     const ortho = (view, half, near, far) => mul(new Float32Array([1 / half, 0, 0, 0, 0, 1 / half, 0, 0, 0, 0, -2 / (far - near), 0, 0, 0, -(far + near) / (far - near), 1]), view);
 
     /* camera: {eye, at, fov, reach}. plan: {flat, upright, step(i, n)} con l'avanzamento di ogni pezzo; target: trama su cui
-       disegnare al posto dello schermo, solo a linee; ink e hand: colore e tremolio delle linee; power: luci accese */
-    function render(root, {eye, at, fov, reach}, {plan = null, target = null, ink = [.13, .14, .16, 1], hand = 0, width: thick = 1.2, from = [-.58, .74, .66], power = 1} = {}) {
+       disegnare al posto dello schermo, solo a linee; ink e hand: colore e tremolio delle linee; wash: quanto è
+       colorato il disegno, meno negli schizzi di Vesper; power: luci accese */
+    function render(root, {eye, at, fov, reach}, {plan = null, target = null, ink = [.13, .14, .16, 1], hand = 0, width: thick = 1.2, from = [-.58, .74, .66], power = 1, wash = hand ? .5 : .66} = {}) {
       let list = [];
       const sun = unit(from);
       visit(root, identity, list);
+      if (!target) seen = {eye, at, fov, aspect: canvas.width / canvas.height, list};
       if (target) { list = list.filter(node => node.unit); list.forEach(node => { node.sweep = -99; }); }
       if (plan) {
         const waiting = new Set();
@@ -483,7 +502,7 @@ void main(){ float a = ink.a * smoothstep(-.02, .06, Y - sweep); if (a < .01) di
       const u = main.at;
       gl.useProgram(main.program);
       gl.uniformMatrix4fv(u.view, false, view); gl.uniformMatrix4fv(u.sunM, false, sunM); gl.uniformMatrix4fv(u.skyM, false, skyM);
-      gl.uniform3fv(u.eye, eye); gl.uniform3fv(u.sun, sun); gl.uniform1f(u.power, power);
+      gl.uniform3fv(u.eye, eye); gl.uniform3fv(u.sun, sun); gl.uniform1f(u.power, power); gl.uniform1f(u.wash, wash);
       gl.uniform2f(u.spread, .035 / reach, .5 / reach);
       gl.uniform1i(u.tex, 0); gl.uniform1i(u.sunMap, 1); gl.uniform1i(u.skyMap, 2);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sunMap.texture); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, skyMap.texture); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null);
@@ -529,7 +548,7 @@ void main(){ float a = ink.a * smoothstep(-.02, .06, Y - sweep); if (a < .01) di
       gl.bindFramebuffer(gl.FRAMEBUFFER, buffer); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
       return {texture, dirty: false, draw(root, camera, options) { render(root, camera, {...options, target: {buffer, width, height}}); gl.bindTexture(gl.TEXTURE_2D, texture); gl.generateMipmap(gl.TEXTURE_2D); }};
     };
-    return {part, seal, reset, screen, trace, render, slow, fine: !light};
+    return {part, seal, reset, screen, trace, render, pick, slow, fine: !light};
   }
   return {create, shapes: {lathe, cyl, pipe, ball, torus, box, prism, rounded, circle, gear, tube, ring, quad, moved}};
 })();

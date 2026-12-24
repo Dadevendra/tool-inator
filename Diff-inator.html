@@ -3,23 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <meta name="description" content="Confronta file e testi affiancati, individua le differenze riga per riga e genera un diff esportabile.">
 <title>Diff-inator</title>
+<script src="./assets/theme.js"></script>
 <link rel="stylesheet" href="./assets/surface.css">
 <link rel="stylesheet" href="./assets/tool.css">
 <script src="./assets/tool-navigation.js" defer></script>
 <script src="./assets/light.js" defer></script>
 <style>
+:root{--enamel:#235a3f}
 .hidden{display:none!important}
 .toolbar,.results-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .spacer{flex:1}
 .statusbar{display:flex;flex-wrap:wrap;gap:6px 24px;color:var(--soft);font-size:15px}
-.statusbar strong{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-.statusbar .added,.statusbar .added strong{color:var(--good)}
-.statusbar .removed,.statusbar .removed strong{color:var(--bad)}
-.statusbar .changed,.statusbar .changed strong{color:var(--warn)}
-.editors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+/* i contatori del comparatore */
+.statusbar span{display:flex;align-items:center;gap:8px}
+.statusbar strong{min-width:34px;padding:3px 9px;border-radius:7px;background:var(--slate);color:#fff;font-weight:600;font-variant-numeric:tabular-nums;text-align:center}
+.statusbar .added{color:var(--good)}
+.statusbar .added strong{color:#8fd8a4}
+.statusbar .removed{color:var(--bad)}
+.statusbar .removed strong{color:#f3a08c}
+.statusbar .changed{color:var(--warn)}
+.statusbar .changed strong{color:#f2c14e}
+/* il comparatore: due fogli affiancati */
+.editors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.editors textarea{border-color:#0000;border-radius:8px;background:var(--paper);box-shadow:0 1px 2px light-dark(#3b332b59,#0000008e),0 8px 20px light-dark(#3b332b2e,#00000049)}
 .editor{min-width:0}
 .editor-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .editor-head b{font-size:16px;font-weight:600;white-space:nowrap}
@@ -28,23 +37,26 @@
 .options{display:flex;flex-wrap:wrap;gap:14px 26px}
 .results{margin-top:32px}
 .results-head span{font-size:15px}
-.diff-viewport{max-height:70vh;border-radius:18px;background:#fbfaf7;box-shadow:var(--key);overflow:auto;overscroll-behavior:contain}
+.diff-viewport{max-height:70vh;border-radius:18px;background:var(--paper);box-shadow:var(--key);overflow:auto;overscroll-behavior:contain}
 .diff-grid{min-width:620px;font:14px/1.6 var(--mono)}
 .diff-row{display:grid;grid-template-columns:52px 1fr 52px 1fr;min-height:28px}
-.ln{padding:3px 9px;color:#5f5c58;text-align:right;user-select:none}
+.ln{padding:3px 9px;color:light-dark(#5f5c58,#a9a7a3);text-align:right;user-select:none}
 .code{min-width:0;padding:3px 12px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;overflow:hidden}
 .gutter-right{border-left:1px solid var(--line)}
-.delete :is(.ln-left,.left-code),.change :is(.ln-left,.left-code){background:#f6dcd6}
-.insert :is(.ln-right,.right-code),.change :is(.ln-right,.right-code){background:#d8ead8}
+.delete :is(.ln-left,.left-code),.change :is(.ln-left,.left-code){background:light-dark(#f6dcd6,#4a2823)}
+.insert :is(.ln-right,.right-code),.change :is(.ln-right,.right-code){background:light-dark(#d8ead8,#213d2b)}
 .delete .ln-left,.change .ln-left{color:var(--bad)}
 .insert .ln-right,.change .ln-right{color:var(--good)}
-.inline-del{border-radius:3px;background:#e9a99e;text-decoration:line-through;text-decoration-color:var(--bad)}
-.inline-add{border-radius:3px;background:#9ccda3}
-.blank{background:#efede8}
+.inline-del{border-radius:3px;background:light-dark(#e9a99e,#85403499);text-decoration:line-through;text-decoration-color:var(--bad)}
+.inline-add{border-radius:3px;background:light-dark(#9ccda3,#34754a)}
+.blank{background:light-dark(#efede8,#232325)}
 .chunk-start{border-top:1px solid var(--line)}
-.active{outline:2px solid var(--blue);outline-offset:-2px}
+/* la riga di lettura del comparatore */
+.active{position:relative}
+.active::after{content:"";position:absolute;inset:-1px 0;border:solid var(--accent);border-width:2px 0;pointer-events:none}
 .empty{padding:36px 24px;color:var(--soft);font-size:16px;text-align:center}
-@media(max-width:760px){.editors{grid-template-columns:minmax(0,1fr)}.editor textarea{height:180px}.spacer{display:none}}
+@media(max-width:380px){.editor-head{flex-wrap:wrap}.editors .filename{order:1;flex-basis:100%}.file-button{margin-left:auto}}
+@media(max-width:760px){.editors{grid-template-columns:minmax(0,1fr);gap:24px}.editor textarea{height:180px}.spacer{display:none}}
 </style>
 </head>
 <body>

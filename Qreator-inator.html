@@ -3,14 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <meta name="description" content="Crea QR code personalizzati per link, testi, Wi-Fi, email, telefono e WhatsApp.">
 <title>Qreator-inator</title>
+<script src="./assets/theme.js"></script>
 <link rel="stylesheet" href="./assets/surface.css">
 <link rel="stylesheet" href="./assets/tool.css">
 <script src="./assets/tool-navigation.js" defer></script>
 <script src="./assets/light.js" defer></script>
 <style>
+:root{--accent:light-dark(#744c00,#f0c060);--enamel:#e5a21c;--on:#231a05}
 .layout{grid-template-columns:minmax(0,1fr) 420px}
 .controls{display:grid;gap:28px;min-width:0}
 .preview{position:sticky;top:20px}
@@ -19,15 +21,24 @@
 .sublabel{margin-bottom:10px}
 .chips,.presets{display:flex;flex-wrap:wrap;gap:12px}
 .chip{padding:8px 14px}
-.preset{width:46px;height:46px;padding:0;border:4px solid #f8f7f4;border-radius:50%}
-.preset[aria-pressed=true]{outline:2px solid var(--blue);outline-offset:2px;box-shadow:var(--key)}
+/* i pennini del plotter, in fila nella loro sede */
+.presets{flex-wrap:nowrap;gap:4px;width:fit-content;max-width:100%;padding:6px;border-radius:20px;box-shadow:var(--field)}
+.preset{width:48px;min-width:0;height:64px;padding:0;background:none;box-shadow:none}
+.preset::before{content:"";display:block;width:12px;height:44px;margin:auto;border-radius:6px 6px 8px 8px/6px 6px 16px 16px;background:var(--c)}
+.preset[aria-pressed=true]{background:var(--ivory);box-shadow:var(--key)}
 .colors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .color{display:grid;gap:6px;font-size:15px}
 .color input{width:100%}
 .color input:disabled{opacity:.35;cursor:not-allowed}
-.qrbox{position:relative;width:100%;max-width:364px;margin:0 auto;aspect-ratio:1;border-radius:20px;overflow:hidden;background:#fff;box-shadow:var(--key)}
+/* il foglio del plotter, con i crocini di registro agli angoli */
+#stage p{display:flex;gap:10px}
+#stage p::before{content:"";flex:none;width:8px;height:8px;margin-top:7px;border-radius:50%;background:light-dark(#2f8a57,#4fc083)}
+#stage .note::before{background:light-dark(#c8321f,#ff6a52)}
+#stage .note:not([hidden])~#meta::before{background:#8d8781}
+.qrbox{position:relative;width:calc(100% - 40px);max-width:330px;margin:20px auto;aspect-ratio:1;background:#fff;box-shadow:0 1px 2px light-dark(#3b332b59,#0000008e),0 10px 24px light-dark(#3b332b33,#00000051)}
+.qrbox::after{--l:linear-gradient(light-dark(#5f5c58,#a3a19d),light-dark(#5f5c58,#a3a19d));--v:1px 12px no-repeat;--o:12px 1px no-repeat;--z:calc(100% - 20px);content:"";position:absolute;inset:-20px;background:var(--l) 20px 0/var(--v),var(--l) var(--z) 0/var(--v),var(--l) 20px 100%/var(--v),var(--l) var(--z) 100%/var(--v),var(--l) 0 20px/var(--o),var(--l) 100% 20px/var(--o),var(--l) 0 var(--z)/var(--o),var(--l) 100% var(--z)/var(--o);pointer-events:none}
 .qrbox canvas{display:block;width:100%!important;height:100%!important}
-.hint{position:absolute;inset:0;display:none;place-items:center;padding:24px;background:#fffd;color:var(--ink);font-weight:600;text-align:center}
+.hint{position:absolute;inset:0;display:none;place-items:center;padding:24px;background:#fffd;color:#232427;font-weight:600;text-align:center}
 .is-empty .hint{display:grid}
 .panel .note{color:var(--warn);font-weight:500}
 .dl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
@@ -336,7 +347,7 @@
     var b = document.createElement('button');
     b.className = 'preset'; b.type = 'button'; b.title = p.n; b.setAttribute('aria-label', 'Combinazione ' + p.n);
     b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
-    b.style.background = 'linear-gradient(135deg,' + p.a + ',' + p.b + ')';
+    b.style.setProperty('--c', 'linear-gradient(' + p.a + ',' + p.b + ')');
     b.addEventListener('click', function () {
       st.c1 = p.a; st.c2 = p.b; st.bg = p.bg; st.grad = p.g; syncColors();
       Array.prototype.forEach.call(pbox.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
