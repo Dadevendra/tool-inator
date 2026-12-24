@@ -772,7 +772,56 @@ window.LabMachines = (() => {
     };
   }
 
-  const known = {Spelling: spelling, Crono: crono, Convert: convert, Qreator: qreator, Subnet: subnet, Diff: diff, Passw: passw, Layer: layer, Valut: valut, Planim: planim, FileTrasf: filetrasf, FabricIP: fabricip, Balilla: balilla};
+  /* ================= Cert: torchio a bilanciere che imprime il sigillo ================= */
+  function cert(k) {
+    const root = k.part(), WINE = enamel('#7b2340'), pitch = .44, drop = .55, desk = .56;
+    k.part(root, {}, [[box(2.9, .12, 2.1, .03), WALNUT, [0, .16, 0]], [box(2.6, .3, 1.84, .05, 3), WINE, [0, .37, 0]], [box(2.42, .02, 1.66, .008), OLDBRASS, [0, .525, 0]], [cyl(.44, .025), STEEL, [0, .528, 0]], ...feet(1.25, .85)]);
+    const plate = badge(k, root, 'Cert-inator', [0, .37, .932], [0, 0, 0], .9);
+    /* incastellatura: due spalle e una traversa con la chiocciola d'ottone */
+    [-1, 1].forEach(d => k.part(root, {p: [d * .98, .52, 0], ex: [d * 1.1, 0, 0]}, [[prism(rounded([[-.23, 0], [.23, 0], [.15, 1.5], [-.15, 1.5]], .07), .56, .015), WINE], [box(.56, .07, .68, .02), WINE, [0, .035, 0]], ...[-.24, .24].flatMap(z => [-.2, .2].map(x => [cyl(.035, .05, .008, 6), CHROME, [x, .07, z]]))]));
+    k.part(root, {p: [0, 1.98, 0], ex: [0, .8, 0]}, [[prism(rounded([[-1.2, 0], [1.2, 0], [1.14, .2], [.42, .5], [-.42, .5], [-1.14, .2]], .1), .62, .018), WINE], [lathe([[.16, .48], [.3, .48], [.3, .53], [.25, .56], [.25, .64], [.16, .66]], 48), BRASS], [lathe([[.2, .02], [.26, .02], [.26, -.07], [.2, -.09]], 40), BRASS]]);
+    /* vite a tre principi: un giro e un quarto bastano a scendere fino al foglio */
+    const screw = k.part(root, {p: [0, 0, 0], ex: [0, 1.7, 0]}, [[cyl(.105, 1.62, .01), STEEL, [0, 1.6, 0]], ...span(3, i => [tube(span(41, j => { const a = i / 3 * TAU + j / 40 * 1.5 / pitch * TAU; return [.11 * cos(a), 1.65 + j / 40 * 1.5, -.11 * sin(a)]; }), .026, {seg: 6, steps: 2}), STEEL])]);
+    k.part(screw, {ex: [0, .7, 0]}, [[lathe([[0, 3.12], [.2, 3.12], [.22, 3.16], [.22, 3.3], [.16, 3.36], [.07, 3.38], [.05, 3.44], [0, 3.46]], 40), BRASS], [cyl(.06, 2.6, .01), CHROME, [-1.3, 3.23, 0], SIDE], ...[-1, 1].flatMap(d => [[ball(.25, 36), WINE, [d * 1.42, 3.23, 0]], [torus(.1, .025, 28), BRASS, [d * 1.19, 3.23, 0], SIDE]]), [cyl(.028, .3), CHROME, [1.42, 2.74, 0]], [lathe([[0, 0], [.05, .01], [.075, .12], [.06, .3], [.035, .34], [0, .35]], 24), WALNUT, [1.42, 2.5, 0]]]);
+    const ram = k.part(root, {p: [0, 0, 0], ex: [0, .1, 1.5]}, [[cyl(.17, .56, .02), STEEL, [0, 1.36, 0]], [torus(.17, .03, 36), BRASS, [0, 1.42, 0]], [lathe([[0, desk + drop], [.27, desk + drop], [.29, desk + drop + .02], [.29, desk + drop + .1], [.2, desk + drop + .2], [.16, desk + drop + .28], [0, desk + drop + .28]], 48), BRASS]]);
+    /* i fogli: uno esce con il sigillo mentre quello nuovo entra sotto la pressa */
+    const names = ['www.example.it', 'vpn.example.it', 'posta.example.it', '*.example.it'], out = .47, under = -.29;
+    const sheets = span(2, i => {
+      const state = {name: names[i], sealed: !i};
+      const tex = k.screen(832, 672, (g, W, H) => {
+        fill(g, '#f8f4e8', 0, 0, W, H); g.strokeStyle = '#7b2340'; g.lineWidth = 7; g.strokeRect(30, 30, W - 60, H - 60); g.lineWidth = 2; g.strokeRect(44, 44, W - 88, H - 88);
+        type(g, 'CERTIFICATO', W / 2, 132, 74, {weight: 600, stretch: 'expanded', width: 620}); type(g, state.name, W / 2, 226, 52, {weight: 500, color: '#7b2340'});
+        [[150, 532], [230, 372]].forEach(([x, w], n) => fill(g, '#cfc8b6', x, 286 + n * 30, w, 7, 3));
+        if (!state.sealed) return;
+        const x = W / 2, y = 486, circle = (r, width, color) => { g.strokeStyle = color; g.lineWidth = width; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); };
+        g.fillStyle = '#7b2340'; g.beginPath(); span(72, i => g.lineTo(x + (i % 2 ? 132 : 124) * cos(i / 72 * TAU), y + (i % 2 ? 132 : 124) * sin(i / 72 * TAU))); g.fill();
+        circle(104, 5, '#d79aac'); g.setLineDash([3, 11]); circle(90, 10, '#d79aac'); g.setLineDash([]);
+        g.strokeStyle = '#f8f4e8'; g.lineCap = g.lineJoin = 'round'; g.lineWidth = 22; g.beginPath(); g.moveTo(x - 44, y + 2); g.lineTo(x - 13, y + 34); g.lineTo(x + 46, y - 34); g.stroke();
+      });
+      return {state, tex, node: k.part(root, {p: [0, desk, i ? under : out], ex: [0, .5, 1], tex}, [[box(1.3, .008, 1.05, .002), PAPER], [quad(1.3, 1.05), {kind: 1, rough: .8}, [0, .006, 0], FLAT]])};
+    });
+    let begun = -9, clock = 0, next = 5, count = 1, fresh = 1, hit = true;
+    const strike = () => {
+      if (clock - begun < 2.4) return;
+      const sheet = sheets[fresh]; sheet.state.name = names[count % names.length]; sheet.state.sealed = false; sheet.tex.redraw(); begun = clock; next = clock + 8; hit = false;
+    };
+    return {
+      view: {turn: .34, tilt: .3, at: [0, 1.74, .1], span: 5}, root, hint: 'Clicca per imprimere un sigillo', poke: strike, paint() { plate.redraw(); sheets.forEach(s => s.tex.redraw()); },
+      tick(t, dt) {
+        clock = t;
+        if (dt && t > next) strike();
+        const since = t - begun, fall = clamp((since - .55) / .42), low = since < 1.05 ? fall * fall : 1 - ease((since - 1.05) / .9);
+        if (!hit && since > .97) { hit = true; const sheet = sheets[fresh]; sheet.state.sealed = true; sheet.tex.redraw(); fresh = 1 - fresh; count++; }
+        ram.p[1] = screw.p[1] = -drop * low; screw.r = [0, drop * low / pitch * TAU, 0];
+        /* fino al colpo `fresh` è il foglio che entra, dopo è quello che aspetta il suo turno, nascosto */
+        const enter = sheets[hit ? 1 - fresh : fresh].node, leave = sheets[hit ? fresh : 1 - fresh].node, gone = clamp(since / .4);
+        enter.p[2] = since < 1.5 ? under - .5 * (1 - ease(since / .5)) : under + (out - under) * ease((since - 1.5) / .8); enter.s = ease(since / .3);
+        leave.p[2] = out + .7 * gone * gone; leave.s = 1 - ease(gone);
+      }
+    };
+  }
+
+  const known = {Spelling: spelling, Crono: crono, Convert: convert, Qreator: qreator, Subnet: subnet, Diff: diff, Passw: passw, Layer: layer, Valut: valut, Planim: planim, FileTrasf: filetrasf, FabricIP: fabricip, Balilla: balilla, Cert: cert};
   const view = {turn: .32, tilt: .13, at: [0, 1.86, 0], span: 4.79};
   return {build: (k, name) => ({view, ...(known[name.replace(/-inator$/, '')] || prototype)(k, name)})};
 })();

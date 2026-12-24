@@ -4,6 +4,7 @@
 
 ### Added
 
+- Cert-inator: legge, verifica, crea e converte certificati digitali, chiavi, CSR, CRL e risposte OCSP nel browser, senza inviare niente. Comprende una CA completa per la rete interna, il rinnovo che conserva le estensioni e i file PFX per Windows. I test confrontano il motore con OpenSSL e gli fanno aprire i file scaricati dalla pagina.
 - Valut-inator: converte valute di oggi e del passato, lira compresa, e riporta un importo da un anno all'altro con l'inflazione del Paese (#38). Cambi del giorno, o quelli salvati se manca la connessione; `tools/update_currency_data.py` aggiorna i dati una volta l'anno.
 - Guida per i nuovi strumenti (`docs/NUOVO_STRUMENTO.md`): pagina di partenza, macchina 3D, disegno, scheda, regole dell'interfaccia. `tests/test_tool_style.py` controlla in ogni PR che pagina, macchina, disegno e scheda ci siano e seguano lo stile comune.
 - `tools/draw_machine.py` crea il disegno CAD di una macchina dal suo modello 3D.

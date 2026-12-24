@@ -24,6 +24,8 @@ jobs:
           node-version: '24'
       - name: Test public intake and triage
         run: node --test server/request-inator/test/*.test.js
+      - name: Test Cert-inator against OpenSSL
+        run: node --test tests/*.test.js
       - name: Validate public JavaScript syntax
         run: find assets -name '*.js' -print0 | xargs -0 -r -n 1 node --check
       - name: Set up Python
