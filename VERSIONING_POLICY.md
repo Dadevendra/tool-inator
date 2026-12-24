@@ -2,9 +2,8 @@
 
 ## Stato corrente
 
-Il progetto non espone una versione applicativa e, al momento dell'adozione della
-baseline, non risultano tag o release pubblicate. **0.1.0 indica la baseline
-InitRepo adottata, non la versione del prodotto.**
+Il progetto non ha ancora una versione, un tag o una release. **0.1.0 indica la
+baseline InitRepo adottata, non la versione del prodotto.**
 
 ## Schema
 
@@ -21,8 +20,8 @@ La prima versione sarà decisa da Davide in base al prodotto effettivamente
 distribuito. Non riservare numeri nelle PR concorrenti e non riutilizzare versioni
 o tag già pubblicati.
 
-Modifiche solo documentali o di configurazione, incluso questo bootstrap, non
-richiedono automaticamente un incremento della versione applicativa.
+Le modifiche solo documentali o di configurazione non richiedono automaticamente un
+incremento della versione.
 
 ## Autorità e gate
 
@@ -44,15 +43,11 @@ include `releases/notes/<versione>.md` nel proprio commit; il pacchetto legge da
 quel commit manifest, note e file applicativi. `release.json` ne registra la SHA.
 Davide crea il tag su quella SHA, non sul branch `main` eventualmente avanzato.
 
-Il workflow `release.yml` esegue i test del packaging e, su avvio manuale, prepara
-artefatti con permessi `contents: read`. Non crea tag né pubblica GitHub Releases.
-Il successo dei test del packaging non certifica le funzioni degli strumenti.
+Il workflow `release.yml` esegue i test e, su avvio manuale, prepara artefatti con permessi
+`contents: read`: non crea tag né pubblica GitHub Releases, e il suo successo non certifica le
+funzioni degli strumenti. Il merge su `main` pubblica invece il sito su Pages: il proprietario
+considera questo effetto prima dell'integrazione.
 
-Il sito ha già un workflow di pubblicazione dei file statici su Pages, attivato da push su
-`main` o avvio manuale. Il merge su `main` può quindi avviare la pubblicazione del
-sito: il proprietario deve considerare questo effetto prima dell'integrazione.
-Questo bootstrap non modifica il trigger e non avvia il workflow.
-
-I pacchetti includono `SHA256SUMS`, verificabile con `tools/build_release.py verify`.
-Non è presente una procedura di firma dei rilasci: i checksum controllano
-l'integrità e la coerenza, non l'autenticità del produttore.
+I pacchetti includono `SHA256SUMS`, verificabile con `tools/build_release.py verify`. Non è
+presente una firma dei rilasci: i checksum controllano l'integrità, non l'autenticità del
+produttore.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Rimuove lo sfondo, isola il soggetto in primo piano e scompone foto e grafiche in livelli separati, esportabili in PNG, ZIP e PSD. Le immagini restano nel browser.">
+<meta name="description" content="Toglie lo sfondo a un'immagine e la scompone in livelli.">
 <title>Layer-inator</title>
 <script src="./assets/theme.js"></script>
 <link rel="stylesheet" href="./assets/surface.css">
@@ -60,6 +60,11 @@
 @media(max-width:1000px){.work{grid-template-columns:minmax(0,1fr)}.scene{height:460px}}
 @media(max-width:600px){.scene{height:380px}.grow{display:none}}
 </style>
+<template id="scheda">
+  <p>Fa passare un’immagine attraverso una fila di lastre: toglie lo sfondo, isola il soggetto e divide il resto in livelli, dal più vicino al più lontano.</p>
+  <ul><li>Foto, oppure grafiche e loghi divisi per colore</li><li>Un pennello per correggere il soggetto e una vista esplosa dei livelli</li><li>Si salva in PNG, ZIP o PSD, e l’immagine resta sul tuo dispositivo</li></ul>
+  <p class="use">Quando serve: foto di prodotto, grafiche, fotomontaggi.</p>
+</template>
 </head>
 <body>
 <div class="lamp" aria-hidden="true"></div>

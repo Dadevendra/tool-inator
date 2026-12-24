@@ -254,8 +254,13 @@ def main():
             expect(page.locator('#requests [data-request-form]')).to_be_visible()
             expect(page.get_by_role('button', name='Invia richiesta')).to_be_disabled()
             expect(page.locator('.request-form [role=status]')).to_contain_text('Invio in attivazione')
-            for file in ['Crono-inator.html', 'Spelling-inator.html', 'Request-inator.html', 'Convert-inator.html']:
+            # Every page of the collection, future tools included, still at 320 px.
+            for file in sorted(path.name for path in ROOT.glob('*-inator.html')):
                 page.goto(f'{base}/{file}')
+                assert_width(page)
+                expect(page.get_by_role('button', name='Modalità scura')).to_be_visible()
+                if file != 'Request-inator.html':
+                    assert page.locator('.mark img').evaluate('image => image.decode().then(() => [image.naturalWidth, image.naturalHeight])') == [560, 500], file
                 expect(page.locator('[data-lab-home]')).to_be_visible()
                 page.locator('[data-lab-home]').click()
                 expect(page).to_have_url(__import__('re').compile(r'/index\.html#(tools|requests)$'))

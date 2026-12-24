@@ -17,63 +17,47 @@ Questa adozione non modifica lo standard comune.
 
 | Area | Applicazione nel progetto |
 | --- | --- |
-| Scopo, stato, avvio e limiti | `README.md` e `docs/DEVELOPMENT.md`. |
+| Scopo, avvio e limiti | `README.md` e `docs/DEVELOPMENT.md`. |
 | Autorità e limiti AI | `AGENTS.md`, importato da `CLAUDE.md`. |
 | Collaborazione umana, branch, commit, PR e review | `CONTRIBUTING.md`. |
 | Handoff ed evidenze del candidato | `.github/pull_request_template.md` e `AGENTS.md`. |
 | Issue e triage | `.github/ISSUE_TEMPLATE/` e `docs/issue-triage.md`. |
-| Architettura e stato del progetto | `docs/ARCHITECTURE.md` e `docs/ROADMAP.md`. |
+| Architettura e attività aperte | `docs/ARCHITECTURE.md` e `docs/ROADMAP.md`. |
 | Sicurezza e dati | `SECURITY.md` e `.gitignore`. |
 | Modifiche e future release | `CHANGELOG.md`, `VERSIONING_POLICY.md` e `releases/README.md`; nessuna versione applicativa assegnata. |
 | Revisione dei file | `.github/CODEOWNERS` indica Davide; da solo non impone un gate. |
 | Protezioni GitHub | Richiedono configurazione/verifica del proprietario; non sono applicate da questi file. |
-| Test e CI | Casi applicativi manuali; test del packaging e workflow dedicato. Workflow Pages preesistente conservato. |
+| Test e CI | Packaging, catalogo, stile, servizio richieste e prove nel browser automatici; calcoli verificati a mano. |
 
 ## Specializzazioni ed eccezioni
 
 ### E1 — Integrazione riservata al proprietario umano
 
-La richiesta specifica del progetto riserva il merge a Davide (`Dadevendra`),
-in deroga alla baseline che lo assegna a un assistente. Tutti gli assistenti
-terminano con l'handoff: niente merge, auto-merge o push diretto su `main`.
-Questa regola vale fino a un cambiamento esplicito della policy del progetto.
+Il merge è riservato a Davide (`Dadevendra`), in deroga alla baseline che lo assegna a un
+assistente: le regole sono in `AGENTS.md`. Vale fino a un cambiamento esplicito della policy.
 
 ### E2 — Entry point statico in radice
 
-Ogni strumento rimane un singolo HTML apribile localmente e la homepage esistente
-rimane in `index.html`. Si conserva la struttura invece di introdurre `src/` o
-framework. Il workflow Jekyll di pubblicazione già presente viene conservato. Test,
-script e asset avranno directory dedicate quando esisterà contenuto reale.
+Ogni strumento è un HTML in radice, apribile localmente insieme ad `assets/`, e la homepage è
+`index.html`. Si conserva questa struttura invece di introdurre `src/` o framework.
 
 ### E3 — Qualità proporzionata al contenuto
 
-Il bootstrap iniziale riguardava documentazione e governance, senza nuovi job di
-CI. La successiva struttura di release introduce un generatore reale e test
-dedicati al packaging, eseguiti dal workflow `release.yml`. Non introduce una
-suite funzionale degli strumenti. Il workflow Pages esistente viene descritto
-senza dichiararlo equivalente a test applicativi. I required checks richiedono
-verifica e configurazione del proprietario.
+I test automatici coprono packaging, catalogo, stile degli strumenti, servizio richieste e
+navigazione nel browser; non sono una suite completa dei calcoli. Il workflow Pages non è un
+test applicativo. I required checks sono configurati dal proprietario.
 
 ### E4 — Versione del prodotto non assegnata
 
-Non risultano tag/release al momento della verifica. Si introduce una policy per
-future release e un changelog `Unreleased`; la versione della baseline non viene
-riutilizzata come versione del prodotto. La licenza è una decisione del proprietario.
+Esiste una policy per le future release e un changelog `Unreleased`; la versione della baseline
+non è la versione del prodotto.
 
 ### E5 — Regole indipendenti dal catalogo e dall'assistente
 
-Le policy non enumerano strumenti applicativi né prodotti AI. Il catalogo è
-ricavato dal commit candidato: HTML in radice conformi al suffisso previsto e
-asset nelle directory pubbliche del manifest. Aggiunte, rinomine e rimozioni
-non richiedono elenchi nelle regole o nei workflow. La coda considera dipendenze,
-impatto, priorità e anzianità, senza preferenze per il prodotto AI usato.
+Regole, manifest e workflow non enumerano strumenti né prodotti AI: il catalogo è ricavato dal
+commit candidato e la coda non dà precedenza al prodotto usato.
 
-## Verifiche e adozione finale
+## Che cosa resta aperto
 
-La presenza di questi file non implica che siano già integrati su `main`, che una
-PR sia stata pubblicata o che i ruleset siano attivi. L'handoff deve riportare la
-HEAD SHA e gli esiti reali; l'integrazione finale resta al proprietario.
-
-Restano da verificare/configurare con Davide: gate tecnico di merge, run e gate CI,
-canale privato di sicurezza e licenza. Non vengono creati segreti, deploy, firme,
-release o directory vuote per dichiarare completa una checklist.
+I file di questa repository non attivano ruleset, permessi o release. Le decisioni ancora da
+prendere con Davide sono nella [roadmap](ROADMAP.md).

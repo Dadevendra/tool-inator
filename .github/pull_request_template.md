@@ -27,9 +27,9 @@
 - Verifica di main e delle PR sovrapposte:
 - Check dell'esatto candidato: esito / non eseguiti con motivazione
 - Impatto sul workflow esistente di pubblicazione GitHub Pages:
-- Link di anteprima della PR e delle pagine modificate
-  (`/pr-preview/pr-<numero>/…`), oppure motivo per cui non sono disponibili:
-- Anteprima verificata su `/pr-preview/pr-<numero>/` (sì/no, cosa):
+- Link di anteprima della PR e delle pagine modificate (`/pr-preview/pr-<numero>/…`),
+  oppure motivo per cui non sono disponibili:
+- Che cosa è stato controllato nell'anteprima, e su quale HEAD SHA:
 
 ## Handoff
 
