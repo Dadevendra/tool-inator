@@ -27,7 +27,7 @@
     const entry = {mount() {
       if (widget !== null || (details && !details.open) || !window.turnstile) return;
       widget = window.turnstile.render(form.querySelector('.request-captcha'), {
-        sitekey: config.turnstileSiteKey, action: 'request-inator', size: 'compact',
+        sitekey: config.turnstileSiteKey, action: 'request-inator', size: 'compact', theme: window.labTheme.dark() ? 'dark' : 'light',
         callback(value) { token = value; },
         'expired-callback'() { token = ''; },
         'error-callback'() { token = ''; status.textContent = 'Controllo anti-abuso non disponibile. Riprova tra poco.'; }

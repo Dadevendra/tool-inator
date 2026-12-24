@@ -104,11 +104,12 @@ packaging descritti sotto.
   del QR e il logo vengono elaborati nella pagina, senza backend applicativo.
 - I giorni di calendario e le ore effettivamente trascorse hanno significati
   diversi durante i cambi di ora legale: questa distinzione è presente nel codice.
-- Ogni strumento collega `assets/surface.css` e `assets/tool.css` e tiene nel proprio
-  `<style>` solo ciò che gli è proprio: lo smalto della sua macchina (`--accent`, leggibile come
-  testo, e se serve `--enamel` e `--on`) e i comandi fatti come i suoi pezzi. I pezzi sono i comandi stessi, non
+- Ogni strumento collega `assets/theme.js` (senza `defer`, prima degli stili), `assets/surface.css` e `assets/tool.css` e tiene nel proprio
+  `<style>` solo ciò che gli è proprio: lo smalto della sua macchina (`--enamel`; `--accent` e `--on`
+  solo se lo smalto è troppo chiaro per il testo) e i comandi fatti come i suoi pezzi. I pezzi sono i comandi stessi, non
   ornamenti accanto, e sono sobri: superficie chiara (`--ivory`), grafite per le letture (`--slate`),
-  linee sottili; niente smalti pieni, metalli sfumati o cornici spesse. Un riquadro vuoto non deve sembrare un campo. Niente font o temi.
+  linee sottili; niente smalti pieni, metalli sfumati o cornici spesse. Un riquadro vuoto non deve sembrare un campo. Niente font propri.
+  I colori propri si scrivono con `light-dark()` o con le variabili comuni e si guardano in entrambe le modalità.
   Un nuovo strumento parte dall'intestazione, dai pannelli e dagli script di uno esistente.
 - Dentro la homepage il frame è alto quanto la pagina: finestre e avvisi vanno posizionati
   con `--view-top` e `--view-height`, misurati da `assets/tool-navigation.js`.

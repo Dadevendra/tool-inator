@@ -88,12 +88,12 @@
     if (!kit) return;
     kit.reset();
     const {quad, box} = window.LabEngine.shapes, machine = window.LabMachines.build(kit, name), {view} = machine;
-    const scene = kit.part(), wide = view.span, tall = wide / shape, size = kit.fine ? 2048 : 1024, ink = vesper ? [.17, .25, .39, 1] : [.13, .14, .16, 1];
+    const scene = kit.part(), dark = window.labTheme.dark(), wide = view.span, tall = wide / shape, size = kit.fine ? 2048 : 1024, ink = vesper ? [.17, .25, .39, 1] : [.13, .14, .16, 1];
     scene.kids.push(machine.root);
     const floor = kit.part(scene, {fixed: true}, [[quad(16, 16), {floor: true}, [0, .004, 0], [-Math.PI / 2, 0, 0]]]);
     const upright = {p: view.at, r: [-view.tilt, view.turn, 0]}, lying = {p: [0, 0, vesper ? .1 : .45], r: [-Math.PI / 2, vesper ? -.1 : .05, 0]}, flat = {p: [], r: []};
     const print = kit.screen(size, Math.round(size / shape), (g, w, h) => paper(g, w, h, name, machine.notes)), [drawing, faded] = [0, 1].map(() => kit.trace(size, Math.round(size / shape)));
-    const leaf = kit.part(scene, {fixed: true}, [[box(wide, tall, .02, .004, 1), {c: vesper ? '#fbfaf5' : '#f8f9f9', rough: .92}]]);
+    const leaf = kit.part(scene, {fixed: true}, [[box(wide, tall, .02, .004, 1), {c: vesper ? dark ? '#898884' : '#fbfaf5' : dark ? '#a8a7a2' : '#f8f9f9', rough: .92}]]);
     const leaves = (vesper ? [faded, drawing, print] : [print, faded, drawing]).map((tex, i) => kit.part(leaf, {fixed: true, tex}, [[quad(wide, tall), {decal: true, kind: 1, rough: .92}, [0, 0, .011 + i * .002]]]));
     const tint = leaves.find(item => item.tex === drawing);
     kit.seal(); print.redraw(); machine.paint(); machine.tick(0, 0);

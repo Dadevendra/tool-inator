@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <meta name="description" content="Rimuove lo sfondo, isola il soggetto in primo piano e scompone foto e grafiche in livelli separati, esportabili in PNG, ZIP e PSD. Le immagini restano nel browser.">
 <title>Layer-inator</title>
+<script src="./assets/theme.js"></script>
 <link rel="stylesheet" href="./assets/surface.css">
 <link rel="stylesheet" href="./assets/tool.css">
 <script src="./assets/tool-navigation.js" defer></script>
 <script src="./assets/light.js" defer></script>
 <style>
-:root{--accent:#6b3a70}
-:root{--check:repeating-conic-gradient(#e0ddd8 0 25%,#f8f7f4 0 50%) 0 0/20px 20px}
+:root{--enamel:#6b3a70}
+:root{--check:repeating-conic-gradient(light-dark(#e0ddd8,#2a2a2c) 0 25%,light-dark(#f8f7f4,#39393c) 0 50%) 0 0/20px 20px}
 /* i telaietti delle diapositive: bordo chiaro, finestra incisa */
 .drop,.stage{position:relative;border:14px solid var(--ivory);border-radius:20px;box-shadow:var(--key)}
 .drop{padding:64px 20px;text-align:center}
@@ -27,10 +28,10 @@
 .stage{display:grid;place-items:center;min-height:280px;background:var(--check);overflow:hidden}
 .view{display:block;max-width:100%;max-height:640px}
 .brush{touch-action:none;cursor:crosshair}
-.scene{display:grid;place-items:center;width:100%;height:600px;background:#dcd8d3;perspective:1800px;touch-action:pan-y;cursor:grab;overflow:hidden}
+.scene{display:grid;place-items:center;width:100%;height:600px;background:light-dark(#dcd8d3,#232325);perspective:1800px;touch-action:pan-y;cursor:grab;overflow:hidden}
 .pile{position:relative;transform-style:preserve-3d}
 /* ogni livello è una diapositiva */
-.sheet{position:absolute;inset:0;outline:7px solid var(--ivory);box-shadow:0 0 0 8px #3b332b4d;background:#ffffff40}
+.sheet{position:absolute;inset:0;outline:7px solid light-dark(#f8f7f4,#cbc8c2);box-shadow:0 0 0 8px light-dark(#3b332b4d,#0000007b);background:light-dark(#ffffff40,#ffffff1a)}
 .sheet canvas{display:block;width:100%;height:100%}
 .sheet span{position:absolute;bottom:100%;left:0;padding-bottom:10px;color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap}
 .status{min-height:22px;color:var(--soft);font-size:15px}
@@ -43,7 +44,7 @@
 .inline input[type=range]{width:130px}
 .side .panel{padding:24px}
 /* le aste graduate del banco ottico */
-#explodedTools input{height:40px;background:repeating-linear-gradient(90deg,#6f6a64 0 1px,#0000 1px 9px) 0 100%/100% 6px no-repeat}
+#explodedTools input{height:40px;background:repeating-linear-gradient(90deg,light-dark(#6f6a64,#a3a19d) 0 1px,#0000 1px 9px) 0 100%/100% 6px no-repeat}
 .side select,.layer input[type=text]{padding-block:10px;border-radius:14px}
 .options{display:grid;gap:18px}
 .layers{display:grid;margin:0;padding:0;list-style:none}

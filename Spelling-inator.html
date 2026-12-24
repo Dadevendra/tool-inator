@@ -3,24 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <title>Spelling-inator</title>
+<script src="./assets/theme.js"></script>
 <link rel="stylesheet" href="./assets/surface.css">
 <link rel="stylesheet" href="./assets/tool.css">
 <script src="./assets/tool-navigation.js" defer></script>
 <script src="./assets/light.js" defer></script>
 <link rel="icon" type="image/png" href="https://png2.cleanpng.com/sh/e84e216ae45be5d416f3a154403d6591/L0KzQYm3UsA0N5N2iZH0aYP2gLBuTfZifppoh9C2Y3zsgH7okwQuaqZsf9s2NXG6RYq8hPUzO5JqTqk3MUe7R4G4UMkyPWI8TqcANUG7QYW9Ur5xdpg=/kisspng-favicon-clip-art-buggi-5a7595de23ae67.1787010915176555181462.png">
 <style>
-:root { --accent: #b3261a; }
+:root { --enamel:#b3261a; }
 #testo { height: 76px; padding-inline: 24px; border-radius: 20px; font-size: 30px; letter-spacing: -.01em; }
 .lead span { white-space: nowrap; }
 .scheda { display: grid; gap: 32px; }
 /* i sette alfabeti sono anelli dello stesso tamburo, ognuno con la sua riga di colore */
-.ruote { flex: 1 1 600px; display: flex; flex-wrap: wrap; gap: 1px; border-radius: 14px; background: #8d8781; box-shadow: var(--key); overflow: hidden; }
-.ruote button { flex: 1 1 auto; height: 48px; padding: 0 12px 0 16px; border-radius: 0; background: linear-gradient(var(--c), var(--c)) 0 / 4px 100% no-repeat, linear-gradient(#d3cec7, #fbfaf7 34% 58%, #cbc6be); box-shadow: none; transition: none; }
-.ruote [aria-pressed=true] { background: linear-gradient(var(--c), var(--c)) 0 / 4px 100% no-repeat, linear-gradient(#17191b, #3a3e42 34% 58%, #17191b); color: #fff; }
+.ruote { flex: 1 1 600px; display: flex; flex-wrap: wrap; gap: 1px; border-radius: 14px; background: light-dark(#8d8781, #0c0c0d); box-shadow: var(--key); overflow: hidden; }
+.ruote button { flex: 1 1 auto; height: 48px; padding: 0 12px 0 16px; border-radius: 0; background: linear-gradient(var(--c), var(--c)) 0 / 4px 100% no-repeat, linear-gradient(light-dark(#d3cec7, #232325), light-dark(#fbfaf7, #434347) 34% 58%, light-dark(#cbc6be, #1e1e20)); box-shadow: none; transition: none; }
+.ruote [aria-pressed=true] { background: linear-gradient(var(--c), var(--c)) 0 / 4px 100% no-repeat, linear-gradient(light-dark(#17191b, #aaa69f), light-dark(#3a3e42, #f4f2ed) 34% 58%, light-dark(#17191b, #a19d96)); color: light-dark(#fff, #232427); }
 .ruote :focus-visible { outline-offset: -4px; }
-.ruote [aria-pressed=true]:focus-visible { outline-color: #fff; }
+.ruote [aria-pressed=true]:focus-visible { outline-color: light-dark(#fff, #232427); }
 /* le risposte: una colonna per parola. Senza testo non c'è riquadro, così si scrive solo in alto */
 #out { grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 36px 40px; }
 #out:empty { padding: 0; box-shadow: none; }

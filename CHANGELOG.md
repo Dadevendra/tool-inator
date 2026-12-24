@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Modalità scura per homepage, strumenti e Request-inator, con l'interruttore della lampada in alto a destra: spegnendo, la luce si ritira nell'interruttore; accendendo, sfarfalla e si riallarga sul banco. Finché non si usa l'interruttore vale l'impostazione del sistema; la scelta resta salvata nel browser e vale per tutti gli strumenti. Con movimento ridotto il cambio è immediato. Sul telefono il fuso orario della homepage passa su una riga sopra il nome, che scorre via.
+
 ### Changed
 
 - Più colore: i progetti della homepage, gli schizzi di Vesper e i fogli delle schede sono dipinti con i colori veri delle macchine. Passw-inator diventa blu e Layer-inator viola, per distinguerli da Spelling-inator.
@@ -14,7 +18,7 @@
   - Diff-inator: i testi sono due fogli affiancati e una riga di lettura segna la differenza in esame.
   - Passw-inator: un tamburo per carattere, che gira a ogni nuova password.
   - Layer-inator: immagine e livelli stanno in telaietti da diapositiva, con cursori graduati per la vista esplosa.
-- Tutti gli strumenti e Request-inator hanno la grafica della homepage: stessa superficie, stessa luce, stessi tasti e un solo font, con i comandi in rilievo e i risultati incisi. Calcoli, scorciatoie e indirizzi non cambiano. Palette, font e temi dei singoli strumenti sono rimossi, compresi il selettore chiaro/scuro di Crono-inator e il tema scuro automatico di Convert-inator e Qreator-inator. Gli strumenti non scaricano più font esterni: Instrument Sans è in `assets/fonts/`.
+- Tutti gli strumenti e Request-inator hanno la grafica della homepage: stessa superficie, stessa luce, stessi tasti e un solo font, con i comandi in rilievo e i risultati incisi. Calcoli, scorciatoie e indirizzi non cambiano. Palette, font e temi dei singoli strumenti sono rimossi, compresi il selettore chiaro/scuro di Crono-inator e il tema scuro automatico di Convert-inator e Qreator-inator, sostituiti dalla modalità scura comune. Gli strumenti non scaricano più font esterni: Instrument Sans è in `assets/fonts/`.
 - Homepage ridisegnata come il banco di un laboratorio, nello stile di [neu](https://neu.beyondtheinnovation.com): una superficie sola illuminata da una luce che segue il mouse, con un alloggiamento scavato per ogni strumento e dentro il disegno CAD della sua macchina, che apre lo strumento. Ogni strumento ha il pulsante **Scheda**: il foglio di progetto si stende sul banco, i pezzi si alzano dal disegno uno alla volta, diventano materiali veri e si montano; accanto c'è la spiegazione. Gli strumenti esterni sono gli appunti del Dott. Vesper: quattro fogli con schizzo, nome scritto a mano, destinazione del link e scheda, dove lo strumento si costruisce a partire dal suo schizzo. Restano ricerca (anche fra gli appunti e nelle schede), navigazione incorporata, fuso orario e modulo richieste. Rimossi marquee, striscia dei numeri e filtri per categoria.
 - `tools/generate_catalog.py` genera le schede nel nuovo formato e non aggiorna più la striscia dei numeri, rimossa.
 - Homepage riallineata al mockup approvato: topbar fissa con navigazione, hero TOOL/INATOR con schema tecnico animato e striscia dei numeri, ricerca e filtri per categoria, schede tecniche su carta con nastro e codice a barre, scheda tecnica modale (violino per gli strumenti di Vesper), sezione del Dott. Vesper con timbro, segnale, bolle e schede tratteggiate inclinate, Request-inator con titolo e lista del mockup e footer blueprint. Link, navigazione incorporata, fuso orario e modulo richieste invariati.

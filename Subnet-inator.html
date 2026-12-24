@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light"><meta name="description" content="Calcola subnet IPv4 da indirizzo e prefisso CIDR o subnet mask. Ottieni network, broadcast, range host, wildcard mask e numero di indirizzi."><title>Subnet-inator</title>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><meta name="description" content="Calcola subnet IPv4 da indirizzo e prefisso CIDR o subnet mask. Ottieni network, broadcast, range host, wildcard mask e numero di indirizzi."><title>Subnet-inator</title>
+<script src="./assets/theme.js"></script>
 <link rel="stylesheet" href="./assets/surface.css">
 <link rel="stylesheet" href="./assets/tool.css">
 <script src="./assets/tool-navigation.js" defer></script>
 <script src="./assets/light.js" defer></script>
 <style>
-:root{--accent:#125468}
+:root{--enamel:#125468}
 .stat{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:10px 0;border-top:1px solid var(--line)}
 .stat:first-child,.stat:first-child+.stat{border:0}
 .stat small{color:var(--soft);font-size:15px}
@@ -16,12 +17,12 @@
 .stat:first-child small{color:#d3cfc7}
 .stat:first-child strong{color:#fff;font-size:21px}
 /* il pannello del centralino: una levetta per bit, su vale 1. Piene quelle della rete, a contorno quelle degli host */
-.board{--net:#125468;--host:#b06a12;display:grid;gap:2px;padding:14px 16px;border-radius:20px;box-shadow:var(--field)}
+.board{--net:light-dark(#125468,#3e9cb6);--host:light-dark(#b06a12,#eaa040);display:grid;gap:2px;padding:14px 16px;border-radius:20px;box-shadow:var(--field)}
 .octet{display:grid;grid-template-columns:repeat(8,minmax(0,1fr)) 48px;align-items:center;color:var(--soft);font-size:13px;text-align:center;font-variant-numeric:tabular-nums}
 .octet b{color:var(--ink);font-size:18px;font-weight:600;text-align:right}
 .octet button{position:relative;height:44px;padding:0;border-radius:10px;background:none;box-shadow:none}
-.octet button::before{content:"";position:absolute;inset:7px 50%;width:14px;translate:-50%;border:1px solid #7d7770;border-radius:7px;background:#bab4ac}
-.octet button::after{content:"";position:absolute;bottom:9px;left:50%;width:10px;height:10px;translate:-50%;border-radius:50%;background:var(--ivory);box-shadow:0 1px 2px #0006;transition:translate .15s}
+.octet button::before{content:"";position:absolute;inset:7px 50%;width:14px;translate:-50%;border:1px solid light-dark(#7d7770,#8b8987);border-radius:7px;background:light-dark(#bab4ac,#4d4d51)}
+.octet button::after{content:"";position:absolute;bottom:9px;left:50%;width:10px;height:10px;translate:-50%;border-radius:50%;background:light-dark(#f8f7f4,#e4e2dd);box-shadow:0 1px 2px #0006;transition:translate .15s}
 .octet .host::before{background:none}
 .octet .host::after{background:#8d8781;box-shadow:none}
 .octet .on::before{border-color:var(--net);background:var(--net)}

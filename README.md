@@ -146,10 +146,14 @@ non effettua un deploy del servizio e non abilita automaticamente gli invii.
 
 ## Grafica
 
-Homepage e strumenti condividono un'unica grafica chiara: i comandi sono in
-rilievo, i risultati incisi, e la luce segue il mouse. Ogni strumento prende i
-colori dalla macchina che lo rappresenta e ne riprende i pezzi nei comandi:
-tamburi, quadranti, levette, telaietti. Non c'è un tema scuro.
+Homepage e strumenti condividono un'unica grafica: i comandi sono in rilievo, i
+risultati incisi, e la luce segue il mouse. Ogni strumento prende i colori dalla
+macchina che lo rappresenta e ne riprende i pezzi nei comandi: tamburi,
+quadranti, levette, telaietti.
+
+L'interruttore della lampada, in alto a destra, passa dalla versione chiara a
+quella scura e viceversa. Senza una scelta vale l'impostazione del sistema; la
+scelta resta salvata nel browser e vale per tutti gli strumenti.
 
 ## Accessibilità
 

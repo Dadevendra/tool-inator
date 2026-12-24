@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <meta name="description" content="Confronta file e testi affiancati, individua le differenze riga per riga e genera un diff esportabile.">
 <title>Diff-inator</title>
+<script src="./assets/theme.js"></script>
 <link rel="stylesheet" href="./assets/surface.css">
 <link rel="stylesheet" href="./assets/tool.css">
 <script src="./assets/tool-navigation.js" defer></script>
 <script src="./assets/light.js" defer></script>
 <style>
-:root{--accent:#235a3f}
+:root{--enamel:#235a3f}
 .hidden{display:none!important}
 .toolbar,.results-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .spacer{flex:1}
@@ -27,7 +28,7 @@
 .statusbar .changed strong{color:#f2c14e}
 /* il comparatore: due fogli affiancati */
 .editors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
-.editors textarea{border-color:#0000;border-radius:8px;background:#fdfcf9;box-shadow:0 1px 2px #3b332b59,0 8px 20px #3b332b2e}
+.editors textarea{border-color:#0000;border-radius:8px;background:var(--paper);box-shadow:0 1px 2px light-dark(#3b332b59,#0000008e),0 8px 20px light-dark(#3b332b2e,#00000049)}
 .editor{min-width:0}
 .editor-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .editor-head b{font-size:16px;font-weight:600;white-space:nowrap}
@@ -36,19 +37,19 @@
 .options{display:flex;flex-wrap:wrap;gap:14px 26px}
 .results{margin-top:32px}
 .results-head span{font-size:15px}
-.diff-viewport{max-height:70vh;border-radius:18px;background:#fbfaf7;box-shadow:var(--key);overflow:auto;overscroll-behavior:contain}
+.diff-viewport{max-height:70vh;border-radius:18px;background:var(--paper);box-shadow:var(--key);overflow:auto;overscroll-behavior:contain}
 .diff-grid{min-width:620px;font:14px/1.6 var(--mono)}
 .diff-row{display:grid;grid-template-columns:52px 1fr 52px 1fr;min-height:28px}
-.ln{padding:3px 9px;color:#5f5c58;text-align:right;user-select:none}
+.ln{padding:3px 9px;color:light-dark(#5f5c58,#a9a7a3);text-align:right;user-select:none}
 .code{min-width:0;padding:3px 12px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;overflow:hidden}
 .gutter-right{border-left:1px solid var(--line)}
-.delete :is(.ln-left,.left-code),.change :is(.ln-left,.left-code){background:#f6dcd6}
-.insert :is(.ln-right,.right-code),.change :is(.ln-right,.right-code){background:#d8ead8}
+.delete :is(.ln-left,.left-code),.change :is(.ln-left,.left-code){background:light-dark(#f6dcd6,#4a2823)}
+.insert :is(.ln-right,.right-code),.change :is(.ln-right,.right-code){background:light-dark(#d8ead8,#213d2b)}
 .delete .ln-left,.change .ln-left{color:var(--bad)}
 .insert .ln-right,.change .ln-right{color:var(--good)}
-.inline-del{border-radius:3px;background:#e9a99e;text-decoration:line-through;text-decoration-color:var(--bad)}
-.inline-add{border-radius:3px;background:#9ccda3}
-.blank{background:#efede8}
+.inline-del{border-radius:3px;background:light-dark(#e9a99e,#85403499);text-decoration:line-through;text-decoration-color:var(--bad)}
+.inline-add{border-radius:3px;background:light-dark(#9ccda3,#34754a)}
+.blank{background:light-dark(#efede8,#232325)}
 .chunk-start{border-top:1px solid var(--line)}
 /* la riga di lettura del comparatore */
 .active{position:relative}

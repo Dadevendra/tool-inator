@@ -2,19 +2,24 @@
    licenza MIT): una superficie, una luce. light.js scrive --dx e --dy, il verso delle ombre, su ogni elemento .lit;
    senza script la luce resta ferma in alto a sinistra. */
 @font-face{font-family:"Instrument Sans";src:url("./fonts/InstrumentSans.woff2") format("woff2");font-weight:400 700;font-display:swap}
-/* --enamel riempie tasti, barre e spunte, --on è il testo che ci sta sopra, --accent è la stessa tinta leggibile sul banco.
-   Ogni strumento le ridefinisce con lo smalto della sua macchina */
-:root{color-scheme:light;--ink:#232427;--soft:#434448;--accent:#0b55c4;--enamel:var(--accent);--on:#fff;--edge:#a9a49d;--side:max(20px,calc((100vw - 1240px)/2))}
+/* A luce accesa e a luce spenta: light-dark() dà i due colori di ogni voce, theme.js mette data-theme quando si usa
+   l'interruttore, altrimenti decide il sistema.
+   --enamel riempie tasti, barre e spunte e ogni strumento lo ridefinisce con lo smalto della sua macchina; --on è il
+   testo che ci sta sopra, --accent la stessa tinta leggibile sul banco, schiarita al buio */
+:root{color-scheme:light dark;--ink:light-dark(#232427,#eceae6);--soft:light-dark(#434448,#b9b7b3);--enamel:#0b55c4;--accent:light-dark(var(--enamel),oklch(from var(--enamel) .8 min(c,.12) h));--on:#fff;--edge:light-dark(#a9a49d,#5a5a5e);
+  --ivory:light-dark(#f8f7f4,#3a3a3d);--press:light-dark(#e4e1dc,#1f1f21);--tray:light-dark(#ebe9e5b3,#161617b3);--paper:light-dark(#fbfaf7,#2b2b2d);--slate:light-dark(#26292c,#0f1011);--rim:drop-shadow(0 0 1px light-dark(#0000,#ffffff80));--side:max(20px,calc((100vw - 1240px)/2))}
 /* dichiarate su ogni elemento illuminato, altrimenti var() si risolve una volta sola sulla radice */
 :root,.lamp,.lit{
-  --glow:radial-gradient(circle max(130vw,130vh) at var(--x,30vw) var(--y,-60px),#fdfcfa,#ebe9e5 28%,#d0ccc6 62%,#b4afa8);
-  --raised:calc(var(--dx,.6)*2px) calc(var(--dy,.8)*2px) 3px #3b332b4d,calc(var(--dx,.6)*9px) calc(var(--dy,.8)*9px) 16px #3b332b38,calc(var(--dx,.6)*28px) calc(var(--dy,.8)*28px) 46px #3b332b45,calc(var(--dx,.6)*60px) calc(var(--dy,.8)*60px) 96px #3b332b38,calc(var(--dx,.6)*-2px) calc(var(--dy,.8)*-2px) 2px #fff,calc(var(--dx,.6)*-14px) calc(var(--dy,.8)*-14px) 34px #ffffffb3;
-  --well:inset calc(var(--dx,.6)*2px) calc(var(--dy,.8)*2px) 3px #3b332b73,inset calc(var(--dx,.6)*11px) calc(var(--dy,.8)*11px) 16px #3b332b47,inset calc(var(--dx,.6)*30px) calc(var(--dy,.8)*30px) 44px #3b332b47,inset calc(var(--dx,.6)*-12px) calc(var(--dy,.8)*-12px) 24px #ffffff8c,calc(var(--dx,.6)*2px) calc(var(--dy,.8)*2px) 2px #ffffffd9;
-  --key:calc(var(--dx,.6)*1px) calc(var(--dy,.8)*1px) 2px #3b332b80,calc(var(--dx,.6)*5px) calc(var(--dy,.8)*5px) 8px #3b332b4d,calc(var(--dx,.6)*12px) calc(var(--dy,.8)*12px) 22px #3b332b47,inset calc(var(--dx,.6)*1.5px) calc(var(--dy,.8)*1.5px) 1px #fff,inset calc(var(--dx,.6)*-3px) calc(var(--dy,.8)*-3px) 5px #3b332b1f;
-  --field:inset calc(var(--dx,.6)*2px) calc(var(--dy,.8)*2px) 3px #3b332b73,inset calc(var(--dx,.6)*7px) calc(var(--dy,.8)*7px) 13px #3b332b3d,calc(var(--dx,.6)*1.5px) calc(var(--dy,.8)*1.5px) 1px #ffffffd9;
+  --glow:radial-gradient(circle max(130vw,130vh) at var(--x,30vw) var(--y,-60px),light-dark(#fdfcfa,#3b3b3e),light-dark(#ebe9e5,#2b2b2d) 28%,light-dark(#d0ccc6,#1e1e20) 62%,light-dark(#b4afa8,#141415));
+  --raised:calc(var(--dx,.6)*2px) calc(var(--dy,.8)*2px) 3px light-dark(#3b332b4d,#0000007b),calc(var(--dx,.6)*9px) calc(var(--dy,.8)*9px) 16px light-dark(#3b332b38,#00000059),calc(var(--dx,.6)*28px) calc(var(--dy,.8)*28px) 46px light-dark(#3b332b45,#0000006e),calc(var(--dx,.6)*60px) calc(var(--dy,.8)*60px) 96px light-dark(#3b332b38,#00000059),calc(var(--dx,.6)*-2px) calc(var(--dy,.8)*-2px) 2px light-dark(#fff,#ffffff1f),calc(var(--dx,.6)*-14px) calc(var(--dy,.8)*-14px) 34px light-dark(#ffffffb3,#ffffff0b);
+  --well:inset calc(var(--dx,.6)*2px) calc(var(--dy,.8)*2px) 3px light-dark(#3b332b73,#000000b8),inset calc(var(--dx,.6)*11px) calc(var(--dy,.8)*11px) 16px light-dark(#3b332b47,#00000071),inset calc(var(--dx,.6)*30px) calc(var(--dy,.8)*30px) 44px light-dark(#3b332b47,#00000071),inset calc(var(--dx,.6)*-12px) calc(var(--dy,.8)*-12px) 24px light-dark(#ffffff8c,#ffffff08),calc(var(--dx,.6)*2px) calc(var(--dy,.8)*2px) 2px light-dark(#ffffffd9,#ffffff17);
+  --key:calc(var(--dx,.6)*1px) calc(var(--dy,.8)*1px) 2px light-dark(#3b332b80,#000000cc),calc(var(--dx,.6)*5px) calc(var(--dy,.8)*5px) 8px light-dark(#3b332b4d,#0000007b),calc(var(--dx,.6)*12px) calc(var(--dy,.8)*12px) 22px light-dark(#3b332b47,#00000071),inset calc(var(--dx,.6)*1.5px) calc(var(--dy,.8)*1.5px) 1px light-dark(#fff,#ffffff26),inset calc(var(--dx,.6)*-3px) calc(var(--dy,.8)*-3px) 5px light-dark(#3b332b1f,#00000031);
+  --field:inset calc(var(--dx,.6)*2px) calc(var(--dy,.8)*2px) 3px light-dark(#3b332b73,#000000b8),inset calc(var(--dx,.6)*7px) calc(var(--dy,.8)*7px) 13px light-dark(#3b332b3d,#00000061),calc(var(--dx,.6)*1.5px) calc(var(--dy,.8)*1.5px) 1px light-dark(#ffffffd9,#ffffff17);
 }
 *,*::before,*::after{box-sizing:border-box}
-html{background:#dcd8d3;-webkit-text-size-adjust:100%}
+[data-theme=light]{color-scheme:light}
+[data-theme=dark]{color-scheme:dark}
+html{background:light-dark(#dcd8d3,#1c1c1e);-webkit-text-size-adjust:100%}
 .lamp{position:fixed;inset:0;z-index:-1;background:var(--glow)}
 body{margin:0;color:var(--ink);font:17px/1.5 "Instrument Sans",system-ui,sans-serif}
 h1,h2,h3,p{margin:0}
@@ -26,17 +31,33 @@ img{display:block;height:auto}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
 /* comandi: tasti in rilievo, campi incisi. :where() lascia l'ultima parola alla singola pagina */
-.key,:where(button,.file-button){border:0;border-radius:14px;padding:9px 16px;background:#f8f7f4;box-shadow:var(--key);color:var(--ink);font:500 15px/1.4 "Instrument Sans",system-ui,sans-serif;cursor:pointer;transition:box-shadow .25s ease-out}
-.key:active,:where(button,.file-button):active{background:#e4e1dc;box-shadow:var(--field);transition-duration:.1s}
+.key,:where(button,.file-button){border:0;border-radius:14px;padding:9px 16px;background:var(--ivory);box-shadow:var(--key);color:var(--ink);font:500 15px/1.4 "Instrument Sans",system-ui,sans-serif;cursor:pointer;transition:box-shadow .25s ease-out}
+.key:active,:where(button,.file-button):active{background:var(--press);box-shadow:var(--field);transition-duration:.1s}
 .go{background:var(--enamel);color:var(--on)}
 .go:active{background:linear-gradient(#0003,#0003) var(--enamel)}
 :where(button):disabled{opacity:.5;cursor:default}
-:where(input,select,textarea){display:block;width:100%;min-width:0;margin:0;padding:13px 18px;border:1px solid var(--edge);border-radius:16px;background-color:#ebe9e5b3;box-shadow:var(--field);color:var(--ink);font:inherit;font-weight:400;font-size:max(1em,16px)}
+:where(input,select,textarea){display:block;width:100%;min-width:0;margin:0;padding:13px 18px;border:1px solid var(--edge);border-radius:16px;background-color:var(--tray);box-shadow:var(--field);color:var(--ink);font:inherit;font-weight:400;font-size:max(1em,16px)}
 :where(input:not([type^=date])),:where(select){appearance:none}
 ::placeholder{color:var(--soft);opacity:1}
 input[type=checkbox]{flex:none;width:26px;height:26px;padding:0;border-radius:8px;cursor:pointer}
 input[type=checkbox]:checked{background:var(--enamel)}
 input[type=checkbox]:checked::before{content:"";display:block;height:100%;background:var(--on);clip-path:polygon(22% 47%,32% 38%,44% 51%,69% 25%,79% 34%,45% 70%)}
+
+/* l'interruttore della lampada, messo da theme.js. Spegnendo, la luce si ritira nell'interruttore; accendendo,
+   sfarfalla e poi si allarga da lì su tutto il banco */
+.lamp-key{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%}
+.lamp-key svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.lamp-key .bulb{fill:#f5b52e}
+.lamp-key[aria-pressed=true]{background:var(--press);box-shadow:var(--field)}
+.lamp-key[aria-pressed=true] .bulb{fill:none}
+.lamp-key[aria-pressed=true] .rays{opacity:0}
+@property --beam{syntax:"<length>";inherits:true;initial-value:0px}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+[data-lamp=dark]::view-transition-old(root),[data-lamp=light]::view-transition-new(root){z-index:1;mask:radial-gradient(circle at var(--lamp-x) var(--lamp-y),#000 calc(var(--beam)*.7),#0000 var(--beam))}
+[data-lamp=dark]::view-transition-old(root){animation:lamp-off 1s both}
+[data-lamp=light]::view-transition-new(root){animation:lamp-on 1.25s both}
+@keyframes lamp-off{0%{--beam:var(--lamp-far);animation-timing-function:cubic-bezier(.45,0,.25,1)}78%{--beam:64px}90%{--beam:44px}100%{--beam:0px}}
+@keyframes lamp-on{0%{--beam:0px}7%{--beam:90px}13%{--beam:26px}20%{--beam:130px}26%{--beam:96px;animation-timing-function:cubic-bezier(.5,0,.2,1)}100%{--beam:var(--lamp-far)}}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 @media(pointer:coarse){.key,:where(button,.file-button){min-height:44px}}

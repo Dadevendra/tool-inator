@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <meta name="description" content="Crea QR code personalizzati per link, testi, Wi-Fi, email, telefono e WhatsApp.">
 <title>Qreator-inator</title>
+<script src="./assets/theme.js"></script>
 <link rel="stylesheet" href="./assets/surface.css">
 <link rel="stylesheet" href="./assets/tool.css">
 <script src="./assets/tool-navigation.js" defer></script>
 <script src="./assets/light.js" defer></script>
 <style>
-:root{--accent:#744c00;--enamel:#e5a21c;--on:#231a05}
+:root{--accent:light-dark(#744c00,#f0c060);--enamel:#e5a21c;--on:#231a05}
 .layout{grid-template-columns:minmax(0,1fr) 420px}
 .controls{display:grid;gap:28px;min-width:0}
 .preview{position:sticky;top:20px}
@@ -31,13 +32,13 @@
 .color input:disabled{opacity:.35;cursor:not-allowed}
 /* il foglio del plotter, con i crocini di registro agli angoli */
 #stage p{display:flex;gap:10px}
-#stage p::before{content:"";flex:none;width:8px;height:8px;margin-top:7px;border-radius:50%;background:#2f8a57}
-#stage .note::before{background:#c8321f}
+#stage p::before{content:"";flex:none;width:8px;height:8px;margin-top:7px;border-radius:50%;background:light-dark(#2f8a57,#4fc083)}
+#stage .note::before{background:light-dark(#c8321f,#ff6a52)}
 #stage .note:not([hidden])~#meta::before{background:#8d8781}
-.qrbox{position:relative;width:calc(100% - 40px);max-width:330px;margin:20px auto;aspect-ratio:1;background:#fff;box-shadow:0 1px 2px #3b332b59,0 10px 24px #3b332b33}
-.qrbox::after{--l:linear-gradient(#5f5c58,#5f5c58);--v:1px 12px no-repeat;--o:12px 1px no-repeat;--z:calc(100% - 20px);content:"";position:absolute;inset:-20px;background:var(--l) 20px 0/var(--v),var(--l) var(--z) 0/var(--v),var(--l) 20px 100%/var(--v),var(--l) var(--z) 100%/var(--v),var(--l) 0 20px/var(--o),var(--l) 100% 20px/var(--o),var(--l) 0 var(--z)/var(--o),var(--l) 100% var(--z)/var(--o);pointer-events:none}
+.qrbox{position:relative;width:calc(100% - 40px);max-width:330px;margin:20px auto;aspect-ratio:1;background:#fff;box-shadow:0 1px 2px light-dark(#3b332b59,#0000008e),0 10px 24px light-dark(#3b332b33,#00000051)}
+.qrbox::after{--l:linear-gradient(light-dark(#5f5c58,#a3a19d),light-dark(#5f5c58,#a3a19d));--v:1px 12px no-repeat;--o:12px 1px no-repeat;--z:calc(100% - 20px);content:"";position:absolute;inset:-20px;background:var(--l) 20px 0/var(--v),var(--l) var(--z) 0/var(--v),var(--l) 20px 100%/var(--v),var(--l) var(--z) 100%/var(--v),var(--l) 0 20px/var(--o),var(--l) 100% 20px/var(--o),var(--l) 0 var(--z)/var(--o),var(--l) 100% var(--z)/var(--o);pointer-events:none}
 .qrbox canvas{display:block;width:100%!important;height:100%!important}
-.hint{position:absolute;inset:0;display:none;place-items:center;padding:24px;background:#fffd;color:var(--ink);font-weight:600;text-align:center}
+.hint{position:absolute;inset:0;display:none;place-items:center;padding:24px;background:#fffd;color:#232427;font-weight:600;text-align:center}
 .is-empty .hint{display:grid}
 .panel .note{color:var(--warn);font-weight:500}
 .dl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}

@@ -1,11 +1,13 @@
 /* Strumenti: ciò che si imposta è in rilievo (.panel), ciò che lo strumento risponde è inciso (.panel.result). */
-:root{--good:#17502f;--bad:#8a1f14;--warn:#6b4300;--slate:#26292c;--ivory:#f8f7f4;--line:#a9a49d99;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+:root{--good:light-dark(#17502f,#8fd8a4);--bad:light-dark(#8a1f14,#ffa392);--warn:light-dark(#6b4300,#f2c14e);--line:light-dark(#a9a49d99,#ffffff21);--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
 .wrap{padding:24px max(var(--side),env(safe-area-inset-right)) 96px max(var(--side),env(safe-area-inset-left))}
 .lab-home{display:inline-block;margin-bottom:20px;padding:8px 0;font-size:20px;font-weight:700;letter-spacing:-.02em;text-decoration:none}
 .head{display:flex;flex-wrap:wrap;align-items:center;gap:20px 28px;margin-bottom:32px}
 .head>div{flex:1 1 300px;min-width:0}
 .head>.mark{flex:none;width:148px;padding:10px 7px 7px;border-radius:22px;box-shadow:var(--well)}
-.mark img{width:100%}
+.mark img{width:100%;filter:var(--rim)}
+/* fuori dalla homepage l'interruttore sta in alto a destra */
+.lab-home~.lamp-key{float:right}
 h1{font-size:clamp(32px,3.6vw,46px)}
 h2{font-size:20px;line-height:1.3;letter-spacing:-.01em}
 .lead{max-width:64ch;margin-top:10px}
@@ -24,12 +26,12 @@ h2{font-size:20px;line-height:1.3;letter-spacing:-.01em}
 code{font-family:var(--mono);font-size:.92em}
 
 /* selettori: un tasto solo diviso in più posizioni, quella attiva resta premuta */
-.seg{display:flex;flex-wrap:wrap;gap:2px;width:fit-content;max-width:100%;padding:4px;border-radius:18px;background:#f8f7f4;box-shadow:var(--key)}
+.seg{display:flex;flex-wrap:wrap;gap:2px;width:fit-content;max-width:100%;padding:4px;border-radius:18px;background:var(--ivory);box-shadow:var(--key)}
 .seg>*{width:auto;padding:8px 14px;border:0;border-radius:14px;background-color:transparent;box-shadow:none;color:var(--ink);font-size:15px;font-weight:500;text-decoration:none;white-space:nowrap}
 .seg>select{padding-right:38px;background-position:right 12px center}
-[aria-pressed=true],[aria-selected=true],[aria-current=page],[aria-current=true]{background-color:#e4e1dc;box-shadow:var(--field);color:var(--accent)}
+[aria-pressed=true],[aria-selected=true],[aria-current=page],[aria-current=true]{background-color:var(--press);box-shadow:var(--field);color:var(--accent)}
 
-select{padding-right:42px;background:#ebe9e5b3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23434448' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 14px center/18px no-repeat;text-overflow:ellipsis;cursor:pointer}
+select{padding-right:42px;background:var(--tray) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d7e82' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 14px center/18px no-repeat;text-overflow:ellipsis;cursor:pointer}
 textarea{resize:vertical;line-height:1.5}
 .file-button{position:relative;display:inline-block;text-align:center}
 .file-button input{position:absolute;inset:0;width:1px;height:1px;padding:0;opacity:0}
@@ -39,10 +41,10 @@ input[type=color]{width:56px;height:44px;padding:4px;cursor:pointer}
 ::-webkit-color-swatch{border:0;border-radius:11px}
 ::-moz-color-swatch{border:0;border-radius:11px}
 input[type=range]{height:32px;padding:0;border:0;background:none;box-shadow:none;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:14px;border:1px solid var(--edge);border-radius:9px;background:#ebe9e5b3;box-shadow:var(--field)}
-input[type=range]::-moz-range-track{height:14px;border:1px solid var(--edge);border-radius:9px;background:#ebe9e5b3;box-shadow:var(--field)}
-input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;margin-top:-8px;border-radius:50%;background:radial-gradient(circle,var(--enamel) 6px,#f8f7f4 7px);box-shadow:var(--key)}
-input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:radial-gradient(circle,var(--enamel) 6px,#f8f7f4 7px);box-shadow:var(--key)}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border:1px solid var(--edge);border-radius:9px;background:var(--tray);box-shadow:var(--field)}
+input[type=range]::-moz-range-track{height:14px;border:1px solid var(--edge);border-radius:9px;background:var(--tray);box-shadow:var(--field)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;margin-top:-8px;border-radius:50%;background:radial-gradient(circle,light-dark(var(--enamel),var(--accent)) 6px,light-dark(#f8f7f4,#4a4a4e) 7px);box-shadow:var(--key)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:radial-gradient(circle,light-dark(var(--enamel),var(--accent)) 6px,light-dark(#f8f7f4,#4a4a4e) 7px);box-shadow:var(--key)}
 
 /* letture: valore grande, righe nome-valore, barra di livello */
 .big{font-size:clamp(26px,2.9vw,38px);font-weight:600;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -51,10 +53,10 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .kv>:nth-child(-n+2){border-top:0}
 .kv dt{padding-right:16px;color:var(--soft)}
 .kv dd{font-size:16px;font-weight:500;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.meter{position:relative;height:14px;border:1px solid var(--edge);border-radius:9px;background:#ebe9e5b3;box-shadow:var(--field);overflow:hidden}
-.meter>:first-child{display:block;width:0;height:100%;border-radius:9px;background:var(--enamel)}
+.meter{position:relative;height:14px;border:1px solid var(--edge);border-radius:9px;background:var(--tray);box-shadow:var(--field);overflow:hidden}
+.meter>:first-child{display:block;width:0;height:100%;border-radius:9px;background:light-dark(var(--enamel),var(--accent))}
 
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;max-width:calc(100vw - 32px);padding:11px 20px;border-radius:99px;background:var(--ink);color:#fff;font-size:15px;font-weight:500;text-align:center;translate:-50%;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;max-width:calc(100vw - 32px);padding:11px 20px;border-radius:99px;background:var(--ink);color:light-dark(#fff,#232427);font-size:15px;font-weight:500;text-align:center;translate:-50%;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
 
 /* dentro la homepage: la superficie e la luce sono le sue, e il frame è alto quanto la pagina, perciò avvisi e

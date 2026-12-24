@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Crono-inator · Tool-inator</title>
+<script src="./assets/theme.js"></script>
 <link rel="stylesheet" href="./assets/surface.css">
 <link rel="stylesheet" href="./assets/tool.css">
 <script src="./assets/tool-navigation.js" defer></script>
 <script src="./assets/light.js" defer></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230b55c4'/%3E%3Cpath d='M12 6.5V12l4 2.5' stroke='white' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
 <style>
-:root{--accent:#6d3f22}
+:root{--enamel:#6d3f22}
 .head>.clock{flex:none;text-align:right;font-variant-numeric:tabular-nums}
 .clock span{display:block;color:var(--soft);font-size:14px}
 .clock .t{color:var(--ink);font-size:34px;font-weight:600;line-height:1.2;letter-spacing:-.02em}
@@ -23,15 +24,15 @@
 /* il quadrante: arco petrolio per il tempo passato, una tacca ogni cinque giorni, lancetta rossa su adesso */
 .dial{position:relative;grid-row:span 2;width:264px;aspect-ratio:1;border-radius:50%;background:var(--ivory);box-shadow:var(--raised)}
 .dial>*{position:absolute;inset:0;border-radius:50%}
-.dial .ring,.mini .ring{--arc:conic-gradient(#125468 calc(var(--p,0)*1%),#cdc8c0 0)}
+.dial .ring,.mini .ring{--arc:conic-gradient(light-dark(#125468,#5fb6cd) calc(var(--p,0)*1%),light-dark(#cdc8c0,#55555a) 0)}
 .dial .ring{inset:7px;background:var(--arc);mask:radial-gradient(closest-side,#0000 calc(100% - 5px),#000 calc(100% - 4px))}
-.months{background:repeating-conic-gradient(from -.25deg,#6f6a64 0 .5deg,#0000 0 4.9315deg);mask:radial-gradient(closest-side,#000 82%,#0000 0 86%,#000 0 90%,#0000 0)}
+.months{background:repeating-conic-gradient(from -.25deg,light-dark(#6f6a64,#a3a19d) 0 .5deg,#0000 0 4.9315deg);mask:radial-gradient(closest-side,#000 82%,#0000 0 86%,#000 0 90%,#0000 0)}
 .months::before{content:"";position:absolute;inset:18px;border-radius:50%;background:var(--ivory)}
 .months span{position:absolute;inset:0;padding-top:25px;rotate:var(--a);color:var(--soft);font-size:14px;text-align:center}
 .months i{position:absolute;inset:0;rotate:var(--a);background:linear-gradient(var(--ink),var(--ink)) 50% 0/1.5px 18px no-repeat}
 .months .on{color:var(--ink);font-weight:700}
 .hand{rotate:calc(var(--p,0)*3.6deg);transition:rotate .85s cubic-bezier(.22,1,.36,1)}
-.hand::before{content:"";position:absolute;top:3px;left:50%;width:2px;height:24px;translate:-50%;border-radius:1px;background:#c8321f}
+.hand::before{content:"";position:absolute;top:3px;left:50%;width:2px;height:24px;translate:-50%;border-radius:1px;background:light-dark(#c8321f,#ff6a52)}
 .face{display:grid;place-content:center;gap:2px;text-align:center;font-variant-numeric:tabular-nums}
 .year .face span{font-size:16px}
 .year-pct{color:var(--ink);font-size:27px;line-height:1.1;letter-spacing:-.02em}

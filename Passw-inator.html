@@ -1,19 +1,20 @@
 <!doctype html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light"><meta name="description" content="Genera password casuali con Web Crypto, scegliendo lunghezza, gruppi di caratteri e quantità. Tutto resta nel browser."><title>Passw-inator</title>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><meta name="description" content="Genera password casuali con Web Crypto, scegliendo lunghezza, gruppi di caratteri e quantità. Tutto resta nel browser."><title>Passw-inator</title>
+<script src="./assets/theme.js"></script>
 <link rel="stylesheet" href="./assets/surface.css">
 <link rel="stylesheet" href="./assets/tool.css">
 <script src="./assets/tool-navigation.js" defer></script>
 <script src="./assets/light.js" defer></script>
 <style>
-:root{--accent:#1f4f9c}
+:root{--enamel:#1f4f9c}
 .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 20px}
 #output{display:grid;gap:14px}
 .password{display:flex;gap:12px;align-items:center}
 /* il lucchetto: un tamburo per carattere, letto fra due righe sottili. Con molte password, o lunghe, i tamburi sono bassi */
 .password{flex-wrap:wrap}
-.password code{min-width:0;max-width:round(down,100%,24px);line-height:0;border-radius:12px;filter:drop-shadow(0 2px 4px #3b332b66);font-size:19px;overflow:hidden}
-.password b{display:inline-block;position:relative;vertical-align:top;width:24px;height:36px;background:linear-gradient(#a9a49d,#a9a49d) 100% 0/1px 100% no-repeat,linear-gradient(#3b332b4d,#0000 34% 66%,#3b332b4d) #fbfaf7;color:var(--ink);font-weight:600;line-height:36px;text-align:center;overflow:hidden}
-.tall b{height:92px;background:linear-gradient(var(--accent),var(--accent)) 0 28px/100% 1px no-repeat,linear-gradient(var(--accent),var(--accent)) 0 63px/100% 1px no-repeat,linear-gradient(#a9a49d,#a9a49d) 100% 0/1px 100% no-repeat,linear-gradient(#3b332b73,#3b332b14 28px,#0000 0 64px,#3b332b14 0,#3b332b73) #fbfaf7;line-height:92px;animation:roll .5s calc(var(--i)*18ms) cubic-bezier(.2,.8,.2,1) backwards}
+.password code{min-width:0;max-width:round(down,100%,24px);line-height:0;border-radius:12px;filter:drop-shadow(0 2px 4px light-dark(#3b332b66,#000000a3));font-size:19px;overflow:hidden}
+.password b{display:inline-block;position:relative;vertical-align:top;width:24px;height:36px;background:linear-gradient(var(--edge),var(--edge)) 100% 0/1px 100% no-repeat,linear-gradient(light-dark(#3b332b4d,#0000007b),#0000 34% 66%,light-dark(#3b332b4d,#0000007b)) var(--paper);color:var(--ink);font-weight:600;line-height:36px;text-align:center;overflow:hidden}
+.tall b{height:92px;background:linear-gradient(var(--accent),var(--accent)) 0 28px/100% 1px no-repeat,linear-gradient(var(--accent),var(--accent)) 0 63px/100% 1px no-repeat,linear-gradient(var(--edge),var(--edge)) 100% 0/1px 100% no-repeat,linear-gradient(light-dark(#3b332b73,#000000b8),light-dark(#3b332b14,#00000020) 28px,#0000 0 64px,light-dark(#3b332b14,#00000020) 0,light-dark(#3b332b73,#000000b8)) var(--paper);line-height:92px;animation:roll .5s calc(var(--i)*18ms) cubic-bezier(.2,.8,.2,1) backwards}
 .tall b::before,.tall b::after{content:attr(data-up);content:attr(data-up)/"";position:absolute;inset:-4px 0 auto;color:#8d8781;line-height:32px;font-weight:400}
 .tall b::after{content:attr(data-down);content:attr(data-down)/"";inset:auto 0 -4px}
 @keyframes roll{from{line-height:0}}

@@ -51,6 +51,26 @@ def main():
             search.fill('')
             expect(cards).to_have_count(tool_count)
             expect(page.locator('#empty')).to_be_hidden()
+            # The lamp key switches theme, keeps it after a reload and is followed by the open tool.
+            theme = 'document.documentElement.dataset.theme + getComputedStyle(document.documentElement).colorScheme'
+            lamp = browser.new_page(color_scheme='light')
+            lamp.on('pageerror', lambda error: errors.append(str(error)))
+            lamp.goto(f'{base}/index.html#tool=Subnet-inator.html')
+            tool = lamp.frame_locator('iframe[title="Subnet-inator"]')
+            expect(tool.locator('h1')).to_be_visible()
+            expect(tool.locator('.lamp-key')).to_have_count(0)
+            key = lamp.get_by_role('button', name='Modalità scura')
+            expect(key).to_have_attribute('aria-pressed', 'false')
+            key.click()
+            expect(key).to_have_attribute('aria-pressed', 'true')
+            expect(tool.locator('html')).to_have_attribute('data-theme', 'dark')
+            lamp.reload()
+            assert lamp.evaluate(theme) == 'darkdark'
+            lamp.goto(f'{base}/Diff-inator.html')
+            assert lamp.evaluate(theme) == 'darkdark'
+            lamp.get_by_role('button', name='Modalità scura').click()
+            expect(lamp.locator('html')).to_have_attribute('data-theme', 'light')
+            lamp.close()
             # Every tool has a sheet: the machine is rendered, Vesper's sketch stays a sketch.
             sheets = page.get_by_role('button', name='Scheda di')
             expect(sheets).to_have_count(tool_count)
