@@ -150,9 +150,8 @@ function calcola() {
   }
   for (const code of new Set([da, a])) if (code !== 'EUR') voci.push([C[code].past ? 'Cambio fisso con l’euro' : 'Cambio con l’euro', `1 € = ${numero(C[code].rate, 6)} ${code}`]);
   $('dettagli').replaceChildren(...voci.flatMap(([k, v]) => [Object.assign(document.createElement('dt'), {textContent: k}), Object.assign(document.createElement('dd'), {textContent: v})]));
-  const variabile = [da, a].some(code => !C[code].past && code !== 'EUR'), prezzi = Math.min(y, z) < last;
-  $('fonte').textContent = [variabile && `Cambi indicativi del ${new Date(cambi.giorno + 'T12:00').toLocaleDateString('it-IT')}${cambi.freschi ? '' : ', salvati con lo strumento: quelli del giorno non sono stati scaricati'}.`,
-    prezzi && Math.max(y, z) > last && `«Oggi» usa i prezzi medi del ${last}, l’ultimo anno completo.`].filter(Boolean).join(' ');
+  const giorno = new Date(cambi.giorno + 'T12:00').toLocaleDateString('it-IT', {day: 'numeric', month: 'long', year: 'numeric'});
+  $('fonte').textContent = `Cambi aggiornati al ${giorno}${cambi.freschi || [da, a].every(code => C[code].past || code === 'EUR') ? '' : ', salvati con lo strumento: quelli di oggi non sono stati scaricati'}. Prezzi aggiornati al ${last}${Math.min(y, z) < last && Math.max(y, z) > last ? ', l’ultimo anno completo: «oggi» usa quelli' : ''}.`;
 }
 
 /* ---------- inflazione anno per anno ---------- */

@@ -3,6 +3,7 @@ import base64
 import functools
 import http.server
 import json
+import re
 import threading
 import zipfile
 from pathlib import Path
@@ -243,6 +244,10 @@ def main():
             # Valut-inator: official euro rates and consumer prices, with the rates saved in the page.
             page.goto(f'{base}/Valut-inator.html')
             expect(page.locator('#risultato')).to_have_text('651,66 euro')
+            expect(page.locator('#fonte')).to_have_text(re.compile(r'^Cambi aggiornati al \d+ \w+ \d{4}\. Prezzi aggiornati al \d{4}'))
+            page.locator('#a').select_option('USD')
+            expect(page.locator('#fonte')).to_contain_text('quelli di oggi non sono stati scaricati')
+            page.locator('#a').select_option('EUR')
             page.locator('#importo').fill('1.936,27')
             page.locator('#annoDa').fill('2002')
             expect(page.locator('#cosa')).to_have_text('1936,27 lire italiane al cambio fisso')
