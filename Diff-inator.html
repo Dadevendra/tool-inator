@@ -11,14 +11,20 @@
 <script src="./assets/tool-navigation.js" defer></script>
 <script src="./assets/light.js" defer></script>
 <style>
+:root{--accent:#235a3f}
 .hidden{display:none!important}
 .toolbar,.results-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .spacer{flex:1}
 .statusbar{display:flex;flex-wrap:wrap;gap:6px 24px;color:var(--soft);font-size:15px}
-.statusbar strong{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-.statusbar .added,.statusbar .added strong{color:var(--good)}
-.statusbar .removed,.statusbar .removed strong{color:var(--bad)}
-.statusbar .changed,.statusbar .changed strong{color:var(--warn)}
+/* i contatori del comparatore */
+.statusbar span{display:flex;align-items:center;gap:8px}
+.statusbar strong{min-width:34px;padding:3px 9px;border-radius:7px;background:#17191a;box-shadow:inset 0 2px 5px #000;color:#f6efdc;font-weight:600;font-variant-numeric:tabular-nums;text-align:center}
+.statusbar .added{color:var(--good)}
+.statusbar .added strong{color:#8fd8a4}
+.statusbar .removed{color:var(--bad)}
+.statusbar .removed strong{color:#f3a08c}
+.statusbar .changed{color:var(--warn)}
+.statusbar .changed strong{color:#f2c14e}
 .editors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 .editor{min-width:0}
 .editor-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
@@ -42,7 +48,7 @@
 .inline-add{border-radius:3px;background:#9ccda3}
 .blank{background:#efede8}
 .chunk-start{border-top:1px solid var(--line)}
-.active{outline:2px solid var(--blue);outline-offset:-2px}
+.active{outline:2px solid var(--accent);outline-offset:-2px}
 .empty{padding:36px 24px;color:var(--soft);font-size:16px;text-align:center}
 @media(max-width:760px){.editors{grid-template-columns:minmax(0,1fr)}.editor textarea{height:180px}.spacer{display:none}}
 </style>

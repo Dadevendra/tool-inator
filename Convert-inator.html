@@ -11,6 +11,7 @@
 <script src="./assets/tool-navigation.js" defer></script>
 <script src="./assets/light.js" defer></script>
 <style>
+:root{--accent:#9a3d0b}
 /* telefono: una colonna con fogli a scomparsa; desktop: categorie a sinistra e banco di conversione */
 svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .icon{display:grid;flex:none;place-items:center;width:46px;height:46px;padding:0}
@@ -28,13 +29,14 @@ svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:
 .unit svg{width:18px;height:18px}
 .mini{display:grid;flex:none;place-items:center;min-width:46px;min-height:40px;padding:0 12px}
 #va,#out{display:block;width:100%;height:76px;padding:0 18px;border-radius:18px;font-size:44px;font-weight:600;line-height:74px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-#out{box-shadow:var(--well);overflow:auto hidden;white-space:nowrap;user-select:all;scrollbar-width:none}
+/* il risultato si accende sulle valvole, come alla base della bilancia */
+#out{background:#17100c;box-shadow:inset 0 3px 12px #000,calc(var(--dx,.6)*1.5px) calc(var(--dy,.8)*1.5px) 1px #ffffffd9;color:#ffb469;text-shadow:0 0 16px #ff7a1cb3;overflow:auto hidden;white-space:nowrap;user-select:all;scrollbar-width:none}
 #swap{display:grid;place-items:center;justify-self:center;width:54px;height:54px;margin:4px 0;padding:0;border-radius:50%}
 #swap svg{transition:rotate .3s}
 #formula{overflow-wrap:anywhere}
 .dial{position:relative;height:72px;border:1px solid var(--edge);border-radius:18px;background:#ebe9e5b3;box-shadow:var(--field);overflow:hidden;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
 .dial i{position:absolute;inset:0 0 26px;background:linear-gradient(90deg,var(--soft) 2px,transparent 2px) var(--x,0px) 100%/60px 26px repeat-x,linear-gradient(90deg,#8d8781 1px,transparent 1px) var(--x,0px) 100%/12px 14px repeat-x}
-.dial::after{content:"";position:absolute;top:0;left:50%;width:4px;height:48px;margin-left:-1px;border-radius:0 0 2px 2px;background:var(--blue)}
+.dial::after{content:"";position:absolute;top:0;left:50%;width:4px;height:48px;margin-left:-1px;border-radius:0 0 2px 2px;background:#c0271a}
 .dial span{position:absolute;inset:auto 0 3px;color:var(--soft);font-size:14px;text-align:center}
 #all{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:4px 12px}
 .res{display:flex;min-width:0;border-radius:14px}
@@ -44,7 +46,7 @@ svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:
 .res b,.opt b{display:block;font-size:18px;font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .res .copy{display:grid;place-items:center;padding:0 13px;color:var(--soft)}
 .sel{background:#e4e1dc;box-shadow:var(--field)}
-.sel b{color:var(--blue)}
+.sel b{color:var(--accent)}
 .fam{margin:22px 0 8px;font-size:16px;font-weight:600}
 .fam:first-child{margin-top:0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px}

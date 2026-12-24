@@ -11,6 +11,7 @@
 <script src="./assets/tool-navigation.js" defer></script>
 <script src="./assets/light.js" defer></script>
 <style>
+:root{--accent:#744c00;--enamel:#e5a21c;--on:#231a05}
 .layout{grid-template-columns:minmax(0,1fr) 420px}
 .controls{display:grid;gap:28px;min-width:0}
 .preview{position:sticky;top:20px}
@@ -20,12 +21,14 @@
 .chips,.presets{display:flex;flex-wrap:wrap;gap:12px}
 .chip{padding:8px 14px}
 .preset{width:46px;height:46px;padding:0;border:4px solid #f8f7f4;border-radius:50%}
-.preset[aria-pressed=true]{outline:2px solid var(--blue);outline-offset:2px;box-shadow:var(--key)}
+.preset[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:2px;box-shadow:var(--key)}
 .colors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .color{display:grid;gap:6px;font-size:15px}
 .color input{width:100%}
 .color input:disabled{opacity:.35;cursor:not-allowed}
-.qrbox{position:relative;width:100%;max-width:364px;margin:0 auto;aspect-ratio:1;border-radius:20px;overflow:hidden;background:#fff;box-shadow:var(--key)}
+/* il foglio sul piano del plotter, fermato da quattro mollette */
+.qrbox{position:relative;width:calc(100% - 48px);max-width:316px;margin:24px auto;aspect-ratio:1;background:#fff;box-shadow:0 0 0 12px #26292b,0 0 0 24px var(--enamel),calc(var(--dx,.6)*12px) calc(var(--dy,.8)*12px) 22px 24px #3b332b59;border-radius:4px}
+.qrbox::after{--clip:#0000 8px,#a9b0b4 9px,#dfe3e5 13px 16px,#0000 17px;content:"";position:absolute;inset:-3px;background:linear-gradient(135deg,var(--clip)) 0 0,linear-gradient(225deg,var(--clip)) 100% 0,linear-gradient(315deg,var(--clip)) 100% 100%,linear-gradient(45deg,var(--clip)) 0 100%;background-size:30px 30px;background-repeat:no-repeat;pointer-events:none}
 .qrbox canvas{display:block;width:100%!important;height:100%!important}
 .hint{position:absolute;inset:0;display:none;place-items:center;padding:24px;background:#fffd;color:var(--ink);font-weight:600;text-align:center}
 .is-empty .hint{display:grid}

@@ -1,5 +1,6 @@
 /* Le macchine delle schede. Chiave = nome dello strumento, senza -inator; ogni altro nome riceve `prototype`.
-   Ogni macchina restituisce {root, tick(t, dt), poke(), paint()}: root poggia su y = 0 e guarda verso +z;
+   Ogni macchina restituisce {root, tick(t, dt), poke(), paint()}; i pezzi con `tap` rispondono da soli al clic, `hint` lo dice
+   a chi guarda e `key(tasto)` fa lo stesso dalla tastiera. `poke` è il clic su tutto il resto. root poggia su y = 0 e guarda verso +z;
    `ex` è lo spostamento da cui un pezzo arriva al suo posto. `view` è il punto da cui è stato disegnato il progetto:
    angoli, centro del foglio e quante unità stanno nella sua larghezza; coincide con l'immagine della homepage.
    `close` è quanto ci si avvicina a macchina finita. */
@@ -12,7 +13,7 @@ window.LabMachines = (() => {
 
   /* ---------- materiali ---------- */
   const enamel = c => ({c, rough: .2}), metal = (c, rough) => ({c, rough, metal: 1});
-  const RED = enamel('#d2301c'), CREAM = enamel('#eee4cc'), PETROL = enamel('#125468'), MUSTARD = enamel('#e09a12'), GREEN = enamel('#2c6a4c'), WHITE = enamel('#f3f1ea');
+  const RED = enamel('#d2301c'), CREAM = enamel('#eee4cc'), PETROL = enamel('#125468'), MUSTARD = enamel('#e09a12'), GREEN = enamel('#2c6a4c'), BLUE = enamel('#1f56a8'), PLUM = enamel('#74407a'), WHITE = enamel('#f3f1ea');
   const BLACK = {c: '#17181a', rough: .42}, RUBBER = {c: '#1b1c1d', rough: .85}, FELT = {c: '#21483d', rough: .95}, PAPER = {c: '#f5f0e3', rough: .9};
   const BRASS = metal('#dcaa4c', .22), OLDBRASS = metal('#b8893c', .36), STEEL = metal('#c4cacd', .3), CHROME = metal('#e9edee', .09), IRON = metal('#61676a', .48), COPPER = metal('#cf7b4d', .26);
   const WALNUT = {c: '#6d3f22', rough: .38, kind: 2}, MARBLE = {c: '#e9e7e1', rough: .14};
@@ -52,6 +53,7 @@ window.LabMachines = (() => {
     rows.forEach((row, y) => [...row].forEach((letter, x) => {
       keys[letter] = k.part(board, {p: [(x - (row.length - 1) / 2) * .258 + (y - 1) * .04, .13, -.33 + y * .25], tex: letters}, [
         [cyl(.034, .12), STEEL, [0, -.12, 0]], [lathe([[0, 0], [.1, 0], [.112, .02], [.108, .05], [.09, .056]], 28), CHROME], [ring(0, .094, 28), {kind: 1, rough: .22}, [0, .05, 0], FLAT, 1, [x / 10, y / 3, (x + 1) / 10, (y + 1) / 3]]]);
+      keys[letter].tap = () => strike(letter);
     }));
     /* tabellone a palette */
     const tower = k.part(root, {p: [0, 1.0, -.52], r: [-.1, 0, 0], ex: [0, 1.3, -.2]}, [
@@ -93,8 +95,10 @@ window.LabMachines = (() => {
 
     let index = 0, next = .6, press = null, pressed = 0, clock = 0, spin = 0, say = 'INATOR';
     const speak = letter => { before = {shown, word}; shown = letter; word = CITIES[letter.charCodeAt(0) - 65].toUpperCase(); flip = 0; press = letter; pressed = clock; };
+    /* chi preme un tasto ha il tempo di leggerlo prima che la macchina riprenda da sola */
+    const strike = letter => { speak(letter); next = clock + 9; };
     return {
-      root, paint() { letters.redraw(); display.redraw(); plate.redraw(); },
+      root, hint: 'Clicca o digita una lettera, trascina per girarla', key(letter) { keys[letter] && strike(letter); }, paint() { letters.redraw(); display.redraw(); plate.redraw(); },
       poke() { next = clock; },
       tick(t, dt) {
         clock = t;
@@ -427,14 +431,14 @@ window.LabMachines = (() => {
       return k.part(axle, {tex: skin}, [[lathe([[R, -.118], [R, .118]], 84), {kind: 1, rough: .4}, undefined, undefined, undefined, [0, 1 - (i + 1) / 8, 1, 1 - i / 8]], [lathe([[.2, -.12], [R - .02, -.12], [R, -.118]], 56), STONE], [lathe([[R, .118], [R - .02, .12], [.2, .12]], 56), STONE], [prism(span(112, j => { const a = j / 112 * TAU, r = R + (j % 2 ? .035 : .012); return [r * cos(a), r * sin(a)]; }), .045, .008, .4), BRASS, [0, .15, 0], [PI / 2, 0, 0]]]);
     });
     /* mirino */
-    const sight = k.part(root, {p: [0, 1.4, 0], r: [-.2, 0, 0], ex: [0, 0, .9]}, [[box(2.56, .05, .06, .015), BRASS, [0, .17, .69]], [box(2.56, .05, .06, .015), BRASS, [0, -.17, .69]], [box(.06, .39, .06, .015), BRASS, [-1.27, 0, .69]], [box(.06, .39, .06, .015), BRASS, [1.27, 0, .69]], ...[-1, 1].map(d => [prism([[-.07, .07], [-.07, -.07], [.06, 0]], .04, .008), RED, [d * 1.36, 0, .69], [0, 0, d > 0 ? PI : 0]])]);
+    const sight = k.part(root, {p: [0, 1.4, 0], r: [-.2, 0, 0], ex: [0, 0, .9]}, [[box(2.56, .05, .06, .015), BRASS, [0, .17, .69]], [box(2.56, .05, .06, .015), BRASS, [0, -.17, .69]], [box(.06, .39, .06, .015), BRASS, [-1.27, 0, .69]], [box(.06, .39, .06, .015), BRASS, [1.27, 0, .69]], ...[-1, 1].map(d => [prism([[-.07, .07], [-.07, -.07], [.06, 0]], .04, .008), BLUE, [d * 1.36, 0, .69], [0, 0, d > 0 ? PI : 0]])]);
     /* arco del lucchetto */
     const shackle = k.part(root, {p: [0, 2.0, -.05], ex: [0, 1.5, 0]}, [[tube([[-.95, -.3, 0], [-.95, .3, 0], [-.88, .72, 0], [-.55, 1.02, 0], [0, 1.12, 0], [.55, 1.02, 0], [.88, .72, 0], [.95, .3, 0], [.95, -.3, 0]], .11, {seg: 20, steps: 10}), CHROME], ...[-1, 1].map(d => [torus(.115, .02, 24), BRASS, [d * .95, -.12, 0]])]);
-    k.part(root, {ex: [0, .7, 0]}, [[box(2.55, .16, .5, .05, 3), RED, [0, 2.1, -.05]], [cyl(.17, .08), BRASS, [-.95, 2.15, -.05]], [cyl(.17, .08), BRASS, [.95, 2.15, -.05]], ...[-.45, .45].map(x => [cyl(.03, .03), CHROME, [x, 2.17, .1]])]);
+    k.part(root, {ex: [0, .7, 0]}, [[box(2.55, .16, .5, .05, 3), BLUE, [0, 2.1, -.05]], [cyl(.17, .08), BRASS, [-.95, 2.15, -.05]], [cyl(.17, .08), BRASS, [.95, 2.15, -.05]], ...[-.45, .45].map(x => [cyl(.03, .03), CHROME, [x, 2.17, .1]])]);
     const pilot = k.part(root, {p: [0, 2.2, -.05], ex: [0, .8, 0]}, [[ball(.075), lamp('#7dff9a')]]);
     k.part(root, {p: [0, 2.17, -.05], ex: [0, .7, 0]}, [[torus(.08, .022, 24), CHROME]]);
     /* volantino e ingranaggi */
-    const crank = k.part(root, {p: [1.62, 1.4, 0], ex: [1.5, 0, 0]}, [[torus(.42, .035, 48), CHROME, [0, 0, 0], SIDE], ...span(3, i => [box(.05, .84, .05, .02), CHROME, [0, 0, 0], [i / 3 * PI, 0, 0]]), [cyl(.1, .14), RED, [-.06, 0, 0], SIDE], [lathe([[0, 0], [.04, 0], [.06, .1], [.045, .26], [0, .28]], 20), BLACK, [.02, .42, 0], SIDE]]);
+    const crank = k.part(root, {p: [1.62, 1.4, 0], ex: [1.5, 0, 0]}, [[torus(.42, .035, 48), CHROME, [0, 0, 0], SIDE], ...span(3, i => [box(.05, .84, .05, .02), CHROME, [0, 0, 0], [i / 3 * PI, 0, 0]]), [cyl(.1, .14), BLUE, [-.06, 0, 0], SIDE], [lathe([[0, 0], [.04, 0], [.06, .1], [.045, .26], [0, .28]], 20), BLACK, [.02, .42, 0], SIDE]]);
     const cogs = [[.34, 24, 1.0, 1], [.2, 14, .42, -24 / 14]].map(([r, teeth, y, ratio]) => ({ratio, node: k.part(root, {p: [-1.54, .4 + y, 0], ex: [-1.4, 0, 0]}, [[gear(teeth, r, .06), BRASS, [0, 0, 0], TURN], [cyl(.05, .12), STEEL, [-.06, 0, 0], SIDE]])}));
     /* catenacci */
     const bolts = [.62, .9].map(z => k.part(root, {p: [0, .25, z - .76]}, [[cyl(.07, .5), CHROME, [1.3, 0, 0], SIDE]]));
@@ -467,7 +471,7 @@ window.LabMachines = (() => {
     const plate = badge(k, root, 'Layer-inator', [1.35, .21, .45], [0, 0, 0], .62);
     const rider = (x, ex, solids, options = {}) => k.part(root, {p: [x, .36, 0], ex, ...options}, [[box(.2, .14, .66, .03), BLACK, [0, .06, 0]], [cyl(.035, .5), CHROME, [0, .1, 0]], [cyl(.045, .1), BRASS, [0, .06, .33], [PI / 2, 0, 0]], ...solids]);
     /* lanterna */
-    rider(-1.72, [-1.3, .2, 0], [[box(.62, .86, .74, .06, 3), RED, [-.02, 1.06, 0]], [pipe(.2, .15, .26), BLACK, [-.02, 1.46, 0]], [cyl(.26, .05), BLACK, [-.02, 1.72, 0]], [pipe(.25, .2, .22), BRASS, [.28, 1.06, 0], SIDE], ...span(5, i => [box(.4, .02, .02, .004), BLACK, [-.02, .8 + i * .08, .376]])]);
+    rider(-1.72, [-1.3, .2, 0], [[box(.62, .86, .74, .06, 3), PLUM, [-.02, 1.06, 0]], [pipe(.2, .15, .26), BLACK, [-.02, 1.46, 0]], [cyl(.26, .05), BLACK, [-.02, 1.72, 0]], [pipe(.25, .2, .22), BRASS, [.28, 1.06, 0], SIDE], ...span(5, i => [box(.4, .02, .02, .004), BLACK, [-.02, .8 + i * .08, .376]])]);
     const bulb = k.part(root, {p: [-1.34, 1.42, 0], ex: [-1.3, .2, 0]}, [[ball(.17), lamp('#ffe2a0')]]);
     rider(-1.02, [-.8, .3, 0], [[torus(.4, .045, 48), BRASS, [0, 1.06, 0], SIDE]]);
     k.part(root, {p: [-1.02, 1.42, 0], ex: [-.8, .3, 0]}, [[ball(.38, 28), {glass: true, c: '#cfeee6', a: .1}, [0, 0, 0], [0, 0, 0], [.28, 1, 1]]]);
@@ -525,7 +529,7 @@ window.LabMachines = (() => {
   }
 
   /* ================= gli strumenti del Dott. Vesper: stesse misure dei suoi schizzi ================= */
-  const OAK = {c: '#b07c4a', rough: .42, kind: 2}, ALU = metal('#cfd4d6', .32), BLUE = enamel('#1f56a8'), PLASTER = {c: '#f4f1ea', rough: .75}, CLOTH = {c: '#c9503a', rough: .9}, LINEN = {c: '#ece6d8', rough: .92}, TILE = {c: '#a9c4c6', rough: .25};
+  const OAK = {c: '#b07c4a', rough: .42, kind: 2}, ALU = metal('#cfd4d6', .32), PLASTER = {c: '#f4f1ea', rough: .75}, CLOTH = {c: '#c9503a', rough: .9}, LINEN = {c: '#ece6d8', rough: .92}, TILE = {c: '#a9c4c6', rough: .25};
   /* scatola nelle unità dello schizzo: centro x, base y, centro z, larghezza, altezza, profondità */
   const drawn = (s, up) => {
     const at = (x, y, z) => [x * s, up + y * s, z * s];
@@ -641,7 +645,7 @@ window.LabMachines = (() => {
     };
   }
 
-  /* calcio balilla: la palla gira e le stecche la inseguono */
+  /* calcio balilla: si gioca da solo finché non si tocca una stecca */
   function balilla(k) {
     const s = .0245, {at, block, wire} = drawn(s, 1), root = k.part();
     const turf = k.screen(1060, 520, (g, W, H) => { fill(g, '#2f7a4e', 0, 0, W, H); span(10, i => i % 2 || fill(g, '#2a7047', i * 106, 0, 106, H)); g.strokeStyle = '#f4f1e8'; g.lineWidth = 7; g.strokeRect(6, 6, W - 12, H - 12); g.beginPath(); g.moveTo(W / 2, 0); g.lineTo(W / 2, H); g.moveTo(W / 2 + 90, H / 2); g.arc(W / 2, H / 2, 90, 0, TAU); g.stroke(); g.strokeRect(6, 150, 104, 220); g.strokeRect(W - 110, 150, 104, 220); });
@@ -652,29 +656,67 @@ window.LabMachines = (() => {
     k.part(root, {ex: [0, .2, 1.1], tex: code}, [block(0, 2, 31, 13, 13, .8, BRASS, .008), [quad(11.4 * s, 11.4 * s), PRINT, at(0, 8.5, 31.45)]]);
     /* otto stecche, due squadre */
     const rows = [[-46, [0]], [-33, [-9, 9]], [-20, [-15, 0, 15]], [-6, [-18, -9, 0, 9, 18]], [7, [-18, -9, 0, 9, 18]], [20, [-15, 0, 15]], [33, [-9, 9]], [46, [0]]].map(([x, men], i) => {
-      const near = i % 2 ? -1 : 1, shirt = near > 0 ? RED : BLUE;
-      const node = k.part(root, {p: at(x, 24, 0), ex: [0, .9, near * .9]}, [[cyl(.02, (68 + 14) * s, .004, 14), CHROME, [0, 0, (near > 0 ? -37 : -51) * s], [PI / 2, 0, 0]], [lathe([[0, 0], [.045, 0], [.055, .04], [.044, .14], [.055, .25], [.04, .28], [0, .28]], 20), BLACK, [0, 0, near * 56 * s - .14], [PI / 2, 0, 0]],
+      const near = i % 2 ? -1 : 1, shirt = near > 0 ? RED : BLUE, reach = min(17, 24 - max(...men));
+      const node = k.part(root, {p: at(x, 24, 0), ex: [0, .9, near * .9]}, [[cyl(.02, (82 + reach) * s, .004, 14), CHROME, [0, 0, (near > 0 ? -31 - reach : -51) * s], [PI / 2, 0, 0]], [lathe([[0, 0], [.045, 0], [.055, .04], [.044, .14], [.055, .25], [.04, .28], [0, .28]], 20), BLACK, [0, 0, near * 56 * s - .14], [PI / 2, 0, 0]],
         ...men.flatMap(z => [[box(3 * s, 7 * s, 3.8 * s, .018), shirt, [0, .2 * s, z * s]], [box(1.8 * s, 4.6 * s, 2.6 * s, .01), {c: '#f0ece0', rough: .4}, [0, -5.2 * s, z * s]], [ball(1.6 * s, 16), {c: '#e8b48a', rough: .5}, [0, 5.4 * s, z * s]]])]);
-      return {x, men, near, node, spin: 0, slide: 0};
+      const row = {x, men, near, node, spin: 0, slide: 0, age: 9, lift: 0, reach};
+      node.tap = () => { shooter = row; };
+      return row;
     });
     const sphere = k.part(root, {p: at(0, 17.6, 8), ex: [0, 1.5, 0]}, [[ball(2.2 * s, 20), WHITE]]);
     k.part(root, {ex: [-.9, .5, 0]}, [wire([[-59.4, 19.5, -20], [-59.4, 19.5, 20]], .012, CHROME, {straight: true}), ...span(6, i => [ball(1.9 * s, 14), i > 3 ? RED : BLUE, at(-59.4, 19.5, -14 + i * 4.6 + (i > 3 ? 5 : 0))]), ...[-20, 20].map(z => block(-58.6, 18, z, 2.4, 3, 1.4, BRASS, .006))]);
     const plate = badge(k, root, 'Balilla-inator', at(-36, 7.5, 31.2), [0, 0, 0], .7);
-    let play = 0, cheer = 0;
-    const where = q => [48 * sin(q * 1.1) * cos(q * .31), 20 * sin(q * 1.73 + 1)];
+    /* la partita, nelle unità dello schizzo. I rossi (near = 1) attaccano verso +x, i blu verso -x. La stecca toccata
+       diventa `shooter`: la più vicina alla pallina gliela passa, lei la ferma, carica e tira in porta */
+    const puck = {x: 0, z: 8, vx: 30, vz: 22};
+    let shooter = null, loaded = 0, last = null, scored = 0, winner = 0;
+    const closest = () => rows.reduce((best, row) => abs(row.x - puck.x) < abs(best.x - puck.x) ? row : best);
+    const gap = row => row.men.reduce((best, m) => abs(puck.z - m) < abs(puck.z - best) ? m : best, row.men[0]);
+    const send = (row, x, z, speed) => { const l = Math.hypot(x - puck.x, z - puck.z) || 1; puck.vx = (x - puck.x) / l * speed; puck.vz = (z - puck.z) / l * speed; row.age = 0; last = row; };
+    const chance = size => (Math.random() - .5) * size;
+    const roll = dt => {
+      const speed = Math.hypot(puck.vx, puck.vz), near = closest(), away = puck.x - near.x, met = abs(gap(near) + near.slide - puck.z) < 4.1;
+      if (shooter === near && abs(away) < (away * puck.vx < 0 ? 4 : 7.2)) {
+        puck.vx = puck.vz = 0; loaded += dt;
+        if (loaded > .24 && (met || loaded > .8)) { send(near, near.near * 52, chance(12), 135); shooter = null; loaded = 0; }
+        return;
+      }
+      if (shooter && (shooter.x - puck.x) * puck.vx <= 0) send(near, shooter.x, clamp(puck.z, -14, 14), 85);
+      else if (!shooter && near !== last && abs(away) < 4 && met) {
+        /* le altre la giocano una volta su due; un tiro lo parano di rado, e solo gli avversari */
+        if (Math.random() < (speed < 95 ? .5 : near.near * puck.vx < 0 ? .1 : 0)) send(near, puck.x + near.near * 40, puck.z + chance(56), 50 + chance(16));
+        else { last = near; near.lift = .3; }
+      }
+      const pace = max(26, Math.hypot(puck.vx, puck.vz) * (1 - .3 * dt)) / (Math.hypot(puck.vx, puck.vz) || 1);
+      puck.vx *= pace; puck.vz *= pace;
+      if (abs(puck.vx) < 12) puck.vx = puck.vx < 0 ? -12 : 12;
+      puck.x += puck.vx * dt; puck.z += puck.vz * dt;
+      if (abs(puck.z) > 23.6) { puck.z = clamp(puck.z, -23.6, 23.6); puck.vz *= -1; }
+      if (abs(puck.x) > 50.6) {
+        if (abs(puck.z) < 8.6) { scored = 1.4; winner = puck.x > 0 ? 1 : -1; }
+        else { puck.x = clamp(puck.x, -50.6, 50.6); puck.vx *= -1; last = null; }
+      }
+    };
     return {
       root, view: {turn: -.62, tilt: .62, at: [.04, 1.026, .006], span: 6.131, close: .68},
       notes: {at: [23, 18.5], words: [['qui c’è il QR', 14, 318], ['rullata: non vale', 552, 30, 'right']], lines: 'M73 297Q193 249 326 200M319 208L327 200L316 197M474 37Q400 42 318 46M327 40L319 46L328 51'},
-      paint() { turf.redraw(); code.redraw(); plate.redraw(); }, poke() { cheer = 1; },
+      hint: 'Clicca una stecca, o premi da 1 a 8, per tirare', key(digit) { rows[digit - 1]?.node.tap(); },
+      paint() { turf.redraw(); code.redraw(); plate.redraw(); }, poke() { shooter = closest(); },
       tick(t, dt) {
-        play += dt; cheer = max(0, cheer - dt * .55);
-        const [x, z] = play ? where(play) : [0, 8], [nx] = where(play + .05);
-        sphere.p = at(x, 17.6, z); sphere.r = [z * .4, 0, -x * .4];
+        if (scored > 0) {
+          scored -= dt;
+          if (scored <= 0) Object.assign(puck, {x: 0, z: -22, vx: -winner * 24, vz: 40}); /* rimette in gioco chi ha subito */
+        } else for (let i = 0; i < 4; i++) dt && scored <= 0 && roll(dt / 4);
+        sphere.hidden = scored > 0;
+        sphere.p = at(puck.x, 17.6, puck.z); sphere.r = [puck.z * .4, 0, -puck.x * .4];
         rows.forEach(row => {
-          const close = max(0, 1 - abs(x - row.x) / 7), aim = row.men.reduce((best, m) => abs(z - m) < abs(z - best) ? m : best, row.men[0]);
-          row.slide += (clamp(z - aim, -7, 7) - row.slide) * min(1, dt * 5);
-          row.spin += (close * 1.1 * (nx > x ? 1 : -1) - row.spin) * min(1, dt * 12);
-          row.node.p = at(row.x, 24, row.slide); row.node.r = [0, 0, row.spin + ease(1 - cheer) * TAU * 2 * (cheer ? row.near : 0)];
+          const armed = row === shooter;
+          row.age += dt; row.lift = max(0, row.lift - dt);
+          row.slide += (clamp(puck.z - gap(row), -row.reach, row.reach) - row.slide) * min(1, dt * (armed ? 16 : 6));
+          const pose = armed ? -1.1 : row.age < .34 ? 1.7 * sin(row.age / .34 * PI) : row.lift ? -.9 : 0;
+          row.spin += (pose * row.near - row.spin) * min(1, dt * 26);
+          /* chi segna fa girare le sue stecche */
+          row.node.p = at(row.x, 24, row.slide); row.node.r = [0, 0, row.spin + (scored > 0 && row.near === winner ? ease(1 - scored / 1.4) * TAU * 2 * winner : 0)];
         });
       }
     };

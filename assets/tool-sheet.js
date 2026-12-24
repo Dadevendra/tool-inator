@@ -48,6 +48,8 @@
   }
   sheet.addEventListener('click', event => { if (event.target === sheet) sheet.close(); });
   sheet.addEventListener('close', () => { run = null; });
+  /* le macchine che si toccano rispondono anche alla tastiera */
+  sheet.addEventListener('keydown', event => { if (event.key.length === 1 && event.key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey) run?.key?.(event.key.toUpperCase()); });
 
   /* ---------- motore, scaricato alla prima scheda ---------- */
   let loading = null, kit = null, run = null;
@@ -90,14 +92,15 @@
     scene.kids.push(machine.root);
     const floor = kit.part(scene, {fixed: true}, [[quad(16, 16), {floor: true}, [0, .004, 0], [-Math.PI / 2, 0, 0]]]);
     const upright = {p: view.at, r: [-view.tilt, view.turn, 0]}, lying = {p: [0, 0, vesper ? .1 : .45], r: [-Math.PI / 2, vesper ? -.1 : .05, 0]}, flat = {p: [], r: []};
-    const print = kit.screen(size, Math.round(size / shape), (g, w, h) => paper(g, w, h, name, machine.notes)), drawing = kit.trace(size, Math.round(size / shape));
+    const print = kit.screen(size, Math.round(size / shape), (g, w, h) => paper(g, w, h, name, machine.notes)), [drawing, faded] = [0, 1].map(() => kit.trace(size, Math.round(size / shape)));
     const leaf = kit.part(scene, {fixed: true}, [[box(wide, tall, .02, .004, 1), {c: vesper ? '#fbfaf5' : '#f8f9f9', rough: .92}]]);
-    (vesper ? [drawing, print] : [print, drawing]).forEach((tex, i) => kit.part(leaf, {fixed: true, tex}, [[quad(wide, tall), {decal: true, kind: 1, rough: .92}, [0, 0, .011 + i * .002]]]));
+    const leaves = (vesper ? [faded, drawing, print] : [print, faded, drawing]).map((tex, i) => kit.part(leaf, {fixed: true, tex}, [[quad(wide, tall), {decal: true, kind: 1, rough: .92}, [0, 0, .011 + i * .002]]]));
+    const tint = leaves.find(item => item.tex === drawing);
     kit.seal(); print.redraw(); machine.paint(); machine.tick(0, 0);
     /* lontano e con poco campo: una vista senza prospettiva, come nel disegno */
     const camera = (turn, tilt, at, half, far) => ({eye: [at[0] + Math.sin(turn) * Math.cos(tilt) * far, at[1] + Math.sin(tilt) * far, at[2] + Math.cos(turn) * Math.cos(tilt) * far], at, fov: 2 * Math.atan(half / far), reach: 6.5});
-    drawing.draw(scene, camera(view.turn, view.tilt, view.at, tall / 2, 100), {ink, width: size * .0024, hand: vesper ? size * .006 : 0});
-    canvas.classList.remove('on'); stage.append(canvas);
+    [drawing, faded].forEach((tex, i) => tex.draw(scene, camera(view.turn, view.tilt, view.at, tall / 2, 100), {ink, width: size * .0024, hand: vesper ? size * .006 : 0, ...(i && {wash: .1})}));
+    canvas.classList.remove('on'); stage.append(canvas); stage.dataset.hint = machine.hint || 'Trascina per girarla, clicca per azionarla';
     const still = () => calm.matches || kit.slow;
     let clock = 0, work = 0, last = performance.now(), sharp = 2, pace = .016, yaw = 0, pitch = 0, drag = null;
     if (still()) { clock = 99; for (; work < 2.5; work += .04) machine.tick(work, .04); }
@@ -107,6 +110,7 @@
       const lay = ease((clock - LAY) / 1), near = ease((clock - LAY) / 2), end = ease((clock - LAY) / (READY - LAY)), busy = Math.sin(Math.PI * end);
       flat.p = upright.p.map((v, i) => mix(v, lying.p[i], lay)); flat.r = upright.r.map((v, i) => mix(v, lying.r[i], lay));
       leaf.p = flat.p; leaf.r = flat.r; floor.glow[3] = lay;
+      tint.glow[3] = 1 - ease((clock - FIRST) / (SPREAD + .6)); /* i pezzi, alzandosi, si portano via il colore dal foglio */
       /* half: mezza altezza inquadrata; all'inizio il foglio occupa lo stesso posto dell'immagine */
       const half = wide / Math.min(.88 * width, .88 * height * shape) * height / 2;
       const turn = mix(view.turn, vesper ? view.turn + .12 : .42, end) - (vesper ? -.5 : .75) * busy + yaw, tilt = Math.max(.02, Math.min(1.35, mix(view.tilt, Math.max(.3, view.tilt - .12), end) + .2 * busy + pitch));
@@ -129,19 +133,23 @@
       requestAnimationFrame(frame);
     }
     if (still()) draw(); else requestAnimationFrame(now => { last = now; frame(now); });
+    const act = move => {
+      if (clock < READY) { clock = READY; return; } /* chi ha fretta salta il montaggio */
+      move();
+      if (still()) { for (let i = 0; i < 90; i++) machine.tick(work += .04, .04); draw(); }
+    };
+    const under = event => { const box = canvas.getBoundingClientRect(); return kit.pick((event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height); };
+    if (machine.key) mine.key = key => act(() => machine.key(key));
     canvas.onpointerdown = event => { drag = {x: event.clientX, y: event.clientY, yaw, pitch, moved: false}; canvas.setPointerCapture(event.pointerId); };
     canvas.onpointermove = event => {
-      if (!drag) return;
+      if (!drag) { canvas.style.cursor = clock > READY && under(event) ? 'pointer' : ''; return; }
       event.stopPropagation(); /* mentre si gira la macchina la luce resta ferma */
       const x = event.clientX - drag.x, y = event.clientY - drag.y;
       drag.moved ||= Math.hypot(x, y) > 6;
       if (drag.moved) { yaw = drag.yaw - x * .008; pitch = Math.max(-.5, Math.min(1, drag.pitch + y * .005)); if (still()) draw(); }
     };
-    canvas.onpointerup = () => {
-      if (drag && !drag.moved) {
-        if (clock < READY) clock = READY; /* chi ha fretta salta il montaggio */
-        else { machine.poke(); if (still()) { for (let i = 0; i < 90; i++) machine.tick(work += .04, .04); draw(); } }
-      }
+    canvas.onpointerup = event => {
+      if (drag && !drag.moved) act(() => { const piece = under(event); piece ? piece.tap() : machine.poke(); });
       drag = null;
     };
     canvas.onpointercancel = () => { drag = null; };

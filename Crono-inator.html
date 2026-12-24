@@ -12,6 +12,7 @@
 <script src="./assets/light.js" defer></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230b55c4'/%3E%3Cpath d='M12 6.5V12l4 2.5' stroke='white' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
 <style>
+:root{--accent:#6d3f22}
 .head>.clock{flex:none;text-align:right;font-variant-numeric:tabular-nums}
 .clock span{display:block;color:var(--soft);font-size:14px}
 .clock .t{color:var(--ink);font-size:34px;font-weight:600;line-height:1.2;letter-spacing:-.02em}
@@ -22,6 +23,12 @@
 .year-head,.mini-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .year-head{font-size:20px;font-weight:600}
 .year-pct{font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+/* bordo d'ottone, anello petrolio e indice rosso, come sul quadrante */
+.meter{border-color:#a87a2e}
+.meter>:first-child{background:#125468}
+#yrTrack{overflow:visible}
+#yrFill{position:relative}
+#yrFill::after{content:"";position:absolute;right:-7px;bottom:calc(100% - 3px);border:7px solid transparent;border-top:11px solid #c0271a;border-bottom:0}
 .year .meter>:first-child{transition:width .85s cubic-bezier(.22,1,.36,1)}
 .ticks i{position:absolute;top:0;bottom:0;width:1px;background:#fff;mix-blend-mode:difference;opacity:.45}
 .months{position:relative;height:20px;color:var(--soft);font-size:14px}

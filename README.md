@@ -147,7 +147,9 @@ non effettua un deploy del servizio e non abilita automaticamente gli invii.
 ## Grafica
 
 Homepage e strumenti condividono un'unica grafica chiara: i comandi sono in
-rilievo, i risultati incisi, e la luce segue il mouse. Non c'è un tema scuro.
+rilievo, i risultati incisi, e la luce segue il mouse. Ogni strumento prende il
+colore e qualche particolare dalla macchina che lo rappresenta. Non c'è un tema
+scuro.
 
 ## Accessibilità
 

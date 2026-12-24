@@ -11,6 +11,7 @@
 <script src="./assets/light.js" defer></script>
 <link rel="icon" type="image/png" href="https://png2.cleanpng.com/sh/e84e216ae45be5d416f3a154403d6591/L0KzQYm3UsA0N5N2iZH0aYP2gLBuTfZifppoh9C2Y3zsgH7okwQuaqZsf9s2NXG6RYq8hPUzO5JqTqk3MUe7R4G4UMkyPWI8TqcANUG7QYW9Ur5xdpg=/kisspng-favicon-clip-art-buggi-5a7595de23ae67.1787010915176555181462.png">
 <style>
+:root { --accent: #b3261a; }
 #testo { font-size: 20px; }
 .lead span { white-space: nowrap; }
 .vuoto { padding: 8px 0; }
@@ -18,13 +19,16 @@
 .parola h2 { margin-bottom: 6px; overflow-wrap: anywhere; }
 .riga { display: flex; align-items: center; gap: 18px; padding: 8px 0; border-top: 1px solid var(--line); }
 h2 + .riga { border-top: 0; }
-.lett { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; background: #f8f7f4; box-shadow: var(--key); font-size: 24px; font-weight: 600; line-height: 1; }
+/* le palette del tabellone */
+.lett { position: relative; flex: none; display: grid; place-items: center; width: 46px; height: 52px; border-radius: 8px; background: linear-gradient(#33383a 50%, #1f2224 0); box-shadow: calc(var(--dx, .6) * 3px) calc(var(--dy, .8) * 3px) 6px #3b332b99; color: #f6efdc; font-size: 27px; font-weight: 600; line-height: 1; }
+.lett::after { content: ""; position: absolute; inset: 50% 0 auto; height: 1px; background: #0a0b0bbf; }
 .nome { font-size: 22px; line-height: 1.3; overflow-wrap: anywhere; }
-.ini { font-weight: 700; }
-.riga.ignota .lett { background: none; box-shadow: var(--field); }
+.ini { color: var(--accent); font-weight: 700; }
+.riga.ignota .lett { background: none; box-shadow: var(--field); color: var(--ink); }
+.riga.ignota .lett::after { content: none; }
 .riga.ignota .nome { color: var(--soft); font-size: 16px; }
-.nuova .lett { animation: press .25s ease-out; }
-@keyframes press { from { box-shadow: var(--field); scale: .92; } }
+.nuova .lett { animation: flap .25s ease-out; }
+@keyframes flap { from { scale: 1 .1; } }
 @media (max-width: 420px) {
 	.seg { width: 100%; flex-wrap: nowrap; }
 	.seg > * { flex: 1 1 0; min-width: 0; padding-inline: 6px; }

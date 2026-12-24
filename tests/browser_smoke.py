@@ -65,6 +65,13 @@ def main():
                 expect(sheet).to_be_hidden()
                 expect(key).to_be_focused()
             page.get_by_role('button', name='Scheda di Spelling-inator').click()
+            # The machine answers to a click on it and to a typed letter.
+            machine = sheet.locator('canvas.on')
+            views = [machine.screenshot()]
+            for act in (machine.click, lambda: page.keyboard.press('F')):
+                act()
+                views.append(machine.screenshot())
+            assert len(set(views)) == 3
             sheet.get_by_role('link', name='Apri Spelling-inator').click()
             expect(page).to_have_url(f'{base}/index.html#tool=Spelling-inator.html')
             page.get_by_role('link', name='Tool-inator, homepage').click()
