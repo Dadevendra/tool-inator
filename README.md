@@ -14,6 +14,7 @@ dispositivo: i dati inseriti negli strumenti non vengono inviati.
 | [Diff-inator](#diff-inator) | Confronto fra testi e file. |
 | [Passw-inator](#passw-inator) | Password casuali. |
 | [Layer-inator](#layer-inator) | Sfondo rimosso e immagini divise in livelli. |
+| [Valut-inator](#valut-inator) | Valute di oggi e del passato, con l'inflazione. |
 
 La homepage raccoglie anche gli appunti del Dott. Vesper: quattro strumenti che hanno un
 repository proprio e non fanno parte di questi file.
@@ -33,7 +34,8 @@ scheda. Ricaricando la pagina gli input si perdono.
 
 Ogni strumento si può anche aprire da solo, tenendo la directory `assets/` accanto agli HTML.
 Serve la connessione per Qreator-inator, che carica la libreria QR, e per la modalità Foto di
-Layer-inator, che carica il motore di analisi.
+Layer-inator, che carica il motore di analisi. Valut-inator la usa per i cambi del giorno; senza,
+usa quelli salvati con lo strumento.
 
 Non ci sono ancora release: quando saranno pubblicate nella sezione **Releases**, basterà
 estrarre `tool-inator-v<versione>.zip` e aprire `index.html`.
@@ -80,7 +82,7 @@ Calcola una rete IPv4 inserendo un indirizzo e un prefisso CIDR (da /0 a /32) op
 
 ## Diff-inator
 
-Confronta due testi per righe, parole o caratteri, evidenziando aggiunte e rimozioni. Le opzioni permettono di ignorare differenze tra maiuscole e minuscole e di normalizzare gli spazi. Il confronto avviene nel browser; per contenere l'uso di memoria e CPU sono applicati limiti alla dimensione degli input e alla matrice di confronto.
+Confronta due testi o file riga per riga e, dentro le righe modificate, evidenzia la parte cambiata. Le opzioni permettono di ignorare spazi, maiuscole e righe vuote; l'esportazione in `.txt` segue le stesse opzioni. Il confronto avviene nel browser, fino a 20.000 righe complessive e 3.000 modifiche.
 
 ## Passw-inator
 
@@ -97,6 +99,14 @@ Toglie lo sfondo da un'immagine, isola il soggetto in primo piano e scompone il 
 - **Export.** Soggetto PNG (trasparente o su tinta unita), singolo livello PNG, tutti i livelli in ZIP o in un PSD.
 
 I livelli sono una ricostruzione: un file PNG o JPG non conserva quelli usati per crearlo. Un oggetto coperto da un altro resta con la parte nascosta mancante. Il riconoscimento può sbagliare su oggetti sottili, vetri, riflessi e scene senza un soggetto chiaro. Le immagini oltre 12 megapixel (4 sui dispositivi touch) o 4096 px per lato vengono ridotte. Al primo uso della modalità Foto si scaricano circa 60 MB; la connessione serve per il motore ONNX Runtime Web.
+
+## Valut-inator
+
+Converte un importo fra 34 valute in uso e 21 sostituite dall'euro (lira, marco, franco, peseta…) e lo porta da un anno all'altro con l'inflazione: 100.000 lire del 1975 sono circa 652 euro di oggi. Un grafico mostra l'inflazione del Paese anno per anno; toccando una colonna si sceglie l'anno.
+
+- **Prezzi.** Media annua dei prezzi al consumo della [Banca Mondiale](https://data.worldbank.org/indicator/FP.CPI.TOTL) (CC BY 4.0), dal 1960 o dal primo anno disponibile, completata per gli Stati Uniti con il CPI-U del BLS. Per l'euro valgono i prezzi italiani. «Oggi» usa i prezzi dell'ultimo anno completo, il 2025.
+- **Cambi.** Per le valute del passato, i tassi fissi ufficiali con l'euro. Per le altre, quelli del giorno scaricati da jsDelivr: parte solo la richiesta dell'elenco, mai l'importo.
+- **Limiti.** I valori sono indicativi. Il passaggio fra due valute avviene ai cambi di oggi, non a quelli dell'epoca. Le valute ridenominate partono dal primo anno dell'unità attuale. Per affitti, TFR e adeguamenti di legge fanno fede i coefficienti Istat.
 
 ## Request-inator
 

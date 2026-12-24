@@ -462,6 +462,56 @@ window.LabMachines = (() => {
     };
   }
 
+  /* ================= Valut: registratore di cassa, ogni tasto è un anno della lira ================= */
+  /* quanti euro del 2025 valgono 1.000 lire del 1960, 1962… 2000: stessi dati e stesso conto di Valut-inator */
+  const LIRE = '16.42 15.37 13.50 12.62 12.02 11.15 10.06 7.62 5.59 4.26 3.06 2.23 1.75 1.52 1.38 1.22 1.09 1.00 0.92 0.88 0.84'.split(' ');
+  function valut(k) {
+    const root = k.part(), OLIVE = enamel('#6f6c22');
+    k.part(root, {}, [[box(2.9, .06, 1.9, .02), WALNUT, [0, .13, 0]], [box(2.9, .4, .06, .02), WALNUT, [0, .34, -.92]], [box(.07, .4, 1.9, .02), WALNUT, [-1.415, .34, 0]], [box(.07, .4, 1.9, .02), WALNUT, [1.415, .34, 0]], [box(3, .07, 2, .025), WALNUT, [0, .565, 0]], [box(2.86, .05, 1.86, .02), MARBLE, [0, .625, 0]], ...feet(1.25, .78)]);
+    /* cassetto: scomparti e monete */
+    const coin = (r, tone, x, z, n) => span(n, i => [cyl(r, .028, .006, 28), tone, [x + sin(i * 2.4) * .01, -.13 + i * .029, z + cos(i * 2.4) * .01]]);
+    const drawer = k.part(root, {p: [0, .345, 0], ex: [0, 0, 1.3]}, [[box(2.72, .32, .06, .02), {...WALNUT, c: '#82502d'}, [0, 0, .93]], [box(2.62, .03, 1.7, .01), OLDBRASS, [0, -.15, .06]], ...[-1.3, -.65, 0, .65, 1.3].map(x => [box(.03, .2, 1.68, .01), WALNUT, [x, -.05, .06]]), [box(2.62, .2, .03, .01), WALNUT, [0, -.05, -.78]], [box(2.62, .2, .03, .01), WALNUT, [0, -.05, .42]],
+      ...coin(.16, COPPER, -1.12, .67, 5), ...coin(.16, COPPER, -.8, .72, 3), ...coin(.18, BRASS, -.33, .67, 6), ...coin(.17, CHROME, .2, .66, 6), ...coin(.17, CHROME, .47, .73, 2), ...coin(.2, BRASS, .97, .67, 4), ...coin(.2, CHROME, .97, .1, 5), ...coin(.18, BRASS, -.33, .1, 4),
+      [tube([[-.24, .02, .96], [-.2, 0, 1.03], [.2, 0, 1.03], [.24, .02, .96]], .022, {seg: 8}), BRASS]]);
+    const plate = badge(k, drawer, 'Valut-inator', [-.86, 0, .963], [0, 0, 0], .74);
+    /* cassa: fianchi curvi, tastiera inclinata */
+    const side = rounded([[.8, 0], [.8, .24], [.2, .86], [.2, 1.08], [-.78, 1.08], [-.78, 0]], .09), slope = -Math.atan2(.6, .62) + PI / 2;
+    k.part(root, {p: [0, .65, 0], ex: [0, .7, -.4]}, [[prism(side, 2.4, .035), OLIVE, [0, 0, 0], [0, -PI / 2, 0]], [box(2.44, .05, 1.62, .015), BRASS, [0, .03, 0]], [box(2.36, .035, .03, .01), BRASS, [0, .1, .8]]]);
+    const labels = k.screen(896, 384, g => span(21, i => { const x = i % 7 * 128, y = floor(i / 7) * 128; fill(g, i === picked ? '#e8b23c' : '#f3ecd9', x, y, 128, 128); type(g, `’${String(1960 + i * 2).slice(2)}`, x + 60, y + 68, 60, {weight: 600}); }));
+    const board = k.part(root, {p: [0, 1.2, .5], r: [PI / 2 - slope, 0, 0], ex: [0, .8, .9]}, [[box(2.16, .03, .74, .012), BLACK]]);
+    let picked = 7;
+    const keys = span(21, i => k.part(board, {p: [(i % 7 - 3) * .295, .07, (floor(i / 7) - 1) * .235], tex: labels}, [[cyl(.03, .1), STEEL, [0, -.09, 0]], [lathe([[0, 0], [.096, 0], [.106, .02], [.102, .045], [.086, .05]], 28), CHROME], [ring(0, .09, 28), {kind: 1, rough: .22}, [0, .045, 0], FLAT, 1, [i % 7 / 7, floor(i / 7) / 3, (i % 7 + 1) / 7, (floor(i / 7) + 1) / 3]]]));
+    keys.forEach((key, i) => { key.tap = () => strike(i); });
+    /* vetrina con le bandierine: la somma di allora e quanto vale adesso */
+    const top = 1.73, z = -.34;
+    k.part(root, {p: [0, top, z], ex: [0, 1.1, 0]}, [[box(2.44, .1, .72, .03), OLIVE, [0, .05, 0]], [box(2.44, .1, .72, .03), OLIVE, [0, .93, 0]], [box(2.3, .035, .6, .012), BRASS, [0, .995, 0]], ...[[-1.18, .32], [1.18, .32], [-1.18, -.32], [1.18, -.32]].map(([x, y]) => [cyl(.035, .84), CHROME, [x, .08, y]]), [lathe([[0, 0], [.17, 0], [.175, .03], [.15, .1], [.08, .15], [.02, .165], [.02, .19], [0, .195]], 32), CHROME, [.86, 1.01, 0]]]);
+    const text = k.screen(1024, 360, g => {
+      fill(g, '#f4efe1', 0, 0, 1024, 360); fill(g, '#5b3d12', 510, 0, 4, 360);
+      [[256, '1.000 lire', `del ${1960 + shown * 2}`], [768, `${LIRE[shown].replace('.', ',')} €`, 'del 2025']].forEach(([x, big, small]) => { type(g, big, x, 142, 98, {weight: 600, width: 440}); type(g, small, x, 262, 64, {weight: 500, color: '#6b675d'}); });
+    });
+    let shown = picked;
+    const flags = [-1, 1].map(d => k.part(root, {p: [d * .56, top + .5, z + .1], ex: [d * .3, 1.5, 0], tex: text}, [[quad(1.02, .66), {kind: 1, rough: .5}, [0, 0, .016], [0, 0, 0], 1, d < 0 ? [0, 0, .5, 1] : [.5, 0, 1, 1]], [box(1.06, .7, .025, .01), CREAM], [cyl(.016, .8), STEEL, [0, -1.1, -.02]]]));
+    k.part(root, {p: [0, top + .5, z + .34], ex: [0, .5, 1]}, [[quad(2.3, .78), GLASS]]);
+    /* manovella */
+    const crank = k.part(root, {p: [1.26, 1.2, -.3], ex: [1.2, 0, 0]}, [[cyl(.13, .08), BRASS, [0, 0, 0], SIDE], [box(.05, .62, .09, .02), CHROME, [.1, .27, 0]], [cyl(.022, .36), STEEL, [.1, .54, 0], SIDE], [lathe([[0, 0], [.045, .01], [.07, .1], [.06, .24], [.035, .28], [0, .285]], 24), BLACK, [.16, .54, 0], SIDE]]);
+
+    let begun = -.9, clock = 0, next = 6;
+    const strike = i => { picked = i; begun = clock; next = clock + 9; labels.redraw(); };
+    return {
+      view: {turn: .32, tilt: .28, at: [0, 1.5, .1], span: 4.6}, root, hint: 'Tocca un anno: 1.000 lire di allora in euro', paint() { labels.redraw(); text.redraw(); plate.redraw(); }, poke() { strike((picked + 5) % 21); },
+      tick(t, dt) {
+        clock = t;
+        if (dt && t > next) { strike((picked + 5) % 21); next = t + 6.5; }
+        const since = t - begun, down = since < .5 ? ease(since / .22) : 1 - ease((since - .5) / .3);
+        if (since > .25 && shown !== picked) { shown = picked; text.redraw(); }
+        flags.forEach(flag => { flag.p[1] = top + .5 - .78 * down; });
+        keys.forEach((key, i) => { key.p[1] = .07 - (i === picked ? .045 * (since < .3 ? sin(clamp(since / .3) * PI) : 0) : 0); });
+        crank.r = [ease(since / .7) * TAU, 0, 0];
+        drawer.p[2] = .62 * ease((since - .55) / .25) * (1 - ease((since - 3.6) / .8));
+      }
+    };
+  }
+
   /* ================= Layer: banco ottico con le lastre dei livelli ================= */
   function layer(k) {
     const root = k.part(null, {r: [0, -.62, 0]});
@@ -722,7 +772,7 @@ window.LabMachines = (() => {
     };
   }
 
-  const known = {Spelling: spelling, Crono: crono, Convert: convert, Qreator: qreator, Subnet: subnet, Diff: diff, Passw: passw, Layer: layer, Planim: planim, FileTrasf: filetrasf, FabricIP: fabricip, Balilla: balilla};
+  const known = {Spelling: spelling, Crono: crono, Convert: convert, Qreator: qreator, Subnet: subnet, Diff: diff, Passw: passw, Layer: layer, Valut: valut, Planim: planim, FileTrasf: filetrasf, FabricIP: fabricip, Balilla: balilla};
   const view = {turn: .32, tilt: .13, at: [0, 1.86, 0], span: 4.79};
   return {build: (k, name) => ({view, ...(known[name.replace(/-inator$/, '')] || prototype)(k, name)})};
 })();
