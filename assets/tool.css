@@ -16,7 +16,7 @@ h2{font-size:20px;line-height:1.3;letter-spacing:-.01em}
 .layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start}
 .panel{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-content:start;min-width:0;padding:28px;border-radius:32px;box-shadow:var(--raised)}
 .result{box-shadow:var(--well)}
-.field{display:grid;gap:6px;min-width:0}
+.field{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}
 .field,.check,.panel p{font-size:15px}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .check{display:flex;align-items:center;gap:10px;cursor:pointer}
