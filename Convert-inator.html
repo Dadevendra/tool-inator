@@ -30,10 +30,14 @@ svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:
 .mini{display:grid;flex:none;place-items:center;min-width:46px;min-height:40px;padding:0 12px}
 #va,#out{display:block;width:100%;height:76px;padding:0 18px;border-radius:18px;font-size:44px;font-weight:600;line-height:74px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 /* il risultato si accende sulle valvole, come alla base della bilancia */
-#out{background:#17100c;box-shadow:inset 0 3px 12px #000,calc(var(--dx,.6)*1.5px) calc(var(--dy,.8)*1.5px) 1px #ffffffd9;color:#ffb469;text-shadow:0 0 16px #ff7a1cb3;overflow:auto hidden;white-space:nowrap;user-select:all;scrollbar-width:none}
+#out{background:#17100c;box-shadow:inset 0 3px 12px #000,0 6px 0 -1px #c9973f,calc(var(--dx,.6)*1.5px) calc(var(--dy,.8)*1.5px) 1px #ffffffd9;color:#ffb469;text-shadow:0 0 16px #ff7a1cb3;overflow:auto hidden;white-space:nowrap;user-select:all;scrollbar-width:none}
 #swap{display:grid;place-items:center;justify-self:center;width:54px;height:54px;margin:4px 0;padding:0;border-radius:50%}
 #swap svg{transition:rotate .3s}
 #formula{overflow-wrap:anywhere}
+/* la bilancia: i due valori sono i piatti, il tasto per scambiarli il perno; la categoria scelta è un peso d'ottone */
+#va,#out{border-radius:16px 16px 36px 36px;margin-bottom:6px}
+#va{box-shadow:var(--field),0 6px 0 -1px #c9973f}
+#swap{background:radial-gradient(circle at 35% 30%,#f6dca0,#d9a441 55%,#b98632);color:#2a1c05}
 .dial{position:relative;height:72px;border:1px solid var(--edge);border-radius:18px;background:#ebe9e5b3;box-shadow:var(--field);overflow:hidden;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
 .dial i{position:absolute;inset:0 0 26px;background:linear-gradient(90deg,var(--soft) 2px,transparent 2px) var(--x,0px) 100%/60px 26px repeat-x,linear-gradient(90deg,#8d8781 1px,transparent 1px) var(--x,0px) 100%/12px 14px repeat-x}
 .dial::after{content:"";position:absolute;top:0;left:50%;width:4px;height:48px;margin-left:-1px;border-radius:0 0 2px 2px;background:#c0271a}
@@ -45,8 +49,8 @@ svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:
 .res small,.opt small{display:block;color:var(--soft);font-size:14px;font-weight:400}
 .res b,.opt b{display:block;font-size:18px;font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .res .copy{display:grid;place-items:center;padding:0 13px;color:var(--soft)}
-.sel{background:#e4e1dc;box-shadow:var(--field)}
-.sel b{color:var(--accent)}
+.sel,:is(.tile,.opt)[aria-current=true]{background:linear-gradient(100deg,#f0cf8a,#dba945 45%,#c08d36);box-shadow:var(--key);color:#2a1c05}
+:is(.sel,.opt[aria-current=true]) :is(small,.copy){color:#2a1c05}
 .fam{margin:22px 0 8px;font-size:16px;font-weight:600}
 .fam:first-child{margin-top:0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px}
@@ -54,8 +58,7 @@ svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:
 .opt{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:8px 14px;text-align:left}
 .opt .glyph{width:76px;overflow-wrap:anywhere}
 .opt span:last-child{min-width:0}
-:is(.tile,.opt)[aria-current=true]{background:#e4e1dc;box-shadow:var(--field)}
-@media(hover:hover){.tile:hover,.opt:hover,.res:not(.sel):hover{background-color:#e4e1dc}}
+@media(hover:hover){:is(.tile,.opt):not([aria-current=true]):hover,.res:not(.sel):hover{background-color:#e4e1dc}}
 dialog{width:100%;max-width:100%;height:88dvh;max-height:none;margin:auto 0 0;padding:0;border:0;border-radius:30px 30px 0 0;background:var(--glow);color:var(--ink);box-shadow:0 2px 4px #0006,0 40px 90px #0009;overflow:hidden}
 dialog[open]{display:flex;flex-direction:column;animation:rise .3s ease-out}
 dialog::backdrop{background:#24201cb3}
@@ -66,19 +69,21 @@ html[data-lab-embedded] dialog{top:calc(var(--view-top,0px) + var(--view-height,
 @media(min-width:860px){
   .app{grid-template-columns:350px minmax(0,1fr);gap:32px}
   #side{display:block}
+  .bench{grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);gap:18px 20px}
+  .bench>*{grid-column:1}
+  .bench>.row:first-child,#note{grid-column:1/-1}
+  .bench>#ub-row,#out,#formula{grid-column:3}
+  .bench>#ua-row,.bench>#ub-row{grid-row:2}
+  #va,#out,#swap,.bench::after{grid-row:3}
+  .dial,#formula{grid-row:4}
+  #swap{grid-column:2;z-index:1}
+  .bench::after{content:"";grid-column:2;align-self:center;height:9px;margin:0 -20px 6px;background:linear-gradient(#f0cf8a,#d9a441 45%,#a87a2e)}
   #side .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
   .catbtn{padding:0;background:none;box-shadow:none;pointer-events:none}
   .catbtn>svg,.hint{display:none}
   dialog{width:580px;height:min(720px,85dvh);margin:auto;border-radius:36px}
   html[data-lab-embedded] dialog{top:calc(var(--view-top,0px) + var(--view-height,100vh)*.08);height:min(720px,var(--view-height,100vh)*.84);margin-inline:auto}
 }
-/* i pezzi della macchina */
-.scale :is(.beam,.pan){transition:transform .9s cubic-bezier(.3,1.6,.5,1)}
-.beam{transform:rotate(calc(var(--tilt,-1)*2.6deg));transform-origin:210px 31px}
-.pan{transform:translateY(calc(var(--tilt,-1)*-7.7px))}
-.pan.far{transform:translateY(calc(var(--tilt,-1)*7.7px))}
-.rig>.scale{width:auto;height:100%;stroke:none}
-@media(min-width:860px){.rig>.scale{left:calc(50% + 191px)}}
 </style>
 </head>
 <body>
@@ -87,19 +92,19 @@ html[data-lab-embedded] dialog{top:calc(var(--view-top,0px) + var(--view-height,
 <main class="wrap">
 <a class="lab-home" data-lab-home href="./index.html#tools">← Tool-inator</a>
 <header class="head">
+  <div class="mark"><img src="./assets/inator/Convert.webp" alt="" width="560" height="500"></div>
   <div><h1>Convert-inator</h1><p class="lead">Converte misure di tutti i giorni e unità tecniche, dalle miglia ai nodi, dai litri ai tesla.</p></div>
 </header>
-<div class="rig" aria-hidden="true"><svg class="scale" viewBox="0 0 420 112"><rect x="203" y="30" width="14" height="82" fill="#d9a441"/><rect x="203" y="30" width="5" height="82" fill="#efcb80"/><rect x="197" y="54" width="26" height="6" rx="2" fill="#a87a2e"/><rect x="192" y="102" width="36" height="10" rx="3" fill="#d9a441"/><circle cx="210" cy="8" r="6" fill="#d9a441"/><circle cx="208" cy="6" r="2" fill="#efcb80"/><g class="pan"><path d="M40 38L8 92M40 38L72 92" stroke="#26292b" stroke-width="1.6" fill="none"/><rect x="27" y="68" width="26" height="22" rx="3" fill="#d9a441"/><rect x="27" y="68" width="8" height="22" rx="3" fill="#efcb80"/><rect x="35" y="62" width="10" height="6" fill="#a87a2e"/><circle cx="40" cy="59" r="5" fill="#d9a441"/><path d="M2 91H78Q72 102 40 102T2 91Z" fill="#d9a441"/><rect x="1" y="89" width="78" height="4" rx="2" fill="#efcb80"/></g><g class="pan far"><path d="M380 38L348 92M380 38L412 92" stroke="#26292b" stroke-width="1.6" fill="none"/><rect x="352" y="72" width="18" height="18" rx="2" fill="#1c6278"/><rect x="372" y="72" width="18" height="18" rx="2" fill="#c8402c"/><rect x="364" y="59" width="13" height="13" rx="2" fill="#e5a21c"/><path d="M342 91H418Q412 102 380 102T342 91Z" fill="#d9a441"/><rect x="341" y="89" width="78" height="4" rx="2" fill="#efcb80"/></g><g class="beam"><path d="M54 36.7L67 32.6L80 37.9L93 30.3L106 39.1L119 28.0L132 40.3L145 25.8L158 41.5L171 23.5L184 42.8L197 21.2M54 36.7L67 32.6L80 37.9L93 30.3L106 39.1L119 28.0L132 40.3L145 25.8L158 41.5L171 23.5L184 42.8L197 21.2" fill="none" stroke="#26292b" stroke-width="2"/><path d="M54 36.7L67 32.6L80 37.9L93 30.3L106 39.1L119 28.0L132 40.3L145 25.8L158 41.5L171 23.5L184 42.8L197 21.2" transform="matrix(-1 0 0 1 420 0)" fill="none" stroke="#26292b" stroke-width="2"/><path d="M40 35L210 19L380 35L210 44Z" fill="none" stroke="#d9a441" stroke-width="5" stroke-linejoin="round"/><circle cx="40" cy="36" r="5" fill="#98a1a7"/><circle cx="380" cy="36" r="5" fill="#98a1a7"/><circle cx="210" cy="31" r="10" fill="#d9a441"/><circle cx="210" cy="31" r="5" fill="#c8402c"/></g></svg></div>
 <div class="app">
 <aside class="panel" id="side" aria-label="Categorie"></aside>
 <div class="column">
  <section class="panel bench">
   <div class="row"><button class="catbtn" id="catbtn"><span class="glyph" id="glyph"></span><span class="tx"><b id="title"></b><small id="count"></small></span><svg><use href="#i-d"/></svg></button><button class="icon" id="find" aria-label="Cerca un'unità"><svg><use href="#i-s"/></svg></button></div>
-  <div class="row"><button class="unit" id="ua" aria-label="Unità di partenza"></button><button class="mini" id="sign" aria-label="Cambia segno">+/−</button></div>
+  <div class="row" id="ua-row"><button class="unit" id="ua" aria-label="Unità di partenza"></button><button class="mini" id="sign" aria-label="Cambia segno">+/−</button></div>
   <input id="va" inputmode="decimal" value="1" autocomplete="off" enterkeyhint="done" aria-label="Valore da convertire">
   <div class="dial" id="dial" tabindex="0" role="spinbutton" aria-label="Regola il valore"><i></i><span>Trascina il righello per regolare il valore</span></div>
   <button id="swap" aria-label="Inverti le unità"><svg><use href="#i-w"/></svg></button>
-  <div class="row"><button class="unit" id="ub" aria-label="Unità di arrivo"></button><button class="mini" id="cp" aria-label="Copia il risultato"><svg><use href="#i-c"/></svg></button></div>
+  <div class="row" id="ub-row"><button class="unit" id="ub" aria-label="Unità di arrivo"></button><button class="mini" id="cp" aria-label="Copia il risultato"><svg><use href="#i-c"/></svg></button></div>
   <output id="out" aria-live="polite"></output>
   <p id="formula"></p>
   <p id="note"></p>
@@ -734,7 +739,7 @@ $('va').onfocus=e=>setTimeout(()=>e.target.select(),0);
 $('va').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('sign').onclick=()=>{const v=$('va').value.trim();$('va').value=/^[-−]/.test(v)?v.slice(1):'-'+v.replace(/^\+/,'');render()};
 let turn=0;
-$('swap').onclick=()=>{const c=C[cat],r=$('out').textContent;if((c.base||c.roman)&&!BAD.includes(r))$('va').value=r;[a,b]=[b,a];turn+=180;document.querySelector('.rig').style.setProperty('--tilt',turn/180%2?1:-1);$('swap').firstChild.style.rotate=`${turn}deg`;units();render()};
+$('swap').onclick=()=>{const c=C[cat],r=$('out').textContent;if((c.base||c.roman)&&!BAD.includes(r))$('va').value=r;[a,b]=[b,a];turn+=180;$('swap').firstChild.style.rotate=`${turn}deg`;units();render()};
 $('cp').onclick=()=>copy($('out').textContent);
 
 // righello: ogni tacca (12px) aggiunge o toglie un passo proporzionato al valore di partenza

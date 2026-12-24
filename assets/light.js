@@ -29,7 +29,7 @@
     });
     if (Math.abs(aim.x - light.x) + Math.abs(aim.y - light.y) > .6) request();
   }
-  document.querySelectorAll('.topbar, .search, .tray, .card, .sender, .ext, .request-section, .panel, .rig').forEach(watch);
+  document.querySelectorAll('.topbar, .search, .tray, .card, .sender, .ext, .request-section, .panel').forEach(watch);
   addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse' || calm.matches) return;
     if (!queued) last = performance.now();

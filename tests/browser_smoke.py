@@ -84,8 +84,6 @@ def main():
             spell = page.frame_locator('iframe[title="Spelling-inator"]')
             spell.locator('#testo').fill('Matteo 123')
             expect(spell.locator('#out')).to_contain_text('Milano', ignore_case=True)
-            # The wheel of the chosen alphabet stands out on the machine.
-            expect(spell.locator('.wheels .on')).to_have_attribute('data-wheel', 'it')
             page.get_by_role('link', name='Tool-inator, homepage').press('Enter')
             expect(page.locator('.tool-card').first).to_be_focused()
             spelling.click()
@@ -94,11 +92,11 @@ def main():
             for mode, words in [('sc', ['abba', 'bentu', 'cane']),
                                 ('egl', ['amigh', 'butéga', 'cambra']),
                                 ('scn', ['aranciu', 'beddu', 'cannolu'])]:
-                spell.locator('#other-mode').select_option(mode)
+                spell.locator(f'[data-mode={mode}]').click()
                 spell.locator('#testo').fill('ABC')
                 for word in words:
                     expect(spell.locator('#out')).to_contain_text(word, ignore_case=True)
-            spell.locator('.seg button[data-mode="it"]').click()
+            spell.locator('[data-mode=it]').click()
             page.get_by_role('link', name='Tool-inator, homepage').click()
             page.get_by_role('link', name='Apri Crono-inator').click()
             crono = page.frame_locator('iframe[title="Crono-inator"]')
@@ -135,6 +133,9 @@ def main():
             subnet = page.frame_locator('iframe[title="Subnet-inator"]')
             expect(subnet.locator('#results')).to_contain_text('192.168.1.0')
             expect(subnet.locator('#results')).to_contain_text('192.168.1.255')
+            # Each lever is a bit of the address.
+            subnet.get_by_role('button', name='Ottetto 4, bit da 64').click()
+            expect(subnet.locator('#address')).to_have_value('192.168.1.74')
             subnet.locator('#prefix').fill('31')
             subnet.locator('#calc').click()
             expect(subnet.locator('#results .stat').filter(has_text='Host utilizzabili').locator('strong')).to_have_text('2')

@@ -22,7 +22,7 @@ disabilitato fino alla configurazione del proprietario.
 | `index.html` | Homepage, contenitore degli strumenti e indicazione/copia del fuso locale attuale. |
 | `assets/surface.css` | Base grafica comune a homepage e strumenti: colori, font, luce, tasti e campi. `--accent`, `--enamel` e `--on` sono la tinta dei comandi, che ogni strumento ridefinisce. Rilievi e pozzetti sono ripresi da neu (licenza MIT), senza dipendenze. |
 | `assets/laboratory.css` | Stili della sola homepage. |
-| `assets/tool.css` | Stili comuni degli strumenti: `.panel` in rilievo per i comandi, `.panel.result` inciso per le risposte, `.seg` per i selettori, `.go` per l'azione principale, `.rig` per i pezzi della macchina montati sul bordo dei pannelli, disegnati in SVG in ogni pagina e nascosti ai lettori di schermo. |
+| `assets/tool.css` | Stili comuni degli strumenti: `.panel` in rilievo per i comandi, `.panel.result` inciso per le risposte, `.seg` per i selettori, `.go` per l'azione principale. I comandi fatti come la macchina sono nello `<style>` di ogni pagina. |
 | `assets/fonts/` | Instrument Sans (licenza OFL), servito dal sito. |
 | `assets/light.js` | La luce di homepage e strumenti: segue il mouse e scrive il verso delle ombre sugli elementi visibili. Uno strumento aperto nella homepage le passa la posizione del mouse. |
 | `assets/tool-sheet.js` | Disegno e pulsante **Scheda** su ogni strumento, e finestra della scheda. Il testo è il blocco `.more` della scheda o, se manca, la sua descrizione. |
@@ -55,7 +55,7 @@ La copia usa la clipboard con selezione manuale come ripiego.
 Spelling-inator costruisce i dizionari regionali dalle parole in `REGIONAL`,
 usando il NATO per le lettere non definite e l'italiano per numeri, simboli e
 descrizioni degli accenti. Le etichette regionali sono localizzate e da validare; le parole dei risultati hanno l'attributo `lang` della modalità
-(`sc`, `egl`, `scn`), oppure `en` per il ripiego NATO. La selezione mostra tre pulsanti principali e un selettore nativo per le altre lingue. Il testo in ingresso viene
+(`sc`, `egl`, `scn`), oppure `en` per il ripiego NATO. La selezione è una fila di sette pulsanti `data-mode`, uno per alfabeto. Il testo in ingresso viene
 normalizzato in Unicode NFC per trattare nello stesso modo accenti composti e
 decomposti. Fonti e convenzioni sono in [SPELLING_LANGUAGES.md](SPELLING_LANGUAGES.md).
 

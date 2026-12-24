@@ -20,14 +20,25 @@
 .sublabel{margin-bottom:10px}
 .chips,.presets{display:flex;flex-wrap:wrap;gap:12px}
 .chip{padding:8px 14px}
-.preset{width:46px;height:46px;padding:0;border:4px solid #f8f7f4;border-radius:50%}
-.preset[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:2px;box-shadow:var(--key)}
+/* i pennini del plotter, infilati nel carrello: quello scelto è abbassato sul foglio */
+.presets{position:relative;flex-wrap:nowrap;gap:10px;width:fit-content;max-width:100%;height:112px;padding:0 18px}
+.presets::before{content:"";position:absolute;inset:26px 0 auto;height:34px;border-radius:8px;background:linear-gradient(#e0604b,#c8402c 30%,#a93220);box-shadow:var(--key)}
+.preset{position:relative;width:40px;height:92px;padding:0;border-radius:8px;background:none;box-shadow:none;transition:translate .25s ease-out}
+.preset:active{background:none;box-shadow:none}
+.preset::before{content:"";position:absolute;inset:0 5px;background:linear-gradient(90deg,#fff6,#0000 40%,#0003),var(--c);clip-path:polygon(0 4px,4px 0,calc(100% - 4px) 0,100% 4px,100% 66%,64% 86%,64% 95%,50% 100%,36% 95%,36% 86%,0 66%)}
+.preset[aria-pressed=true]{translate:0 18px;background:none;box-shadow:none}
 .colors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .color{display:grid;gap:6px;font-size:15px}
 .color input{width:100%}
 .color input:disabled{opacity:.35;cursor:not-allowed}
-/* il foglio sul piano del plotter, fermato da quattro mollette */
-.qrbox{position:relative;width:calc(100% - 48px);max-width:316px;margin:24px auto;aspect-ratio:1;background:#fff;box-shadow:0 0 0 12px #26292b,0 0 0 24px var(--enamel),calc(var(--dx,.6)*12px) calc(var(--dy,.8)*12px) 22px 24px #3b332b59;border-radius:4px}
+/* il plotter: corpo smaltato, piano nero, foglio fermato da quattro mollette, spia e comandi */
+#stage{background:linear-gradient(160deg,#f0b83c,#e0a020 40%,#cc8c12);box-shadow:var(--raised)}
+#stage p{display:flex;gap:10px;color:var(--on)}
+#stage p::before{content:"";flex:none;width:12px;height:12px;margin-top:5px;border-radius:50%;background:#3ddc84;box-shadow:0 0 8px #3ddc84,inset 0 0 0 1px #0005}
+#stage .note::before{background:#ff5436;box-shadow:0 0 8px #ff5436,inset 0 0 0 1px #0005}
+#stage .note:not([hidden])~#meta::before{background:#4a3a12;box-shadow:inset 0 0 0 1px #0005}
+#stage .go{background:#26292b;color:#fff}
+.qrbox{position:relative;width:calc(100% - 28px);max-width:350px;margin:14px auto;aspect-ratio:1;background:#fff;box-shadow:0 0 0 14px #26292b;border-radius:3px}
 .qrbox::after{--clip:#0000 8px,#a9b0b4 9px,#dfe3e5 13px 16px,#0000 17px;content:"";position:absolute;inset:-3px;background:linear-gradient(135deg,var(--clip)) 0 0,linear-gradient(225deg,var(--clip)) 100% 0,linear-gradient(315deg,var(--clip)) 100% 100%,linear-gradient(45deg,var(--clip)) 0 100%;background-size:30px 30px;background-repeat:no-repeat;pointer-events:none}
 .qrbox canvas{display:block;width:100%!important;height:100%!important}
 .hint{position:absolute;inset:0;display:none;place-items:center;padding:24px;background:#fffd;color:var(--ink);font-weight:600;text-align:center}
@@ -40,13 +51,6 @@
   .preview{position:static;order:-1}
 }
 @media(max-width:480px){.row2{grid-template-columns:minmax(0,1fr)}.colors{gap:12px}}
-/* i pezzi della macchina */
-.rig>:is(.rail,.chain){right:50px;left:50px;translate:none}
-.rail{bottom:46%;height:8%;background:linear-gradient(#f4f6f7,#98a1a7)}
-.chain{right:calc(100% - var(--pen,62%))!important;bottom:60%;height:9%;background:repeating-linear-gradient(90deg,#26292b 0 9px,#0000 9px 12px);transition:right .7s ease-in-out}
-.rig>.motor{left:28px;translate:none}
-.rig>.motor.end{right:28px;left:auto}
-.rig>.pens{left:var(--pen,62%);transition:left .7s ease-in-out}
 </style>
 </head>
 <body>
@@ -54,9 +58,9 @@
 <main class="wrap">
 <a class="lab-home" data-lab-home href="./index.html#tools">← Tool-inator</a>
 <header class="head">
+  <div class="mark"><img src="./assets/inator/Qreator.webp" alt="" width="560" height="500"></div>
   <div><h1>Qreator-inator</h1><p class="lead">Scrivi un link o un testo, scegli forme e colori, aggiungi il tuo logo e scarica in PNG, JPG o SVG.</p></div>
 </header>
-<div class="rig" aria-hidden="true"><i class="chain"></i><i class="rail"></i><svg class="motor" viewBox="0 0 60 112"><rect x="14" y="58" width="32" height="54" rx="3" fill="#f3ead6"/><rect x="6" y="24" width="48" height="40" rx="5" fill="#26292b"/><rect x="6" y="24" width="48" height="8" rx="4" fill="#4a4f52"/><rect x="22" y="14" width="16" height="10" rx="2" fill="#98a1a7"/><circle cx="30" cy="48" r="4" fill="#98a1a7"/></svg><svg class="motor end" viewBox="0 0 60 112"><rect x="14" y="58" width="32" height="54" rx="3" fill="#f3ead6"/><rect x="6" y="24" width="48" height="40" rx="5" fill="#26292b"/><rect x="6" y="24" width="48" height="8" rx="4" fill="#4a4f52"/><rect x="22" y="14" width="16" height="10" rx="2" fill="#98a1a7"/><circle cx="30" cy="48" r="4" fill="#98a1a7"/></svg><svg class="pens" viewBox="0 0 84 112"><path d="M20 74h10v18l-5 9-5-9z" fill="#c8402c"/><path d="M37 74h10v22l-5 9-5-9z" fill="#1c6278"/><path d="M54 74h10v18l-5 9-5-9z" fill="#26292b"/><rect x="8" y="34" width="68" height="42" rx="6" fill="#c8402c"/><rect x="8" y="34" width="68" height="7" rx="4" fill="#e2705c"/><rect x="18" y="50" width="48" height="7" rx="3" fill="#0003"/></svg></div>
 
   <div class="layout">
     <div class="controls">
@@ -304,7 +308,6 @@
       if (my !== token) return;
       var pv = $('pv'); pv.width = pv.height = PW;
       pv.getContext('2d').drawImage(c, 0, 0);
-      document.querySelector('.rig').style.setProperty('--pen', 25 + my * 23 % 50 + '%');
     } catch (e) {
       if (my === token) toast('Testo troppo lungo per un QR code. Accorcialo o abbassa la resistenza agli errori.');
     }
@@ -347,7 +350,7 @@
     var b = document.createElement('button');
     b.className = 'preset'; b.type = 'button'; b.title = p.n; b.setAttribute('aria-label', 'Combinazione ' + p.n);
     b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
-    b.style.background = 'linear-gradient(135deg,' + p.a + ',' + p.b + ')';
+    b.style.setProperty('--c', 'linear-gradient(' + p.a + ',' + p.b + ')');
     b.addEventListener('click', function () {
       st.c1 = p.a; st.c2 = p.b; st.bg = p.bg; st.grad = p.g; syncColors();
       Array.prototype.forEach.call(pbox.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });

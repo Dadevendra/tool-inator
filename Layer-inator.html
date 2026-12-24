@@ -13,7 +13,8 @@
 <style>
 :root{--accent:#6b3a70}
 :root{--check:repeating-conic-gradient(#e0ddd8 0 25%,#f8f7f4 0 50%) 0 0/20px 20px}
-.drop{padding:52px 20px;border:2px dashed #7d7770;border-radius:22px;text-align:center}
+/* il telaietto d'ottone su cui la lanterna proietta l'immagine */
+.drop{padding:60px 20px;border:12px solid #c9973f;border-radius:10px;background:radial-gradient(circle,#fffaf0,#fbe9bd 45%,#e9cd8c);box-shadow:var(--key),inset 0 0 0 2px #8a6224;text-align:center}
 .drop .file-button{padding:14px 24px;font-size:17px}
 .drop p{margin-top:16px}
 .dragging :is(.drop,.stage){outline:3px solid var(--accent);outline-offset:4px}
@@ -21,7 +22,7 @@
 .side{display:grid;gap:28px;min-width:0}
 .bar{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
 .grow{flex:1}
-.stage{position:relative;display:grid;place-items:center;min-height:280px;border-radius:22px;background:var(--check);overflow:hidden}
+.stage{position:relative;display:grid;place-items:center;min-height:280px;border:10px solid #c9973f;border-radius:10px;background:var(--check);box-shadow:var(--key);overflow:hidden}
 .stage::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:var(--well);pointer-events:none}
 .view{display:block;max-width:100%;max-height:640px}
 .brush{touch-action:none;cursor:crosshair}
@@ -40,13 +41,17 @@
 .inline{display:flex;align-items:center;gap:10px;font-size:15px}
 .inline input[type=range]{width:130px}
 .side .panel{padding:24px}
+/* le aste graduate del banco ottico */
+#explodedTools input{height:38px;background:repeating-linear-gradient(90deg,#6b4e1c 0 1px,#0000 1px 9px) 0 100%/100% 7px no-repeat}
+#explodedTools input::-webkit-slider-runnable-track{border:0;background:linear-gradient(#4a4f52,#26292b)}
+#explodedTools input::-moz-range-track{border:0;background:linear-gradient(#4a4f52,#26292b)}
 .side select,.layer input[type=text]{padding-block:10px;border-radius:14px}
 .options{display:grid;gap:18px}
 .layers{display:grid;margin:0;padding:0;list-style:none}
-.layer{display:grid;grid-template-columns:auto 52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.layer{display:grid;grid-template-columns:auto 56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .layer:first-child{padding-top:0;border:0}
 .layer.off :is(canvas,div){opacity:.5}
-.layer canvas{display:block;width:52px;height:52px;border-radius:10px;background:var(--check);background-size:10px 10px;object-fit:contain}
+.layer canvas{display:block;width:56px;height:56px;border:4px solid #c9973f;border-radius:4px;box-shadow:var(--key);background:var(--check);background-size:10px 10px;object-fit:contain}
 .layer input[type=text]{padding:6px 10px;border-radius:11px}
 .layer small{display:block;padding:3px 2px 0;color:var(--soft);font-size:14px}
 .layer button{padding:7px 12px;font-size:14px}
@@ -54,10 +59,6 @@
 .wide{grid-column:1/-1}
 @media(max-width:1000px){.work{grid-template-columns:minmax(0,1fr)}.scene{height:460px}}
 @media(max-width:600px){.scene{height:380px}.grow{display:none}}
-/* i pezzi della macchina */
-.rig>.lantern{left:44px;translate:none}
-.lantern{overflow:visible}
-@media(max-width:600px){.rig>.lantern{left:16px}.rig>.frames{right:12px;left:auto;translate:none}}
 </style>
 </head>
 <body>
@@ -65,10 +66,9 @@
 <main class="wrap">
 <a class="lab-home" data-lab-home href="./index.html#tools">← Tool-inator</a>
 <header class="head">
+  <div class="mark"><img src="./assets/inator/Layer.webp" alt="" width="560" height="500"></div>
   <div><h1>Layer-inator</h1><p class="lead">Toglie lo sfondo, isola il soggetto in primo piano e fa esplodere l'immagine nei suoi livelli. L'analisi avviene nel browser: le immagini non lasciano il dispositivo.</p></div>
 </header>
-<div class="error" id="error" role="alert"></div>
-<div class="rig" aria-hidden="true"><svg class="lantern" viewBox="0 0 150 112"><path d="M100 48L560 4V110L100 82Z" fill="url(#raggio)"/><linearGradient id="raggio"><stop stop-color="#ffd98a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></linearGradient><rect x="10" y="32" width="70" height="80" rx="6" fill="#74407a"/><rect x="10" y="32" width="70" height="9" rx="5" fill="#9a65a0"/><rect x="28" y="14" width="34" height="20" fill="#26292b"/><rect x="23" y="8" width="44" height="9" rx="3" fill="#4a4f52"/><rect x="20" y="54" width="30" height="4" rx="2" fill="#0005"/><rect x="20" y="63" width="30" height="4" rx="2" fill="#0005"/><rect x="20" y="72" width="30" height="4" rx="2" fill="#0005"/><rect x="20" y="81" width="30" height="4" rx="2" fill="#0005"/><rect x="78" y="50" width="14" height="34" fill="#a87a2e"/><ellipse cx="96" cy="67" rx="11" ry="27" fill="#d9a441"/><ellipse cx="98" cy="67" rx="7" ry="19" fill="#ffe9b8"/></svg><svg class="frames" viewBox="0 0 286 112"><g transform="translate(6 0)"><rect x="20" y="88" width="5" height="24" fill="#98a1a7"/><path d="M0 26L44 10V84L0 100Z" fill="#c8402c" fill-opacity=".32" stroke="#d9a441" stroke-width="5" stroke-linejoin="round"/></g><g transform="translate(62 0)"><rect x="20" y="88" width="5" height="24" fill="#98a1a7"/><path d="M0 26L44 10V84L0 100Z" fill="#e5a21c" fill-opacity=".32" stroke="#d9a441" stroke-width="5" stroke-linejoin="round"/></g><g transform="translate(118 0)"><rect x="20" y="88" width="5" height="24" fill="#98a1a7"/><path d="M0 26L44 10V84L0 100Z" fill="#2f7352" fill-opacity=".32" stroke="#d9a441" stroke-width="5" stroke-linejoin="round"/></g><g transform="translate(174 0)"><rect x="20" y="88" width="5" height="24" fill="#98a1a7"/><path d="M0 26L44 10V84L0 100Z" fill="#1c6278" fill-opacity=".32" stroke="#d9a441" stroke-width="5" stroke-linejoin="round"/></g><g transform="translate(230 0)"><rect x="20" y="88" width="5" height="24" fill="#98a1a7"/><path d="M0 26L44 10V84L0 100Z" fill="#74407a" fill-opacity=".32" stroke="#d9a441" stroke-width="5" stroke-linejoin="round"/></g></svg></div>
 <section class="panel" id="intro">
   <div class="drop">
     <label class="file-button go">Scegli un'immagine<input type="file" id="file" accept="image/*"></label>
@@ -76,6 +76,7 @@
     <p>Al primo uso si scaricano circa 60 MB, tra motore e modelli di analisi.</p>
   </div>
 </section>
+<div class="error" id="error" role="alert"></div>
 
 <div class="work" id="work" hidden>
   <section class="panel" aria-label="Anteprima">

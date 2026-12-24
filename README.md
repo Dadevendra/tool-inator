@@ -51,7 +51,7 @@ Sette funzioni, una per scheda, raccolte dentro Crono-inator. La scheda attiva f
 
 ## Spelling-inator
 
-Spelling-inator trasforma il testo digitato in una sequenza di lettere e relative parole di riferimento, aggiornando i risultati in tempo reale. Supporta sette modalità: alfabeto italiano, alfabeto telefonico spagnolo, alfabeto tradizionale francese, alfabeto NATO/ICAO e modalità regionali **sardo**, **modenese** e **siciliano**. Gestisce anche numeri, simboli e lettere accentate, adatta le etichette dell'interfaccia alla lingua selezionata e permette di copiare il risultato in testo semplice. Italiano, spagnolo e NATO sono sempre visibili; francese e modalità regionali si selezionano dalla quarta voce Altro, che mostra la lingua scelta. La scelta resta salvata nel browser.
+Spelling-inator trasforma il testo digitato in una sequenza di lettere e relative parole di riferimento, aggiornando i risultati in tempo reale. Supporta sette modalità: alfabeto italiano, alfabeto telefonico spagnolo, alfabeto tradizionale francese, alfabeto NATO/ICAO e modalità regionali **sardo**, **modenese** e **siciliano**. Gestisce anche numeri, simboli e lettere accentate, adatta le etichette dell'interfaccia alla lingua selezionata e permette di copiare il risultato in testo semplice. Ogni alfabeto ha la sua ruota colorata, sempre visibile. La scelta resta salvata nel browser.
 
 Le modalità regionali sono alfabeti personalizzati con parole documentate, non
 standard fonetici ufficiali. Le etichette dell'interfaccia sono localizzate (traduzioni regionali da validare); numeri, simboli e descrizioni degli accenti restano in italiano; le lettere senza voce regionale usano il NATO. [Parole, fonti e convenzioni](docs/SPELLING_LANGUAGES.md).
@@ -66,7 +66,7 @@ Convert-inator converte oltre 40 grandezze, tra cui lunghezza, area, volume, mas
 
 ## Subnet-inator
 
-Calcola una rete IPv4 inserendo un indirizzo e un prefisso CIDR (da /0 a /32) oppure una subnet mask. Mostra indirizzo di rete, broadcast, wildcard mask, primo e ultimo indirizzo host, numero totale di indirizzi, host utilizzabili e rappresentazione binaria dell'indirizzo. Gestisce i casi /31 per collegamenti punto-punto e /32 per singoli indirizzi.
+Calcola una rete IPv4 inserendo un indirizzo e un prefisso CIDR (da /0 a /32) oppure una subnet mask. Mostra indirizzo di rete, broadcast, wildcard mask, primo e ultimo indirizzo host, numero totale di indirizzi, host utilizzabili e rappresentazione binaria dell'indirizzo. Gestisce i casi /31 per collegamenti punto-punto e /32 per singoli indirizzi. L'indirizzo si può impostare anche bit per bit con 32 levette, il prefisso con un cursore.
 
 ## Diff-inator
 
@@ -147,9 +147,9 @@ non effettua un deploy del servizio e non abilita automaticamente gli invii.
 ## Grafica
 
 Homepage e strumenti condividono un'unica grafica chiara: i comandi sono in
-rilievo, i risultati incisi, e la luce segue il mouse. Ogni strumento prende il
-colore e qualche particolare dalla macchina che lo rappresenta. Non c'è un tema
-scuro.
+rilievo, i risultati incisi, e la luce segue il mouse. Ogni strumento prende i
+colori dalla macchina che lo rappresenta e ha i comandi fatti come i suoi pezzi:
+ruote, quadranti, levette, tamburi. Non c'è un tema scuro.
 
 ## Accessibilità
 

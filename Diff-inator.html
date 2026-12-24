@@ -25,7 +25,14 @@
 .statusbar .removed strong{color:#f3a08c}
 .statusbar .changed{color:var(--warn)}
 .statusbar .changed strong{color:#f2c14e}
-.editors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+/* il piano del comparatore: due fogli affiancati, con il montante d'ottone nel mezzo */
+.editors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;padding:20px;border-radius:24px;background:linear-gradient(90deg,#a87a2e,#efcb80 40%,#d9a441) center/8px 100% no-repeat,linear-gradient(160deg,#3a8462,#2c6a4c 45%,#235a3f);box-shadow:var(--key)}
+.editors b{color:#fff}
+.editors :is(textarea,.filename){border-color:#0000;background:#fdfaf1}
+.editors textarea{border-radius:5px;box-shadow:0 1px 2px #0006,0 8px 18px #0005}
+.editors .filename{background:#fdfaf1e6}
+/* la rotella zigrinata per passare da una differenza all'altra */
+:is(#prev,#next){padding-inline:22px;background:repeating-linear-gradient(90deg,#0004 0 2px,#0000 2px 5px) 0 0/12px 100% no-repeat,repeating-linear-gradient(90deg,#0004 0 2px,#0000 2px 5px) 100% 0/12px 100% no-repeat,linear-gradient(#efcb80,#d9a441 45%,#b98632);color:#2a1c05}
 .editor{min-width:0}
 .editor-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .editor-head b{font-size:16px;font-weight:600;white-space:nowrap}
@@ -48,9 +55,12 @@
 .inline-add{border-radius:3px;background:#9ccda3}
 .blank{background:#efede8}
 .chunk-start{border-top:1px solid var(--line)}
-.active{outline:2px solid var(--accent);outline-offset:-2px}
+/* il rullo d'acciaio segna la riga in esame */
+.active{position:relative}
+.active::after{content:"";position:absolute;inset:-4px 0;border:solid;border-width:6px 0;border-image:linear-gradient(90deg,#d9a441 14px,#8b959b 0 calc(100% - 14px),#d9a441 0) 6 0;pointer-events:none}
 .empty{padding:36px 24px;color:var(--soft);font-size:16px;text-align:center}
-@media(max-width:760px){.editors{grid-template-columns:minmax(0,1fr)}.editor textarea{height:180px}.spacer{display:none}}
+@media(max-width:380px){.editor-head{flex-wrap:wrap}.editors .filename{order:1;flex-basis:100%}.file-button{margin-left:auto}}
+@media(max-width:760px){.editors{grid-template-columns:minmax(0,1fr);gap:28px;padding:14px;background:linear-gradient(160deg,#3a8462,#2c6a4c 45%,#235a3f)}.editor textarea{height:180px}.spacer{display:none}}
 </style>
 </head>
 <body>
@@ -58,9 +68,9 @@
 <main class="wrap">
 <a class="lab-home" data-lab-home href="./index.html#tools">← Tool-inator</a>
 <header class="head">
+  <div class="mark"><img src="./assets/inator/Diff.webp" alt="" width="560" height="500"></div>
   <div><h1>Diff-inator</h1><p class="lead">Confronto avanzato di file e testi, affianca le versioni, allinea le righe e individua ogni modifica. Tutto viene elaborato localmente nel browser.</p></div>
 </header>
-<div class="rig" aria-hidden="true"><svg class="scope" viewBox="0 0 360 112"><rect x="170" y="40" width="20" height="72" fill="#cfd5d9"/><rect x="170" y="40" width="7" height="72" fill="#f4f6f7"/><rect x="162" y="100" width="36" height="12" rx="3" fill="#d9a441"/><rect x="162" y="100" width="10" height="12" rx="3" fill="#efcb80"/><g transform="translate(66 50) rotate(10)"><rect x="-15" y="0" width="30" height="20" rx="3" fill="#d9a441"/><rect x="-15" y="0" width="9" height="20" rx="3" fill="#efcb80"/><rect x="-15" y="13" width="30" height="4" fill="#a87a2e"/><rect x="-11" y="20" width="22" height="16" rx="2" fill="#d9a441"/><rect x="-11" y="20" width="7" height="16" rx="2" fill="#efcb80"/><rect x="-9" y="36" width="18" height="6" rx="2" fill="#26292b"/></g><g transform="translate(294 50) rotate(-10)"><rect x="-15" y="0" width="30" height="20" rx="3" fill="#d9a441"/><rect x="-15" y="0" width="9" height="20" rx="3" fill="#efcb80"/><rect x="-15" y="13" width="30" height="4" fill="#a87a2e"/><rect x="-11" y="20" width="22" height="16" rx="2" fill="#d9a441"/><rect x="-11" y="20" width="7" height="16" rx="2" fill="#efcb80"/><rect x="-9" y="36" width="18" height="6" rx="2" fill="#26292b"/></g><rect x="40" y="34" width="280" height="18" rx="4" fill="#26292b"/><rect x="40" y="34" width="280" height="5" rx="3" fill="#4a4f52"/><g transform="translate(168 32) rotate(-12)"><rect x="-9" y="-28" width="18" height="30" rx="3" fill="#26292b"/><rect x="-11" y="-30" width="22" height="7" rx="3" fill="#4a4f52"/><rect x="-9" y="-12" width="18" height="3" fill="#98a1a7"/></g><g transform="translate(192 32) rotate(12)"><rect x="-9" y="-28" width="18" height="30" rx="3" fill="#26292b"/><rect x="-11" y="-30" width="22" height="7" rx="3" fill="#4a4f52"/><rect x="-9" y="-12" width="18" height="3" fill="#98a1a7"/></g><rect x="152" y="28" width="56" height="30" rx="5" fill="#2f7352"/><rect x="152" y="28" width="56" height="7" rx="4" fill="#5a9a7c"/></svg></div>
 <section class="panel">
   <div class="toolbar">
     <div class="row"><button class="go" id="compare">Confronta</button><button id="swap">⇄ Inverti</button><button id="clear">Pulisci</button></div>
