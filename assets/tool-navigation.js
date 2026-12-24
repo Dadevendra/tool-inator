@@ -23,15 +23,23 @@
   });
   addEventListener('hashchange', () => notify(location.hash));
   function resize() {
-    const root = document.querySelector('.app, .wrap, main');
+    const root = document.querySelector('.wrap');
     if (!root) return;
     const style = getComputedStyle(root);
     const height = root.getBoundingClientRect().bottom + scrollY + parseFloat(style.marginBottom || 0) + parseFloat(getComputedStyle(document.body).paddingBottom || 0);
     if (!height) return;
     parent.postMessage({type: 'tool-inator:height', height: Math.ceil(height)}, '*');
   }
-  const root = document.querySelector('.app, .wrap, main');
+  const root = document.querySelector('.wrap');
   if (root && window.ResizeObserver) new ResizeObserver(resize).observe(root);
   addEventListener('resize', resize);
+  // The frame is as tall as its page: dialogs and toasts need the part that is actually on screen.
+  const view = new IntersectionObserver(([{intersectionRect: seen}]) => {
+    document.documentElement.style.setProperty('--view-top', `${seen.top}px`);
+    document.documentElement.style.setProperty('--view-height', `${seen.height}px`);
+  });
+  const measure = () => { view.disconnect(); view.observe(document.documentElement); };
+  ['pointerdown', 'pointerup', 'keydown', 'input'].forEach(type => addEventListener(type, measure, {capture: true, passive: true}));
+  measure();
   resize();
 })();

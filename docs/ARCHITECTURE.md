@@ -20,19 +20,22 @@ disabilitato fino alla configurazione del proprietario.
 | `Layer-inator.html` | Soggetto e livelli di un'immagine, pennello, vista esplosa ed export PNG/ZIP/PSD. |
 | `assets/layer-inator/` | Modelli U²-Net (soggetto), MiDaS (profondità) e MobileSAM (oggetti) con le relative licenze, caricati solo in modalità Foto. |
 | `index.html` | Homepage, contenitore degli strumenti e indicazione/copia del fuso locale attuale. |
-| `assets/laboratory.css` | Stili della homepage: rilievi, pozzetti e tasti ripresi da neu (licenza MIT), senza dipendenze. |
-| `assets/light.js` | La luce della homepage: segue il mouse e scrive il verso delle ombre sugli elementi visibili. |
+| `assets/surface.css` | Base grafica comune a homepage e strumenti: colori, font, luce, tasti e campi. Rilievi e pozzetti sono ripresi da neu (licenza MIT), senza dipendenze. |
+| `assets/laboratory.css` | Stili della sola homepage. |
+| `assets/tool.css` | Stili comuni degli strumenti: `.panel` in rilievo per i comandi, `.panel.result` inciso per le risposte, `.seg` per i selettori, `.go` per l'azione principale. |
+| `assets/fonts/` | Instrument Sans (licenza OFL), servito dal sito. |
+| `assets/light.js` | La luce di homepage e strumenti: segue il mouse e scrive il verso delle ombre sugli elementi visibili. Uno strumento aperto nella homepage le passa la posizione del mouse. |
 | `assets/tool-sheet.js` | Disegno e pulsante **Scheda** su ogni strumento, e finestra della scheda. Il testo è il blocco `.more` della scheda o, se manca, la sua descrizione. |
 | `assets/inator/` | `<Nome>.webp`: il progetto di ogni strumento locale (560×500, sfondo trasparente) o lo schizzo di quelli di Vesper (684×420); senza file si usa `Prototype.webp`. `engine.js` (WebGL2, senza librerie) e `machines.js` (i modelli, compresi quelli di Vesper) sono scaricati solo quando serve una scheda; uno strumento senza modello riceve il prototipo. Ogni immagine è il modello visto dal punto `view` del modello stesso: la scheda parte da lì, stende il foglio e monta la macchina un pezzo alla volta (ogni parte con `ex`), quindi se cambia il modello o `view` va rifatta l'immagine. Senza WebGL2 la scheda mostra il disegno; con movimento ridotto la macchina è già montata. |
 | `assets/laboratory.js` e `tool-navigation.js` | Ricerca nel catalogo, frame conservati, Home, routing, schede interne e messaggi verificati per finestra/origine. |
 | `assets/request-form.*` e `Request-inator.html` | Modulo pubblico condiviso e relativo entry point autonomo. |
 | `server/request-inator/` | Worker, quote/idempotenza persistenti, triage e creazione issue; nessun deploy automatico. |
-| CSS incorporato | Layout responsive e presentazione degli strumenti. |
+| CSS incorporato | Solo ciò che è proprio del singolo strumento. |
 | JavaScript di Crono-inator | Calcoli, festività, conversioni, navigazione tramite hash, orologio e barre live. |
 | JavaScript di Spelling-inator | Conversione del testo in lettere compitate, localizzazione delle etichette e copia negli appunti. |
 | JavaScript di Qreator-inator | Composizione dei payload QR, personalizzazione grafica, anteprima, gestione locale del logo e generazione dei file scaricabili. |
 | API del browser | `Date`, `Intl`, DOM, clipboard, canvas, `FileReader`, `Blob` e URL object per i file scaricabili. |
-| Google Fonts | Caricamento dei font; sono presenti caratteri di ripiego. |
+| Google Fonts | Solo la grafia di Vesper nella homepage; è presente un carattere di ripiego. |
 | jsDelivr | Distribuisce la libreria `qr-code-styling` usata da Qreator-inator per generare i QR code e ONNX Runtime Web usato da Layer-inator. |
 
 Gli eventi degli input avviano i calcoli nel browser e aggiornano il DOM. Gli
@@ -72,7 +75,7 @@ l'immagine; ai bordi del soggetto la pulizia del colore introduce piccole differ
 
 ## Persistenza e interfacce
 
-La preferenza del tema di Crono-inator è conservata in `localStorage` con chiave `calcdate-theme`; Spelling-inator conserva la modalità linguistica con chiave `spell-mode`. I calcolatori non inviano i dati inseriti a API applicative remote. Qreator-inator carica la libreria QR da jsDelivr, ma genera i codici nel browser e non persiste contenuti o loghi. Layer-inator carica il motore da jsDelivr, non invia le immagini e non le conserva. Nell'index l'hash identifica strumento e
+Spelling-inator conserva la modalità linguistica in `localStorage` con chiave `spell-mode`, Convert-inator l'ultima conversione con chiave `conv`. I calcolatori non inviano i dati inseriti a API applicative remote. Qreator-inator carica la libreria QR da jsDelivr, ma genera i codici nel browser e non persiste contenuti o loghi. Layer-inator carica il motore da jsDelivr, non invia le immagini e non le conserva. Nell'index l'hash identifica strumento e
 scheda interna; gli iframe conservano gli input tornando alla Home, fino a reload
 o chiusura della pagina. Gli entry point diretti restano disponibili.
 

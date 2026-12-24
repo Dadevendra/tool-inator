@@ -3,53 +3,82 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
 <meta name="description" content="Confronta file e testi affiancati, individua le differenze riga per riga e genera un diff esportabile.">
 <title>Diff-inator</title>
+<link rel="stylesheet" href="./assets/surface.css">
+<link rel="stylesheet" href="./assets/tool.css">
+<script src="./assets/tool-navigation.js" defer></script>
+<script src="./assets/light.js" defer></script>
 <style>
-:root{color-scheme:dark;--bg:#090d19;--panel:#141f37;--panel2:#1b2946;--line:rgba(151,177,235,.2);--text:#f2f5ff;--muted:#9aa8c5;--cyan:#66e4dc;--green:#81e3b6;--red:#ff8f9b;--yellow:#f4d58b;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% 0,rgba(80,105,207,.2),transparent 34rem),var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-.wrap{width:min(1500px,calc(100% - 32px));margin:auto;padding:20px 0 48px}.home{display:inline-block;color:var(--muted);text-decoration:none;font-size:13px;margin:0 0 18px}.home:hover{color:var(--cyan)}.eyebrow{color:var(--cyan);font:700 11px var(--mono);letter-spacing:.15em;text-transform:uppercase}h1{font-size:clamp(34px,6vw,54px);letter-spacing:-.06em;line-height:1;margin:7px 0 10px}.lead{color:var(--muted);max-width:75ch;margin:0 0 22px}
-.panel{background:rgba(20,31,55,.9);border:1px solid var(--line);border-radius:15px;padding:14px;min-width:0}.toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:12px}.group{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.spacer{flex:1}.control{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.control input[type=checkbox]{accent-color:var(--cyan);width:15px;height:15px}.control select,.filename{background:#0b1428;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;min-width:0}
-button,.file-button{border:1px solid rgba(155,184,255,.3);border-radius:9px;padding:8px 12px;background:linear-gradient(110deg,#a9c1ff,#76dcd9);color:#0a1325;font-weight:800;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}button.secondary,.file-button.secondary{background:var(--panel2);color:var(--text);border-color:var(--line)}button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,.file-button:focus-within,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}.file-button input{display:none}
-.statusbar{display:flex;flex-wrap:wrap;gap:10px 18px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(8,14,27,.4);color:var(--muted);font-size:12px;margin-bottom:12px}.statusbar strong{color:var(--text);font-family:var(--mono);font-size:13px}.statusbar .added{color:var(--green)}.statusbar .removed{color:var(--red)}.statusbar .changed{color:var(--yellow)}
-.editors{display:grid;grid-template-columns:1fr 1fr;gap:10px}.editor{min-width:0;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#0b1428}.editor-head{display:flex;align-items:center;gap:8px;padding:9px 10px;background:#111c32;border-bottom:1px solid var(--line)}.editor-head b{font-size:12px}.editor-head .filename{flex:1;font-size:12px;padding:6px 8px}.editor-head .file-button{padding:6px 9px}.editor textarea{display:block;width:100%;height:220px;min-height:120px;resize:vertical;border:0;border-radius:0;background:#0b1428;color:var(--text);padding:12px;font:12px/1.55 var(--mono);tab-size:4;white-space:pre;overflow:auto;outline:none}
-.options{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.options .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.hint{color:var(--muted);font-size:11px}
-.results{margin-top:14px}.results-head{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:9px}.results-head h2{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0}.results-head .spacer{flex:1}.diff-viewport{border:1px solid var(--line);border-radius:11px;overflow:auto;max-height:70vh;background:#080f1f;overscroll-behavior:contain}
-.diff-grid{min-width:620px;font:12px/1.6 var(--mono)}.diff-row{display:grid;grid-template-columns:48px 1fr 48px 1fr;min-height:24px;border-bottom:1px solid rgba(151,177,235,.07)}.diff-row:last-child{border-bottom:0}.ln{padding:3px 7px;text-align:right;color:#71809f;background:rgba(20,31,55,.6);user-select:none;border-right:1px solid rgba(151,177,235,.12)}.code{padding:3px 9px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;min-width:0;overflow:hidden}.gutter-right{border-left:1px solid rgba(151,177,235,.12)}.diff-row.equal .code{color:#c4cce0}.diff-row.delete .left-code,.diff-row.change .left-code{background:rgba(255,143,155,.13);color:#ffd0d5}.diff-row.insert .right-code,.diff-row.change .right-code{background:rgba(129,227,182,.13);color:#c8f7dc}.diff-row.delete .ln-left,.diff-row.change .ln-left{background:rgba(255,143,155,.1);color:var(--red)}.diff-row.insert .ln-right,.diff-row.change .ln-right{background:rgba(129,227,182,.1);color:var(--green)}.diff-row.change .left-code ins,.diff-row.change .right-code del{background:transparent}.inline-del{background:rgba(255,105,125,.3);text-decoration:line-through;text-decoration-color:#ff9ca8;border-radius:2px}.inline-add{background:rgba(74,208,143,.28);border-radius:2px}.blank{background:rgba(151,177,235,.035)}.diff-row.chunk-start{border-top:1px solid rgba(102,228,220,.25)}.diff-row.active{outline:1px solid var(--cyan);outline-offset:-1px}.empty{padding:28px;text-align:center;color:var(--muted)}.error{color:var(--red);font-size:12px;min-height:18px;margin:8px 2px 0}.footer{margin-top:18px;color:#7483a2;font-size:11px}.hidden{display:none!important}
-@media(max-width:760px){.wrap{width:calc(100% - 20px);padding-top:14px}.panel{padding:10px}.editors{grid-template-columns:1fr}.editor textarea{height:170px}.toolbar{gap:7px}.spacer{display:none}.diff-viewport{max-height:65vh}.diff-grid{min-width:570px}.options{gap:10px 13px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+.hidden{display:none!important}
+.toolbar,.results-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.spacer{flex:1}
+.statusbar{display:flex;flex-wrap:wrap;gap:6px 24px;color:var(--soft);font-size:15px}
+.statusbar strong{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.statusbar .added,.statusbar .added strong{color:var(--good)}
+.statusbar .removed,.statusbar .removed strong{color:var(--bad)}
+.statusbar .changed,.statusbar .changed strong{color:var(--warn)}
+.editors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.editor{min-width:0}
+.editor-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.editor-head b{font-size:16px;font-weight:600;white-space:nowrap}
+.editor-head .filename{flex:1;padding:8px 14px;border-radius:14px;font-size:16px}
+.editor textarea{height:230px;min-height:120px;padding:14px 16px;font:14px/1.6 var(--mono);tab-size:4;white-space:pre;overflow:auto}
+.options{display:flex;flex-wrap:wrap;gap:14px 26px}
+.results{margin-top:32px}
+.results-head span{font-size:15px}
+.diff-viewport{max-height:70vh;border-radius:18px;background:#fbfaf7;box-shadow:var(--key);overflow:auto;overscroll-behavior:contain}
+.diff-grid{min-width:620px;font:14px/1.6 var(--mono)}
+.diff-row{display:grid;grid-template-columns:52px 1fr 52px 1fr;min-height:28px}
+.ln{padding:3px 9px;color:#5f5c58;text-align:right;user-select:none}
+.code{min-width:0;padding:3px 12px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;overflow:hidden}
+.gutter-right{border-left:1px solid var(--line)}
+.delete :is(.ln-left,.left-code),.change :is(.ln-left,.left-code){background:#f6dcd6}
+.insert :is(.ln-right,.right-code),.change :is(.ln-right,.right-code){background:#d8ead8}
+.delete .ln-left,.change .ln-left{color:var(--bad)}
+.insert .ln-right,.change .ln-right{color:var(--good)}
+.inline-del{border-radius:3px;background:#e9a99e;text-decoration:line-through;text-decoration-color:var(--bad)}
+.inline-add{border-radius:3px;background:#9ccda3}
+.blank{background:#efede8}
+.chunk-start{border-top:1px solid var(--line)}
+.active{outline:2px solid var(--blue);outline-offset:-2px}
+.empty{padding:36px 24px;color:var(--soft);font-size:16px;text-align:center}
+@media(max-width:760px){.editors{grid-template-columns:minmax(0,1fr)}.editor textarea{height:180px}.spacer{display:none}}
 </style>
 </head>
-<body><main class="wrap">
-<a class="home" href="./index.html" data-lab-home>← Tool-inator</a>
-<div class="eyebrow">Laboratorio Tool-inator</div><h1>Diff-inator</h1>
-<p class="lead">Confronto avanzato di file e testi, affianca le versioni, allinea le righe e individua ogni modifica. Tutto viene elaborato localmente nel browser.</p>
+<body>
+<div class="lamp" aria-hidden="true"></div>
+<main class="wrap">
+<a class="lab-home" data-lab-home href="./index.html#tools">← Tool-inator</a>
+<header class="head">
+  <div class="mark"><img src="./assets/inator/Diff.webp" alt="" width="560" height="500"></div>
+  <div><h1>Diff-inator</h1><p class="lead">Confronto avanzato di file e testi, affianca le versioni, allinea le righe e individua ogni modifica. Tutto viene elaborato localmente nel browser.</p></div>
+</header>
 <section class="panel">
   <div class="toolbar">
-    <div class="group"><button id="compare">Confronta</button><button class="secondary" id="swap">⇄ Inverti</button><button class="secondary" id="clear">Pulisci</button></div>
+    <div class="row"><button class="go" id="compare">Confronta</button><button id="swap">⇄ Inverti</button><button id="clear">Pulisci</button></div>
     <div class="spacer"></div>
-    <div class="group"><button class="secondary" id="prev" disabled>↑ Precedente</button><button class="secondary" id="next" disabled>↓ Successiva</button><button class="secondary" id="export" disabled>Esporta diff</button></div>
+    <div class="row"><button id="prev" disabled>↑ Precedente</button><button id="next" disabled>↓ Successiva</button><button id="export" disabled>Esporta diff</button></div>
   </div>
   <div class="statusbar" id="stats" aria-live="polite"><span>Righe confrontate <strong>—</strong></span><span class="added">Aggiunte <strong>0</strong></span><span class="removed">Rimosse <strong>0</strong></span><span class="changed">Modificate <strong>0</strong></span><span>Differenze <strong>0</strong></span></div>
   <div class="editors">
-    <div class="editor"><div class="editor-head"><b>Versione A</b><input class="filename" id="nameA" value="originale.txt" aria-label="Nome file originale"><label class="file-button secondary">Apri file<input type="file" id="fileA" accept=".txt,.cfg,.conf,.ini,.log,.json,.xml,.yaml,.yml,.csv,.js,.css,.html,.md,*/*"></label></div><textarea id="left" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Testo originale" placeholder="Incolla qui il testo originale..."></textarea></div>
-    <div class="editor"><div class="editor-head"><b>Versione B</b><input class="filename" id="nameB" value="modificato.txt" aria-label="Nome file modificato"><label class="file-button secondary">Apri file<input type="file" id="fileB" accept=".txt,.cfg,.conf,.ini,.log,.json,.xml,.yaml,.yml,.csv,.js,.css,.html,.md,*/*"></label></div><textarea id="right" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Testo modificato" placeholder="Incolla qui il testo modificato..."></textarea></div>
+    <div class="editor"><div class="editor-head"><b>Versione A</b><input class="filename" id="nameA" value="originale.txt" aria-label="Nome file originale"><label class="file-button">Apri file<input type="file" id="fileA" accept=".txt,.cfg,.conf,.ini,.log,.json,.xml,.yaml,.yml,.csv,.js,.css,.html,.md,*/*"></label></div><textarea id="left" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Testo originale" placeholder="Incolla qui il testo originale..."></textarea></div>
+    <div class="editor"><div class="editor-head"><b>Versione B</b><input class="filename" id="nameB" value="modificato.txt" aria-label="Nome file modificato"><label class="file-button">Apri file<input type="file" id="fileB" accept=".txt,.cfg,.conf,.ini,.log,.json,.xml,.yaml,.yml,.csv,.js,.css,.html,.md,*/*"></label></div><textarea id="right" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Testo modificato" placeholder="Incolla qui il testo modificato..."></textarea></div>
   </div>
-  <div class="options">
-    <span class="label">Opzioni</span>
-    <label class="control"><input type="checkbox" id="ignoreSpace"> Ignora spazi</label>
-    <label class="control"><input type="checkbox" id="trimLines"> Ignora spazi a inizio/fine riga</label>
-    <label class="control"><input type="checkbox" id="ignoreCase"> Ignora maiuscole</label>
-    <label class="control"><input type="checkbox" id="ignoreBlank"> Ignora righe vuote</label>
-    <label class="control"><input type="checkbox" id="inlineDiff" checked> Evidenzia modifiche nella riga</label>
-    <label class="control"><input type="checkbox" id="syncScroll" checked> Scorrimento sincronizzato</label>
-    <label class="control"><input type="checkbox" id="onlyChanges"> Solo differenze</label>
+  <div class="options" role="group" aria-label="Opzioni">
+    <label class="check"><input type="checkbox" id="ignoreSpace"> Ignora spazi</label>
+    <label class="check"><input type="checkbox" id="trimLines"> Ignora spazi a inizio/fine riga</label>
+    <label class="check"><input type="checkbox" id="ignoreCase"> Ignora maiuscole</label>
+    <label class="check"><input type="checkbox" id="ignoreBlank"> Ignora righe vuote</label>
+    <label class="check"><input type="checkbox" id="inlineDiff" checked> Evidenzia modifiche nella riga</label>
+    <label class="check"><input type="checkbox" id="syncScroll" checked> Scorrimento sincronizzato</label>
+    <label class="check"><input type="checkbox" id="onlyChanges"> Solo differenze</label>
   </div>
   <div class="error" id="error" role="alert"></div>
 </section>
-<section class="results">
-  <div class="results-head"><h2>Confronto affiancato</h2><div class="spacer"></div><span class="hint" id="position">Nessun confronto eseguito</span><button class="secondary" id="copyA" disabled>Copia A</button><button class="secondary" id="copyB" disabled>Copia B</button></div>
+<section class="panel result results">
+  <div class="results-head"><h2>Confronto affiancato</h2><div class="spacer"></div><span id="position">Nessun confronto eseguito</span><button id="copyA" disabled>Copia A</button><button id="copyB" disabled>Copia B</button></div>
   <div class="diff-viewport" id="viewport"><div class="empty" id="empty">Inserisci o carica due file, il confronto si aggiornerà automaticamente.</div><div class="diff-grid hidden" id="diff"></div></div>
 </section>
 <p class="footer">Elaborazione locale · I file non vengono caricati su alcun server. Scorciatoie, Ctrl + Invio per confrontare, Ctrl + Shift + Invio per invertire.</p>
@@ -183,5 +212,4 @@ $('right').addEventListener('scroll',()=>{if(!$('syncScroll').checked||syncLock)
 document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();if(e.shiftKey)$('swap').click();else makeDiff()}});
 })();
 </script>
-<script src="./assets/tool-navigation.js"></script>
 </body></html>

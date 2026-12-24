@@ -1,5 +1,6 @@
 /* Una sola luce per tutta la pagina: segue il mouse e le ombre girano di conseguenza. Sugli schermi touch
-   resta ferma e sono i pezzi a passarle sotto scorrendo. laboratory.css legge --dx e --dy, il verso delle ombre. */
+   resta ferma e sono i pezzi a passarle sotto scorrendo. surface.css legge --dx e --dy, il verso delle ombre.
+   Uno strumento aperto nella homepage le passa la posizione del mouse, perché la luce resti una. */
 (() => {
   'use strict';
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), lamp = document.querySelector('.lamp');
@@ -28,12 +29,21 @@
     });
     if (Math.abs(aim.x - light.x) + Math.abs(aim.y - light.y) > .6) request();
   }
-  document.querySelectorAll('.topbar, .search, .tray, .card, .sender, .ext, .request-section').forEach(watch);
+  document.querySelectorAll('.topbar, .search, .tray, .card, .sender, .ext, .request-section, .panel').forEach(watch);
   addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse' || calm.matches) return;
     if (!queued) last = performance.now();
     aim.x = event.clientX; aim.y = event.clientY; request();
+    if (parent !== window) parent.postMessage({type: 'tool-inator:light', x: event.clientX, y: event.clientY}, '*');
   }, {passive: true});
+  addEventListener('message', ({data, source}) => {
+    if (data?.type !== 'tool-inator:light' || !Number.isFinite(data.x) || !Number.isFinite(data.y)) return;
+    const frame = [...document.querySelectorAll('.tool-frame')].find(item => item.contentWindow === source);
+    if (!frame) return;
+    if (!queued) last = performance.now();
+    const box = frame.getBoundingClientRect();
+    aim.x = box.left + data.x; aim.y = box.top + data.y; request();
+  });
   addEventListener('scroll', request, {passive: true});
   addEventListener('resize', request);
 })();

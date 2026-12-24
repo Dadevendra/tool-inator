@@ -3,50 +3,68 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
 <meta name="description" content="Rimuove lo sfondo, isola il soggetto in primo piano e scompone foto e grafiche in livelli separati, esportabili in PNG, ZIP e PSD. Le immagini restano nel browser.">
 <title>Layer-inator</title>
+<link rel="stylesheet" href="./assets/surface.css">
+<link rel="stylesheet" href="./assets/tool.css">
+<script src="./assets/tool-navigation.js" defer></script>
+<script src="./assets/light.js" defer></script>
 <style>
-:root{color-scheme:dark;--bg:#090d19;--panel:#141f37;--panel2:#1b2946;--field:#0b1428;--line:rgba(151,177,235,.2);--text:#f2f5ff;--muted:#9aa8c5;--cyan:#66e4dc;--red:#ff8f9b;--yellow:#f4d58b;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--check:repeating-conic-gradient(#25314e 0 25%,#1a2440 0 50%) 0 0/20px 20px}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% 0,rgba(80,105,207,.2),transparent 34rem),var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-[hidden]{display:none!important}
-.wrap{width:min(1500px,calc(100% - 32px));margin:auto;padding:20px 0 48px}.home{display:inline-block;color:var(--muted);text-decoration:none;font-size:13px;margin:0 0 18px}.home:hover{color:var(--cyan)}.eyebrow{color:var(--cyan);font:700 11px var(--mono);letter-spacing:.15em;text-transform:uppercase}h1{font-size:clamp(34px,6vw,54px);letter-spacing:-.06em;line-height:1;margin:7px 0 10px}.lead{color:var(--muted);max-width:75ch;margin:0 0 22px}
-h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 10px}
-.panel{background:rgba(20,31,55,.9);border:1px solid var(--line);border-radius:15px;padding:14px;min-width:0}
-button,.file-button{border:1px solid rgba(155,184,255,.3);border-radius:9px;padding:8px 12px;background:linear-gradient(110deg,#a9c1ff,#76dcd9);color:#0a1325;font-family:inherit;font-weight:800;font-size:12px;line-height:1.5;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px}
-button.secondary,.file-button.secondary{background:var(--panel2);color:var(--text);border-color:var(--line)}button:disabled{opacity:.4;cursor:not-allowed}
-button[aria-pressed=true]{background:rgba(102,228,220,.16);border-color:var(--cyan);color:var(--cyan)}
-button:focus-visible,.file-button:focus-within,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-.file-button input{position:absolute;opacity:0;width:1px;height:1px}.file-button{position:relative}
-.drop{border:1.5px dashed rgba(151,177,235,.4);border-radius:13px;padding:44px 18px;text-align:center;background:rgba(8,14,27,.4)}.drop p{color:var(--muted);margin:12px 0 0;font-size:13px}body.dragging .drop,body.dragging .stage{border-color:var(--cyan);background-color:rgba(102,228,220,.08)}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.bar .grow{flex:1}
-.work{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}.side{display:grid;gap:14px;min-width:0}
-.stage{position:relative;border:1px solid var(--line);border-radius:11px;background:var(--check);min-height:260px;display:grid;place-items:center;overflow:hidden}
-.stage canvas.view{display:block;max-width:100%;max-height:640px}.stage canvas.brush{touch-action:none;cursor:crosshair}
-.scene{width:100%;height:600px;display:grid;place-items:center;perspective:1800px;background:radial-gradient(circle at 50% 40%,#1b2a4d,#0a1122 75%);touch-action:pan-y;cursor:grab;overflow:hidden}
-.pile{position:relative;transform-style:preserve-3d}.sheet{position:absolute;inset:0;outline:1px solid rgba(102,228,220,.45);background:rgba(102,228,220,.035)}.sheet canvas{display:block;width:100%;height:100%}.sheet span{position:absolute;left:0;bottom:100%;font:700 12px var(--mono);color:var(--cyan);white-space:nowrap;padding-bottom:3px}
-.status{color:var(--muted);font-size:12px;margin:10px 2px 0;min-height:18px}.status.busy::before{content:"";display:inline-block;width:10px;height:10px;margin-right:7px;border:2px solid var(--cyan);border-right-color:transparent;border-radius:50%;vertical-align:-1px;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
-.error{color:var(--red);font-size:13px;margin:6px 2px 0}.warn{color:var(--yellow);font-size:12px;margin:6px 2px 0}
-.field{display:grid;gap:4px;margin-bottom:12px;font-size:12px;color:var(--muted)}.field:last-child{margin-bottom:0}.field b{color:var(--text);font-weight:600}
-.field select,.layer input[type=text]{background:var(--field);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;width:100%;min-width:0}
-input[type=range]{accent-color:var(--cyan);width:100%;margin:0;min-height:22px}input[type=checkbox]{accent-color:var(--cyan);width:16px;height:16px;flex:none}
-.check{display:flex;gap:8px;align-items:center;font-size:12px;margin-bottom:10px}.inline{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}.inline input[type=range]{width:120px}.inline input[type=color]{width:38px;height:30px;padding:2px;border:1px solid var(--line);border-radius:7px;background:var(--field)}
-.layers{list-style:none;margin:0;padding:0;display:grid;gap:7px}.layer{display:grid;grid-template-columns:auto 50px minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:7px;background:rgba(8,14,27,.4)}.layer.off{opacity:.55}.layer canvas{width:50px;height:50px;object-fit:contain;background:var(--check);background-size:10px 10px;border-radius:6px;display:block}.layer small{display:block;color:var(--muted);font-size:11px;padding:2px 2px 0}.layer button{padding:5px 9px}
-.exports{display:grid;grid-template-columns:1fr 1fr;gap:8px}.exports .wide{grid-column:1/-1}
-.footer{margin-top:18px;color:#8290ae;font-size:11px;max-width:110ch}.footer a{color:inherit}
-@media(max-width:960px){.work{grid-template-columns:minmax(0,1fr)}.scene{height:460px}}
-@media(max-width:560px){.wrap{width:calc(100% - 20px);padding-top:14px}.panel{padding:10px}.scene{height:380px}.bar .grow{display:none}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{--check:repeating-conic-gradient(#e0ddd8 0 25%,#f8f7f4 0 50%) 0 0/20px 20px}
+.drop{padding:52px 20px;border:2px dashed #7d7770;border-radius:22px;text-align:center}
+.drop .file-button{padding:14px 24px;font-size:17px}
+.drop p{margin-top:16px}
+.dragging :is(.drop,.stage){outline:3px solid var(--blue);outline-offset:4px}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:32px;align-items:start;margin-top:8px}
+.side{display:grid;gap:28px;min-width:0}
+.bar{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+.grow{flex:1}
+.stage{position:relative;display:grid;place-items:center;min-height:280px;border-radius:22px;background:var(--check);overflow:hidden}
+.stage::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:var(--well);pointer-events:none}
+.view{display:block;max-width:100%;max-height:640px}
+.brush{touch-action:none;cursor:crosshair}
+.scene{display:grid;place-items:center;width:100%;height:600px;background:#dcd8d3;perspective:1800px;touch-action:pan-y;cursor:grab;overflow:hidden}
+.pile{position:relative;transform-style:preserve-3d}
+.sheet{position:absolute;inset:0;outline:1px solid #0b55c480;background:#ffffff40}
+.sheet canvas{display:block;width:100%;height:100%}
+.sheet span{position:absolute;bottom:100%;left:0;padding-bottom:4px;color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap}
+.status{min-height:22px;color:var(--soft);font-size:15px}
+.busy::before{content:"";display:inline-block;width:12px;height:12px;margin-right:9px;border:2px solid var(--blue);border-right-color:transparent;border-radius:50%;vertical-align:-1px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.error{margin:0 4px 20px;font-weight:500}
+.warn{color:var(--warn);font-size:15px}
+.warn:empty{display:none}
+.inline{display:flex;align-items:center;gap:10px;font-size:15px}
+.inline input[type=range]{width:130px}
+.side .panel{padding:24px}
+.side select,.layer input[type=text]{padding-block:10px;border-radius:14px}
+.options{display:grid;gap:18px}
+.layers{display:grid;margin:0;padding:0;list-style:none}
+.layer{display:grid;grid-template-columns:auto 52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.layer:first-child{padding-top:0;border:0}
+.layer.off :is(canvas,div){opacity:.5}
+.layer canvas{display:block;width:52px;height:52px;border-radius:10px;background:var(--check);background-size:10px 10px;object-fit:contain}
+.layer input[type=text]{padding:6px 10px;border-radius:11px}
+.layer small{display:block;padding:3px 2px 0;color:var(--soft);font-size:14px}
+.layer button{padding:7px 12px;font-size:14px}
+.exports{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wide{grid-column:1/-1}
+@media(max-width:1000px){.work{grid-template-columns:minmax(0,1fr)}.scene{height:460px}}
+@media(max-width:600px){.scene{height:380px}.grow{display:none}}
 </style>
 </head>
-<body><main class="wrap">
-<a class="home" href="./index.html" data-lab-home>← Tool-inator</a>
-<div class="eyebrow">Laboratorio Tool-inator</div><h1>Layer-inator</h1>
-<p class="lead">Toglie lo sfondo, isola il soggetto in primo piano e fa esplodere l'immagine nei suoi livelli. L'analisi avviene nel browser: le immagini non lasciano il dispositivo.</p>
-
+<body>
+<div class="lamp" aria-hidden="true"></div>
+<main class="wrap">
+<a class="lab-home" data-lab-home href="./index.html#tools">← Tool-inator</a>
+<header class="head">
+  <div class="mark"><img src="./assets/inator/Layer.webp" alt="" width="560" height="500"></div>
+  <div><h1>Layer-inator</h1><p class="lead">Toglie lo sfondo, isola il soggetto in primo piano e fa esplodere l'immagine nei suoi livelli. L'analisi avviene nel browser: le immagini non lasciano il dispositivo.</p></div>
+</header>
 <section class="panel" id="intro">
   <div class="drop">
-    <label class="file-button">Scegli un'immagine<input type="file" id="file" accept="image/*"></label>
+    <label class="file-button go">Scegli un'immagine<input type="file" id="file" accept="image/*"></label>
     <p>Oppure trascinala qui, o incollala con Ctrl + V. PNG, JPG, WebP e gli altri formati letti dal browser.</p>
     <p>Al primo uso si scaricano circa 60 MB, tra motore e modelli di analisi.</p>
   </div>
@@ -56,31 +74,31 @@ input[type=range]{accent-color:var(--cyan);width:100%;margin:0;min-height:22px}i
 <div class="work" id="work" hidden>
   <section class="panel" aria-label="Anteprima">
     <div class="bar">
-      <div class="bar" id="views" role="group" aria-label="Vista" style="margin:0">
-        <button type="button" class="secondary" data-view="subject">Soggetto</button>
-        <button type="button" class="secondary" data-view="layers">Livelli</button>
-        <button type="button" class="secondary" data-view="exploded">Vista esplosa</button>
-        <button type="button" class="secondary" data-view="original">Originale</button>
+      <div class="seg" id="views" role="group" aria-label="Vista">
+        <button type="button" data-view="subject">Soggetto</button>
+        <button type="button" data-view="layers">Livelli</button>
+        <button type="button" data-view="exploded">Vista esplosa</button>
+        <button type="button" data-view="original">Originale</button>
       </div>
       <span class="grow"></span>
-      <label class="file-button secondary">Cambia immagine<input type="file" id="file2" accept="image/*"></label>
+      <label class="file-button">Cambia immagine<input type="file" id="file2" accept="image/*"></label>
     </div>
     <div class="bar" id="subjectTools">
-      <button type="button" class="secondary" data-brush="add" aria-pressed="false">＋ Aggiungi</button>
-      <button type="button" class="secondary" data-brush="remove" aria-pressed="false">－ Togli</button>
-      <button type="button" class="secondary" data-brush="pick" aria-pressed="false">Stacca oggetto</button>
+      <button type="button" data-brush="add" aria-pressed="false">＋ Aggiungi</button>
+      <button type="button" data-brush="remove" aria-pressed="false">－ Togli</button>
+      <button type="button" data-brush="pick" aria-pressed="false">Stacca oggetto</button>
       <label class="inline">Pennello <input type="range" id="brushSize" min="4" max="160" value="40"></label>
-      <button type="button" class="secondary" id="undo" disabled>Annulla modifica</button>
+      <button type="button" id="undo" disabled>Annulla modifica</button>
       <span class="grow"></span>
       <label class="inline"><input type="checkbox" id="useColor"> Sfondo a tinta unita</label>
-      <input type="color" id="color" value="#ffffff" aria-label="Colore dello sfondo" class="inline" style="width:38px;height:30px;padding:2px">
+      <input type="color" id="color" value="#ffffff" aria-label="Colore dello sfondo">
     </div>
     <div class="bar" id="explodedTools" hidden>
       <label class="inline">Distanza <input type="range" id="gap" min="0" max="220" value="90"></label>
       <label class="inline">Rotazione <input type="range" id="spin" min="-80" max="80" value="-32"></label>
       <label class="inline">Inclinazione <input type="range" id="tilt" min="0" max="80" value="52"></label>
     </div>
-    <p class="status" id="hint" hidden style="margin:0 2px 10px">Clicca un oggetto per portarlo su un livello suo, anche se è nello sfondo. I colori mostrano i livelli attuali.</p>
+    <p class="status" id="hint" hidden>Clicca un oggetto per portarlo su un livello suo, anche se è nello sfondo. I colori mostrano i livelli attuali.</p>
     <div class="stage" id="stage">
       <canvas class="view" id="view" role="img" aria-label="Anteprima del risultato"></canvas>
       <div class="scene" id="scene" hidden><div class="pile" id="pile"></div></div>
@@ -91,22 +109,22 @@ input[type=range]{accent-color:var(--cyan);width:100%;margin:0;min-height:22px}i
 
   <div class="side">
     <section class="panel"><h2>Analisi</h2>
-      <label class="field"><b>Tipo di immagine</b><select id="mode"><option value="photo">Foto: soggetto e profondità</option><option value="graphic">Grafica o logo: un livello per colore</option></select></label>
-      <div id="photoOptions">
-        <label class="field"><b>Soggetto</b><select id="split"><option value="1">Separa gli oggetti che lo compongono</option><option value="0">Tieni tutto in un solo livello</option></select></label>
-        <label class="field"><b>Piani dello sfondo</b><select id="planes"><option value="0">Automatico</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
-        <label class="field"><b>Estensione del soggetto</b><input type="range" id="extent" min="-40" max="40" value="0"></label>
-        <label class="field"><b>Morbidezza del bordo</b><input type="range" id="soft" min="5" max="100" value="45"></label>
+      <label class="field">Tipo di immagine<select id="mode"><option value="photo">Foto: soggetto e profondità</option><option value="graphic">Grafica o logo: un livello per colore</option></select></label>
+      <div class="options" id="photoOptions">
+        <label class="field">Soggetto<select id="split"><option value="1">Separa gli oggetti che lo compongono</option><option value="0">Tieni tutto in un solo livello</option></select></label>
+        <label class="field">Piani dello sfondo<select id="planes"><option value="0">Automatico</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        <label class="field">Estensione del soggetto<input type="range" id="extent" min="-40" max="40" value="0"></label>
+        <label class="field">Morbidezza del bordo<input type="range" id="soft" min="5" max="100" value="45"></label>
         <label class="check"><input type="checkbox" id="clean" checked> Pulisci i bordi dal colore dello sfondo</label>
-        <label class="check" style="margin:0"><input type="checkbox" id="fill" checked> Riempi lo sfondo dietro al soggetto</label>
+        <label class="check"><input type="checkbox" id="fill" checked> Riempi lo sfondo dietro al soggetto</label>
       </div>
-      <label class="field" id="graphicOptions" hidden><b>Numero di colori</b><select id="colors"><option value="0">Automatico</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+      <label class="field" id="graphicOptions" hidden>Numero di colori<select id="colors"><option value="0">Automatico</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
     </section>
     <section class="panel"><h2>Livelli, dal più vicino</h2><ul class="layers" id="layers"></ul></section>
     <section class="panel"><h2>Esporta</h2><div class="exports">
-      <button type="button" class="wide" id="saveSubject" disabled>Soggetto PNG</button>
-      <button type="button" class="secondary" id="savePsd" disabled>PSD a livelli</button>
-      <button type="button" class="secondary" id="saveZip" disabled>ZIP di PNG</button>
+      <button type="button" class="wide go" id="saveSubject" disabled>Soggetto PNG</button>
+      <button type="button" id="savePsd" disabled>PSD a livelli</button>
+      <button type="button" id="saveZip" disabled>ZIP di PNG</button>
     </div></section>
   </div>
 </div>
@@ -457,7 +475,7 @@ function list(){
   const s=100/Math.max(state.source.width,state.source.height),t=thumb.getContext('2d');t.translate((100-state.source.width*s)/2,(100-state.source.height*s)/2);t.scale(s,s);t.drawImage(l.canvas,l.x,l.y);
   name.type='text';name.value=l.name;name.maxLength=60;name.setAttribute('aria-label','Nome del livello');name.onchange=()=>{l.name=name.value.trim()||l.name;name.value=l.name;eye.setAttribute('aria-label','Mostra '+l.name);draw()};
   info.textContent=(l.coverage*100).toFixed(l.coverage<.1?1:0).replace('.',',')+'% dell\'immagine';
-  save.type='button';save.className='secondary';save.textContent='PNG';save.setAttribute('aria-label','Scarica '+l.name+' in PNG');save.onclick=()=>guard(async()=>download(await png(full([l])),state.name+'-'+slug(l.name)+'.png'));
+  save.type='button';save.textContent='PNG';save.setAttribute('aria-label','Scarica '+l.name+' in PNG');save.onclick=()=>guard(async()=>download(await png(full([l])),state.name+'-'+slug(l.name)+'.png'));
   box.append(name,info);li.append(eye,thumb,box,save);return li}));
 }
 const visible=()=>state.layers.filter(l=>!state.hidden.has(l.key)),subjects=()=>state.layers.filter(l=>l.kind==='subject');
@@ -477,7 +495,7 @@ function draw(live){
  else if(v==='layers')paint(visible());
  else{if(state.brush){g.globalAlpha=.3;g.drawImage(src,0,0);g.globalAlpha=1}else if(colour()){g.fillStyle=colour();g.fillRect(0,0,src.width,src.height)}if(state.brush==='pick'){const tint=canvas(w,h),t=tint.getContext('2d');[...subjects()].reverse().forEach((l,i)=>{t.globalCompositeOperation='copy';t.setTransform(w/src.width,0,0,h/src.height,0,0);t.drawImage(l.canvas,l.x,l.y);t.setTransform(1,0,0,1,0,0);t.globalCompositeOperation='source-atop';t.globalAlpha=.4;t.fillStyle=`hsl(${(170+i*137)%360} 90% 60%)`;t.fillRect(0,0,w,h);t.globalAlpha=1;g.setTransform(1,0,0,1,0,0);g.drawImage(tint,0,0)});return}
   paint(subjects());
-  if(live){const L=Math.max(src.width,src.height);g.globalAlpha=.55;g.strokeStyle=live.add?'#66e4dc':'#ff8f9b';g.lineWidth=live.r*2*L;g.lineCap=g.lineJoin='round';g.beginPath();live.points.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x*src.width,y*src.height));if(live.points.length===1)g.lineTo(live.points[0][0]*src.width+.01,live.points[0][1]*src.height);g.stroke();g.globalAlpha=1}}
+  if(live){const L=Math.max(src.width,src.height);g.globalAlpha=.55;g.strokeStyle=live.add?'#0b55c4':'#c0271a';g.lineWidth=live.r*2*L;g.lineCap=g.lineJoin='round';g.beginPath();live.points.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x*src.width,y*src.height));if(live.points.length===1)g.lineTo(live.points[0][0]*src.width+.01,live.points[0][1]*src.height);g.stroke();g.globalAlpha=1}}
 }
 function explode(){
  const pile=$('pile'),box=$('scene').getBoundingClientRect(),{width:W,height:H}=state.source,k=Math.min(box.width*.5/W,box.height*.55/H),w=Math.round(W*k),h=Math.round(H*k),ls=visible();
@@ -562,5 +580,4 @@ $('scene').onpointermove=e=>{if(!grab)return;$('spin').value=grab[2]-(e.clientX-
 addEventListener('resize',()=>{if(state.view==='exploded')draw()});
 })();
 </script>
-<script src="./assets/tool-navigation.js"></script>
 </body></html>

@@ -35,11 +35,11 @@ l'apertura diretta da file e finestre da 320 px senza scorrimento orizzontale.
 
 ## Qreator-inator
 
-Qreator-inator genera QR code per link o testo libero, Wi-Fi, email, telefono e WhatsApp. Offre sei stili per i moduli, varianti per gli angoli, preset cromatici e colori personalizzati, sfumature, logo centrale e quattro livelli di correzione degli errori. Il risultato può essere esportato in PNG, JPG o SVG. La generazione avviene nel browser tramite `qr-code-styling` 1.8.4, caricata da jsDelivr; i font Inter e Space Grotesk sono caricati da Google Fonts. I dati inseriti e l'immagine del logo restano nella pagina e non vengono inviati a un backend applicativo.
+Qreator-inator genera QR code per link o testo libero, Wi-Fi, email, telefono e WhatsApp. Offre sei stili per i moduli, varianti per gli angoli, preset cromatici e colori personalizzati, sfumature, logo centrale e quattro livelli di correzione degli errori. Il risultato può essere esportato in PNG, JPG o SVG. La generazione avviene nel browser tramite `qr-code-styling` 1.8.4, caricata da jsDelivr. I dati inseriti e l'immagine del logo restano nella pagina e non vengono inviati a un backend applicativo.
 
 ## Avvio
 
-Aprire `Crono-inator.html`, `Spelling-inator.html`, `Convert-inator.html` oppure `Qreator-inator.html` in un browser con JavaScript abilitato. Non sono necessari installazione di pacchetti, compilazione o backend. Qreator-inator richiede una connessione per caricare la libreria QR e i font esterni.
+Aprire `Crono-inator.html`, `Spelling-inator.html`, `Convert-inator.html` oppure `Qreator-inator.html` in un browser con JavaScript abilitato. Non sono necessari installazione di pacchetti, compilazione o backend. Qreator-inator richiede una connessione per caricare la libreria QR.
 
 Per lo sviluppo è possibile usare un server HTTP locale. Dalla cartella della
 repository, con Python 3 disponibile:
@@ -99,13 +99,16 @@ packaging descritti sotto.
   pagine per mantenerle autonome: aggiornarlo in modo coerente.
 - I calcoli vengono eseguiti nel browser. Salvo nella scheda Fusi orari, usano il
   fuso orario del dispositivo.
-- Qreator-inator carica `qr-code-styling` 1.8.4 da jsDelivr e i font da Google Fonts;
+- Qreator-inator carica `qr-code-styling` 1.8.4 da jsDelivr;
   senza connessione la libreria QR potrebbe non essere disponibile. Il contenuto
   del QR e il logo vengono elaborati nella pagina, senza backend applicativo.
 - I giorni di calendario e le ore effettivamente trascorse hanno significati
   diversi durante i cambi di ora legale: questa distinzione è presente nel codice.
-- Il foglio di stile carica i font IBM Plex da Google Fonts; sono definiti anche
-  font di ripiego.
+- Ogni strumento collega `assets/surface.css` e `assets/tool.css` e tiene nel proprio
+  `<style>` solo ciò che gli è proprio: niente palette, font o temi per singolo strumento.
+  Un nuovo strumento parte dall'intestazione, dai pannelli e dagli script di uno esistente.
+- Dentro la homepage il frame è alto quanto la pagina: finestre e avvisi vanno posizionati
+  con `--view-top` e `--view-height`, misurati da `assets/tool-navigation.js`.
 - Le festività italiane sono definite nel codice. Eventuali modifiche al calendario
   vanno verificate con fonti ufficiali.
 
@@ -163,7 +166,7 @@ Per modifiche all'applicazione, aprire la pagina e verificare:
 1. Homepage, strumenti contenuti nell'index, ritorno al catalogo tramite logo da tastiera, Indietro/Avanti,
    schede interne, deep link e riapertura con input conservati, senza eccezioni JS.
    Provare anche gli HTML diretti e `file://`; un nuovo strumento pubblicato deve
-   includere gli asset condivisi di navigazione e il link Home.
+   includere gli asset condivisi di grafica e navigazione e il link Home.
    Nella homepage provare anche ricerca (compresi gli appunti di Vesper), una scheda
    locale e una di Vesper, movimento ridotto e assenza di JavaScript. Le schede dei nuovi strumenti compaiono
    solo dopo `python tools/generate_catalog.py <copia del sito>`: non eseguirlo sulla

@@ -110,6 +110,14 @@ def main():
                 frame = page.frame_locator(f'iframe[title="{tool}"]')
                 expect(frame.locator('html')).to_have_attribute('data-lab-embedded', 'true')
                 expect(frame.locator('[data-lab-home]')).to_be_hidden()
+                if tool == 'Convert-inator':
+                    # The frame is as tall as its page: the dialog must open in the part on screen.
+                    frame.locator('#ub').click()
+                    expect(frame.locator('#sheet')).to_be_in_viewport(ratio=.9)
+                    frame.locator('#close').click()
+                else:
+                    expect(frame.locator('#f-text')).to_be_visible()
+                    expect(frame.locator('#f-ssid')).to_be_hidden()
                 page.get_by_role('link', name='Tool-inator, homepage').click()
                 expect(page.locator('#homeView')).to_be_visible()
             # Subnet-inator: IPv4 network boundaries and RFC 3021 handling.

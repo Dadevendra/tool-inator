@@ -4,7 +4,7 @@
 
 - Calcolatore in un unico HTML con sette strumenti.
 - Barre di avanzamento per anno, mese, trimestre e giorno.
-- Selezione del tema e README descrittivo.
+- README descrittivo.
 - Homepage `index.html` e workflow di pubblicazione GitHub Pages.
 
 Questa sezione descrive il codice presente, non una certificazione dei risultati

@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Tutti gli strumenti e Request-inator hanno la grafica della homepage: stessa superficie, stessa luce, stessi tasti e un solo font, con i comandi in rilievo e i risultati incisi, e in testa il disegno della macchina. Calcoli, scorciatoie e indirizzi non cambiano. Palette, font e temi dei singoli strumenti sono rimossi, compresi il selettore chiaro/scuro di Crono-inator e il tema scuro automatico di Convert-inator e Qreator-inator. Gli strumenti non scaricano più font esterni: Instrument Sans è in `assets/fonts/`.
 - Homepage ridisegnata come il banco di un laboratorio, nello stile di [neu](https://neu.beyondtheinnovation.com): una superficie sola illuminata da una luce che segue il mouse, con un alloggiamento scavato per ogni strumento e dentro il disegno CAD della sua macchina, che apre lo strumento. Ogni strumento ha il pulsante **Scheda**: il foglio di progetto si stende sul banco, i pezzi si alzano dal disegno uno alla volta, diventano materiali veri e si montano; accanto c'è la spiegazione. Gli strumenti esterni sono gli appunti del Dott. Vesper: quattro fogli con schizzo, nome scritto a mano, destinazione del link e scheda, dove lo strumento si costruisce a partire dal suo schizzo. Restano ricerca (anche fra gli appunti e nelle schede), navigazione incorporata, fuso orario e modulo richieste. Rimossi marquee, striscia dei numeri e filtri per categoria.
 - `tools/generate_catalog.py` genera le schede nel nuovo formato e non aggiorna più la striscia dei numeri, rimossa.
 - Homepage riallineata al mockup approvato: topbar fissa con navigazione, hero TOOL/INATOR con schema tecnico animato e striscia dei numeri, ricerca e filtri per categoria, schede tecniche su carta con nastro e codice a barre, scheda tecnica modale (violino per gli strumenti di Vesper), sezione del Dott. Vesper con timbro, segnale, bolle e schede tratteggiate inclinate, Request-inator con titolo e lista del mockup e footer blueprint. Link, navigazione incorporata, fuso orario e modulo richieste invariati.
@@ -14,7 +15,9 @@
 
 ### Fixed
 
-- Convert-inator aperto dalla homepage con il tema chiaro mostrava titoli scuri su fondo scuro.
+- Negli strumenti aperti dalla homepage, la scelta delle unità di Convert-inator e gli avvisi di Convert-inator e Qreator-inator comparivano fuori dalla parte visibile della pagina.
+- Qreator-inator mostrava insieme i campi di tutti i tipi di contenuto invece dei soli campi del tipo scelto.
+- In Diff-inator i pulsanti **Apri file** sono raggiungibili da tastiera.
 - Corretto il confronto affiancato di Diff-inator: le stringhe lunghe vengono mandate a capo all'interno della propria colonna, senza invadere il pannello adiacente. L'esportazione del confronto produce ora un file `.txt` con nome `diff-inator.txt`.
 - Il generatore del catalogo (`tools/generate_catalog.py`) ora riconosce le schede `<article class="card tool-card">` locali e `<article class="ext tool-card">` esterne della nuova homepage e modifica solo le singole schede: i nuovi strumenti vengono inseriti nella griglia locale senza cancellare la sezione del Dott. Vesper tra le due griglie, che prima poteva sparire dal sito pubblicato, e il deploy Pages non fallisce più con «Nessuna scheda .tool-card trovata».
 - Allineato `ACCEPT_REQUESTS` a `true` in `server/request-inator/wrangler.jsonc` e aggiornata la documentazione di Request-inator: il servizio è attivo e un deploy dal repository non sospende più la ricezione in silenzio.
