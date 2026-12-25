@@ -26,6 +26,15 @@ def check(browser, base, errors):
         def tab(name):
             page.locator('#tabs').get_by_role('link', name=name, exact=True).click()
 
+        # Una chiave che esce in chiaro chiede conferma ogni volta; le altre domande riguardano le chiavi mai scaricate.
+        dialogs, answer = [], [True]
+
+        def reply(dialog):
+            if 'senza password' not in dialog.message:
+                dialogs.append(dialog.message)
+            dialog.accept() if answer[0] else dialog.dismiss()
+        page.on('dialog', reply)
+
         def save(button, name=None, scope=page):
             with page.expect_download() as info:
                 scope.get_by_role('button', name=button, exact=True).first.click()
@@ -33,8 +42,13 @@ def check(browser, base, errors):
             info.value.save_as(here / name)
             return name
 
+        def against(label):
+            """In Confronta lascia scelto solo l'elemento indicato."""
+            boxes, wanted = page.locator('#xAltri .check'), page.locator('#xAltri .check', has_text=label).first.inner_text()
+            for name in [wanted, *boxes.filter(has=page.locator('input:checked')).all_inner_texts()]:
+                boxes.filter(has_text=re.compile(f'^{re.escape(name)}$')).first.locator('input').set_checked(name == wanted)
+
         def clear():
-            page.once('dialog', lambda dialog: dialog.accept())
             page.locator('#svuota').click()
             expect(bench).to_have_count(0)
 
@@ -75,7 +89,7 @@ def check(browser, base, errors):
         expect(view).to_contain_text('DNS:srv.example.it, IP:10.0.0.5')
         expect(view).to_contain_text(openssl('x509 -in srv.pem -noout -sha256 -fingerprint').split('=')[1].strip())
         view.get_by_text('Testo completo').click()
-        expect(view.locator('pre')).to_contain_text('X509v3 extensions')
+        expect(view.locator('pre:visible')).to_contain_text('X509v3 extensions')
         view.get_by_text('Struttura ASN.1').click()
         expect(view.locator('.asn')).to_contain_text('sha256WithRSAEncryption (1.2.840.113549.1.1.11)')
         assert (here / save('Rapporto PDF')).read_bytes().startswith(b'%PDF-1.4')
@@ -104,7 +118,7 @@ def check(browser, base, errors):
         page.locator('#vData').fill('')
         save('Scarica la catena', 'catena.pem')
         openssl('verify -CAfile ca.pem catena.pem')
-        assert (here / save('Rapporto PDF', 'verifica.pdf')).stat().st_size > 2000
+        assert (here / save('Scarica il rapporto', 'verifica.pdf')).stat().st_size > 2000
         page.get_by_role('button', name='Togli Radice dal banco').click()
         expect(page.locator('.catena .manca')).to_contain_text('Radice')
         expect(page.locator('#vProve')).to_contain_text('Manca il certificato di chi ha emesso')
@@ -219,11 +233,11 @@ def check(browser, base, errors):
         sheet(leaf).click()
         tab('Confronta')
         result = page.locator('#xEsito')
-        page.locator('#xAltro').select_option(label='Chiave privata: RSA 2048 bit di srv.example.it')
+        against('Chiave privata: RSA 2048 bit di srv.example.it')
         expect(result).to_contain_text('Stessa chiave')
-        page.locator('#xAltro').select_option(label='Chiave privata: RSA 2048 bit di Radice')
+        against('Chiave privata: RSA 2048 bit di Radice')
         expect(result).to_contain_text('Chiavi diverse')
-        page.locator('#xAltro').select_option(label='CA radice: Radice')
+        against('CA radice: Radice')
         expect(result).to_contain_text('differenze')
         page.locator('#xImpronta').fill(openssl('x509 -in ca.pem -noout -sha1 -fingerprint').strip())
         expect(page.locator('#xTrovata')).to_have_text('È l’impronta SHA-1 di Radice.')
@@ -285,8 +299,10 @@ def check(browser, base, errors):
             assert openssl(f'pkcs12 -in {path}.pfx -passin pass:zip2 -nodes').count('BEGIN') == 4
 
         # Chiave pubblica, CSR e chiave EC: lettura, copia, ogni formato.
+        dialogs.clear()
         page.locator('#svuota').click()  # tutto è stato scaricato: nessuna domanda
         expect(bench).to_have_count(0)
+        assert not dialogs, dialogs
 
         def load(*names):
             page.locator('#file').set_input_files([here / name for name in names])
@@ -385,10 +401,10 @@ def check(browser, base, errors):
         # La chiave appena creata non è scaricata: per toglierla serve un sì.
         remove = page.get_by_role('button', name='Togli ECDSA P-256 di Filiale dal banco')
         count = bench.count()
-        page.once('dialog', lambda dialog: dialog.dismiss())
+        answer[0] = False
         remove.click()
         expect(bench).to_have_count(count)
-        page.once('dialog', lambda dialog: dialog.accept())
+        answer[0] = True
         remove.click()
         expect(bench).to_have_count(count - 1)
         load('ec.key')
@@ -422,8 +438,7 @@ def check(browser, base, errors):
             page.locator('#cGiorni').fill('30')
 
         # Due radici con lo stesso nome e la stessa chiave: la catena si può scegliere.
-        dialogs = []
-        page.on('dialog', lambda dialog: (dialogs.append(dialog.message), dialog.accept()))
+        dialogs.clear()
         page.locator('#svuota').click()
         expect(bench).to_have_count(0)
         openssl('req -x509 -key ca.key -out ca2.pem -days 5 -subj /CN=Radice -addext keyUsage=critical,keyCertSign,cRLSign')
@@ -457,11 +472,11 @@ def check(browser, base, errors):
             expect(view.locator('tbody')).to_contain_text(number)
             assert number in (here / save('Elenco per Excel', scope=view)).read_text(encoding='utf-8-sig')
         tab('Confronta')
-        page.locator('#xAltro').select_option(label='CRL: Radice')
+        against('CRL: Radice')
         expect(result).to_contain_text('Numeri di serie presenti in una sola CRL')
         expect(result).to_contain_text('12:34')
         expect(result).to_contain_text('56:78')
-        page.locator('#xAltro').select_option(label='Chiave privata: RSA 2048 bit di Radice')
+        against('Chiave privata: RSA 2048 bit di Radice')
         expect(result).to_contain_text('niente da confrontare')
         tab('Revoca')
         page.locator('#rGiorni').fill('0')
@@ -480,7 +495,7 @@ def check(browser, base, errors):
         expect(view.locator('.sigillo')).to_have_class(re.compile('FAIL'))
         expect(view).to_contain_text('keyCompromise')
         tab('Confronta')
-        page.locator('#xAltro').select_option(page.locator('#xAltro option', has_text='Risposta OCSP').get_attribute('value'))
+        against('Risposta OCSP')
         expect(result).to_contain_text('revoked')
         rows = result.locator('tbody tr').count()
         page.locator('#xSolo').uncheck()

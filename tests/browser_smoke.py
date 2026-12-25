@@ -11,6 +11,7 @@ from playwright.sync_api import sync_playwright, expect
 
 import cert_formati_smoke
 import cert_smoke
+import cert_strumenti_smoke
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -350,6 +351,7 @@ def main():
             # Cert-inator: every function, with the downloaded files judged by OpenSSL.
             cert_smoke.check(browser, base, errors)
             cert_formati_smoke.check(browser, base, errors)
+            cert_strumenti_smoke.check(browser, base, errors)
             assert not errors, errors
             print(f'PASS: Chromium {browser.version}; navigation, history, retained state, keyboard, mobile, standalone, file://, regional spelling, Qreator, Subnet, Diff, Passw embedded, Layer colour layers and exports, Valut, Cert against OpenSSL, typed input, request form; no JS exceptions.')
             browser.close()

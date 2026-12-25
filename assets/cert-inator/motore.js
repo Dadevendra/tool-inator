@@ -488,6 +488,13 @@ async function pbeDecrypt(alg, data, password) {
   const key = await pkcs12Kdf('SHA-1', password, salt, iter, 1, t[1]), iv = await pkcs12Kdf('SHA-1', password, salt, iter, 2, 8);
   return t[0] === '3des' ? CERT.legacy.des3(data, key, iv, true) : CERT.legacy.rc2(data, key, iv, t[1] * 8, true);
 }
+/* la cifratura di un file, a parole */
+function pbeName(alg) {
+  const oid = readOid(alg.children[0].content), p = alg.children[1].children, times = n => ', ' + Number(readInt(n.content)).toLocaleString('it-IT') + ' iterazioni';
+  if (oid !== '1.2.840.113549.1.5.13') return ({ '1.2.840.113549.1.12.1.3': '3DES, superata', '1.2.840.113549.1.12.1.4': '3DES a due chiavi, superata', '1.2.840.113549.1.12.1.5': 'RC2 a 128 bit, superata', '1.2.840.113549.1.12.1.6': 'RC2 a 40 bit, superata' }[oid] || CERT.oidName(oid)) + times(p[1]);
+  const cipher = readOid(p[1].children[0].content), kdf = p[0].children[1].children;
+  return (AES[cipher] ? 'AES a ' + AES[cipher] * 8 + ' bit' : CERT.oidName(cipher)) + (readOid(p[0].children[0].content) === '1.3.6.1.4.1.11591.4.11' ? ', scrypt' : ', PBKDF2' + times(kdf[1]));
+}
 /* ritorna {alg, data} */
 async function pbeEncrypt(data, password, legacy) {
   if (legacy) {
@@ -607,7 +614,7 @@ function rsaFlaws(info) {
   if (out.close) out.push('I due primi sono troppo vicini: la chiave si ricava in un attimo');
   return info.flaws = out;
 }
-CERT.keys = { CURVES, HMAC, AES, SIG, rsaSpki, ecSpki, edSpki, b64url, canSign, derive, pbkdf2, aesCbc, rsaDecryptV15, rsaFlaws, sigChoices, saltLenOf, hashOid, spkiInfo, keyLabel, sameKey, fromPkcs8, fromSpki, fromPkcs1Private, fromPkcs1Public, fromSec1, toTraditional, generate, encryptPkcs8, decryptPkcs8, decryptLegacyPem, pbeDecrypt, pbeEncrypt, pkcs12Kdf, defaultSig, sigAlgId, sign, verify, sigName, digest, HASH };
+CERT.keys = { pbeName, CURVES, HMAC, AES, SIG, rsaSpki, ecSpki, edSpki, b64url, canSign, derive, pbkdf2, aesCbc, rsaDecryptV15, rsaFlaws, sigChoices, saltLenOf, hashOid, spkiInfo, keyLabel, sameKey, fromPkcs8, fromSpki, fromPkcs1Private, fromPkcs1Public, fromSec1, toTraditional, generate, encryptPkcs8, decryptPkcs8, decryptLegacyPem, pbeDecrypt, pbeEncrypt, pkcs12Kdf, defaultSig, sigAlgId, sign, verify, sigName, digest, HASH };
 })();
 
 (() => {
@@ -716,18 +723,25 @@ function validateSan(g) {
   if (!v) return 'Valore vuoto';
   if (g.type === 'DNS') {
     if (v.length > 253) return 'Nome troppo lungo';
+    if (/\s/.test(v)) return 'Un nome di rete non può contenere spazi';
     if (/[^\x21-\x7e]/.test(v)) return 'Solo ASCII: convertire i nomi internazionali in punycode';
     const labels = v.replace(/\.$/, '').split('.');
     if (v.includes('*') && !(labels[0] === '*' && labels.length >= 3 && !v.slice(1).includes('*'))) return 'Wildcard ammesso solo come intera prima etichetta (es. *.esempio.it)';
     if (labels.some((l, i) => !(l === '*' && i === 0) && !/^[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?$/i.test(l))) return 'Etichetta DNS non valida';
     if (/^\d+(\.\d+){3}$/.test(v)) return 'È un indirizzo IP: usare il tipo IP';
   }
+  if (g.type === 'IP' && v.includes('/')) return 'Un intervallo di indirizzi si usa solo nei vincoli di una CA';
   if (g.type === 'IP') { try { buildGeneralName(g); } catch (e) { return e.message; } }
   if (g.type === 'email' && !/^[^\s@]+@[^\s@]+$/.test(v)) return 'Indirizzo email non valido';
   if (g.type === 'URI' && !/^[a-z][a-z0-9+.-]*:\S+$/i.test(v)) return 'URI assoluto richiesto (es. https://…)';
   if (g.type !== 'IP') { try { buildGeneralName(g); } catch (e) { return e.message; } }
   return null;
 }
+/* lo stesso nome scritto due volte, anche con maiuscole diverse, entra una volta sola */
+const sanKey = g => { const v = g.value.trim(); if (g.type === 'IP') { try { return 'IP:' + hex(ipToBytes(v)); } catch (e) { /* lo segnala validateSan */ } } return g.type + ':' + (g.oid || '') + (g.type === 'DNS' ? v.toLowerCase() : v); };
+const uniqueSan = (list, seen = new Set()) => list.filter(g => !seen.has(sanKey(g)) && seen.add(sanKey(g)));
+/* un vincolo di una CA: un dominio, anche con il punto davanti, o un intervallo di indirizzi */
+const validateConstraint = g => g.type === 'DNS' ? validateSan({ type: 'DNS', value: g.value.trim().replace(/^\./, '') }) : (() => { try { E.nameConstraints([g], []); return null; } catch (e) { return e.message; } })();
 /* testo libero -> lista SAN, con riconoscimento del tipo */
 function parseSanText(text) {
   /* in otherName e dirName virgola e punto e virgola fanno parte del valore */
@@ -735,7 +749,7 @@ function parseSanText(text) {
     const m = /^(DNS|IP|IP Address|email|URI|RID|registeredID|dirName|otherName)\s*[:=]\s*(.+)$/i.exec(s);
     if (m) { const t = m[1].toLowerCase(); return { type: { dns: 'DNS', ip: 'IP', 'ip address': 'IP', email: 'email', uri: 'URI', rid: 'registeredID', registeredid: 'registeredID', dirname: 'dirName', othername: 'otherName' }[t], value: m[2].trim() }; }
     if (/^[a-z][a-z0-9+.-]*:\/\//i.test(s) || /^urn:/i.test(s)) return { type: 'URI', value: s };
-    if (/^\d+(\.\d+){3}$/.test(s) || /^[0-9a-f]*:[0-9a-f]*:[0-9a-f:.]*$/i.test(s)) return { type: 'IP', value: s };
+    if (/^\d+(\.\d+){3}(\/\d+)?$/.test(s) || /^[0-9a-f]*:[0-9a-f]*:[0-9a-f:.]*(\/\d+)?$/i.test(s)) return { type: 'IP', value: s };
     if (s.includes('@')) return { type: 'email', value: s };
     return { type: 'DNS', value: s };
   }).map(g => {
@@ -838,13 +852,14 @@ const E = {
   basicConstraints: (ca, pathLen, critical = true) => ext('2.5.29.19', critical, der.seq(...(ca ? [der.bool(true)] : []), ...(ca && pathLen !== null && pathLen !== undefined && pathLen !== '' ? [der.int(pathLen)] : []))),
   keyUsage: (list, critical = true) => ext('2.5.29.15', critical, der.namedBits(KU.map(k => list.includes(k)))),
   extKeyUsage: (list, critical = false) => ext('2.5.29.37', critical, der.seq(...list.map(x => der.oid(EKU[x] || x)))),
-  san: (names, critical = false, oid = '2.5.29.17') => ext(oid, critical, der.seq(...names.map(buildGeneralName))),
+  san: (names, critical = false, oid = '2.5.29.17') => ext(oid, critical, der.seq(...uniqueSan(names).map(buildGeneralName))),
   ski: id => ext('2.5.29.14', false, der.octet(id)),
   aki: id => ext('2.5.29.35', false, der.seq(der.tlv(0x80, id))),
   policies: list => ext('2.5.29.32', false, der.seq(...list.map(p => { const [oid, cps] = p.split(/\s+/); return der.seq(der.oid(oid), ...(cps ? [der.seq(der.seq(der.oid('1.3.6.1.5.5.7.2.1'), der.ia5(cps)))] : [])); }))),
   crlDp: urls => ext('2.5.29.31', false, der.seq(...urls.map(u => der.seq(der.explicit(0, der.explicit(0, buildGeneralName({ type: 'URI', value: u }))))))),
   aia: (ocsp, issuers) => ext('1.3.6.1.5.5.7.1.1', false, der.seq(...[...ocsp.map(u => ['1.3.6.1.5.5.7.48.1', u]), ...issuers.map(u => ['1.3.6.1.5.5.7.48.2', u])].map(([m, u]) => der.seq(der.oid(m), buildGeneralName({ type: 'URI', value: u }))))),
-  nameConstraints: (permitted, excluded) => ext('2.5.29.30', true, der.seq(...[[0, permitted], [1, excluded]].filter(x => x[1].length).map(([t, l]) => der.tlv(0xa0 | t, concat(...l.map(g => der.seq(buildGeneralName(g)))))))),
+  /* un vincolo sugli IP ha sempre la maschera: un indirizzo da solo vale per sé stesso */
+  nameConstraints: (permitted, excluded) => ext('2.5.29.30', true, der.seq(...[[0, permitted], [1, excluded]].filter(x => x[1].length).map(([t, l]) => der.tlv(0xa0 | t, concat(...l.map(g => der.seq(buildGeneralName(g.type === 'IP' && !g.raw && !g.value.includes('/') ? { ...g, value: g.value.trim() + (g.value.includes(':') ? '/128' : '/32') } : g)))))))),
   mustStaple: () => ext('1.3.6.1.5.5.7.1.24', false, der.seq(der.int(5))),
   noCheck: () => ext('1.3.6.1.5.5.7.48.1.5', false, der.nul()),
 };
@@ -1079,7 +1094,7 @@ async function verifyOcsp(resp, issuer) {
   return { ok: false, detail: 'La firma non è verificabile con la CA né con i certificati inclusi' };
 }
 
-CERT.x509 = { REASONS, customExtensions, buildOcspResponse, parseGeneralName, KU, EKU, parseName, buildName, parseDnString, ipToBytes, ipFromBytes, gnText, validateSan, parseSanText, extensionText, ext, E, parseCertificate, buildCertificate, issue, fingerprints, keyIdOf, serialFrom, parseCsr, verifyCsr, buildCsr, parseCrl, verifyCrl, buildCrl, buildOcspRequest, parseOcsp, verifyOcsp };
+CERT.x509 = { REASONS, customExtensions, buildOcspResponse, parseGeneralName, KU, EKU, parseName, buildName, parseDnString, ipToBytes, ipFromBytes, gnText, validateSan, validateConstraint, parseSanText, uniqueSan, extensionText, ext, E, parseCertificate, buildCertificate, issue, fingerprints, keyIdOf, serialFrom, parseCsr, verifyCsr, buildCsr, parseCrl, verifyCrl, buildCrl, buildOcspRequest, parseOcsp, verifyOcsp };
 })();
 
 (() => {
@@ -1113,14 +1128,15 @@ async function parsePkcs12(bytes, password) {
   const [, authSafe, macData] = root.children;
   if (readOid(authSafe.children[0].content) !== OID.data) throw new Error('PKCS#12 firmato con chiave pubblica: modalità non supportata');
   const content = octets(authSafe.children[1].children[0]);
-  const out = { certs: [], keys: [], crls: [], warnings: [] };
-  let pw = password || '';
+  const out = { certs: [], keys: [], crls: [], warnings: [], notes: new Map() };
+  let pw = password || '', mac = 'nessuno: chi modifica il file non viene scoperto';
   if (macData) {
     const [digestInfo, salt, iterN] = macData.children;
     const algorithm = digestInfo.children[0], pbmac = readOid(algorithm.children[0].content) === '1.2.840.113549.1.5.14' && algorithm.children[1].children;
     const hash = pbmac ? CERT.keys.HMAC[readOid(pbmac[1].children[0].content)] : CERT.keys.HASH[readOid(algorithm.children[0].content)];
     if (!hash) throw new Error('Algoritmo MAC del PKCS#12 non supportato: ' + CERT.oidName(readOid(digestInfo.children[0].children[0].content)));
     const expected = digestInfo.children[1].content, iter = iterN ? Number(readInt(iterN.content)) : 1;
+    mac = `HMAC con ${hash}, ${pbmac ? 'PBMAC1' : iter.toLocaleString('it-IT') + (iter === 1 ? ' iterazione' : ' iterazioni')}`;
     let ok = false;
     for (const cand of pw === '' ? ['', null] : [pw]) {
       const key = pbmac ? await CERT.keys.derive(pbmac[0], cand || '', expected.length) : await CERT.keys.pkcs12Kdf(hash, cand, salt.content, iter, 3, expected.length);
@@ -1130,15 +1146,18 @@ async function parsePkcs12(bytes, password) {
   }
   /* senza MAC una password sbagliata si scopre solo decifrando */
   const open = (alg, data) => CERT.keys.pbeDecrypt(alg, data, pw).catch(e => { e.needsPassword = !macData; throw e; });
-  const bags = async seq => {
+  const attribute = (bag, oid) => { const a = ((bag.children[2] || {}).children || []).find(x => readOid(x.children[0].content) === oid); return a && a.children[1].children[0]; };
+  const bags = async (seq, cipher = 'in chiaro') => {
     for (const bag of seq.children) {
-      const id = readOid(bag.children[0].content), val = bag.children[1].children[0];
+      const id = readOid(bag.children[0].content), val = bag.children[1].children[0], before = [out.certs.length, out.keys.length];
       if (id === '1.2.840.113549.1.12.10.1.1') out.keys.push(await CERT.keys.fromPkcs8(val.raw));
       else if (id === '1.2.840.113549.1.12.10.1.2') out.keys.push(await CERT.keys.fromPkcs8(await open(val.children[0], octets(val.children[1]))));
       else if (id === '1.2.840.113549.1.12.10.1.3' && readOid(val.children[0].content) === '1.2.840.113549.1.9.22.1') out.certs.push(CERT.x509.parseCertificate(octets(val.children[1].children[0])));
       else if (id === '1.2.840.113549.1.12.10.1.4') out.crls.push(CERT.x509.parseCrl(octets(val.children[1].children[0])));
-      else if (id === '1.2.840.113549.1.12.10.1.6') await bags(val);
+      else if (id === '1.2.840.113549.1.12.10.1.6') await bags(val, cipher);
       else out.warnings.push('Elemento ignorato: ' + CERT.oidName(id));
+      const name = attribute(bag, '1.2.840.113549.1.9.20'), local = attribute(bag, '1.2.840.113549.1.9.21'), shrouded = id === '1.2.840.113549.1.12.10.1.2';
+      if (id !== '1.2.840.113549.1.12.10.1.6') for (const obj of [...out.certs.slice(before[0]), ...out.keys.slice(before[1])]) out.notes.set(obj, [['Nome nel file', name ? readString(name) : ''], ['LocalKeyId', local ? hex(octets(local), ':') : ''], ['Cifratura', shrouded ? CERT.keys.pbeName(val.children[0]) : cipher], ['Integrità del file', mac]]);
     }
   };
   for (const ci of parse(content, true).children) {
@@ -1146,7 +1165,7 @@ async function parsePkcs12(bytes, password) {
     if (type === OID.data) await bags(parse(octets(ci.children[1].children[0]), true));
     else if (type === OID.encrypted) {
       const eci = ci.children[1].children[0].children[1], alg = eci.children[1];
-      await bags(parse(await open(alg, octets(eci.children[2])), true));
+      await bags(parse(await open(alg, octets(eci.children[2])), true), CERT.keys.pbeName(alg));
     } else out.warnings.push('Sezione non supportata: ' + CERT.oidName(type));
   }
   return out;
@@ -1526,14 +1545,15 @@ async function fromBlock(b, password) {
   }
 }
 async function containers(r, d, password) {
-  if (!r) throw new Error('è una struttura ASN.1, ma non un certificato, una chiave, una CSR, una CRL, una risposta OCSP o un file firmato o cifrato');
+  /* un ASN.1 di altro tipo si può solo guardare: non ha `obj`, così chi cerca certificati lo salta */
+  if (!r) return [{ type: 'asn', asn: { kind: 'asn', der: parse(d, true).raw } }];
   /* con una firma arrivano anche i certificati che contiene: servono a verificarla */
   if (r.type === 'cms' && r.obj.form === 'signed') return [r, ...r.obj.certs.map(obj => ({ type: 'cert', obj })), ...r.obj.crls.map(obj => ({ type: 'crl', obj }))];
   if (r.type === 'pkcs7') return [...r.obj.certs.map(c => ({ type: 'cert', obj: c })), ...r.obj.crls.map(c => ({ type: 'crl', obj: c }))];
   if (r.type === 'pkcs12') {
     let p;
     try { p = await CERT.pkcs.parsePkcs12(d, password); } catch (e) { if (e.needsPassword) return [{ type: 'pkcs12', needsPassword: true, message: e.message }]; throw e; }
-    return [...p.certs.map(obj => ({ type: 'cert', obj })), ...p.keys.map(obj => ({ type: 'key', obj })), ...p.crls.map(obj => ({ type: 'crl', obj })), ...p.warnings.map(warning => ({ warning }))];
+    return [...p.certs.map(obj => ({ type: 'cert', obj, from: p.notes.get(obj) })), ...p.keys.map(obj => ({ type: 'key', obj, from: p.notes.get(obj) })), ...p.crls.map(obj => ({ type: 'crl', obj })), ...p.warnings.map(warning => ({ warning }))];
   }
   if (r.type === 'enckey') { if (!password) return [{ type: 'enckey', needsPassword: true }]; return [{ type: 'key', obj: await CERT.keys.decryptPkcs8(d, password) }]; }
   return [r];
@@ -1848,12 +1868,15 @@ function profileOf(c) {
     permitted: nc ? nc.permitted.map(sanLine) : [], excluded: nc ? nc.excluded.map(sanLine) : [], mustStaple: !!(feature && feature.features.includes(5)),
   };
 }
+const SCT = '1.3.6.1.4.1.11129.2.4.2'; /* le ricevute CT valgono solo per il certificato originale */
 const FIELDS = {
   '2.5.29.17': ['san'], '2.5.29.19': ['ca', 'pathLen'], '2.5.29.15': ['keyUsage'], '2.5.29.37': ['eku'], '2.5.29.32': ['policies'], '2.5.29.31': ['crlUrls'],
   '1.3.6.1.5.5.7.1.1': ['ocspUrls', 'caIssuerUrls'], '2.5.29.30': ['permitted', 'excluded'], '1.3.6.1.5.5.7.1.24': ['mustStaple'],
 };
+/* le estensioni che il modulo non mostra campo per campo: nel rinnovo si tengono o si tolgono intere */
+const otherExtensions = c => c.extensions.filter(e => !FIELDS[e.oid] && ![SCT, '2.5.29.14', '2.5.29.35'].includes(e.oid));
 /* Rinnovo: ciò che nel modulo non è cambiato (`before` e `profile` uguali) resta identico byte per byte, estensioni sconosciute comprese */
-async function renew({ cert, before, profile, spki, issuer, key, notes = [] }) {
+async function renew({ cert, before, profile, spki, issuer, key, notes = [], drop = [] }) {
   const p = underIssuer(issuer, profile, notes), same = keys => keys.every(k => JSON.stringify(before[k]) === JSON.stringify(profile[k]));
   const subject = same(['subject']) ? cert.subject.der : X.buildName(p.subject), signer = issuer ? issuer.key : key;
   const make = {
@@ -1865,7 +1888,7 @@ async function renew({ cert, before, profile, spki, issuer, key, notes = [] }) {
   const aki = E.aki(!issuer ? ski : issuer.cert.ski ? unhex(issuer.cert.ski) : await X.keyIdOf(issuer.cert.spki));
   for (const e of cert.extensions) {
     done.add(e.oid);
-    if (e.oid === '1.3.6.1.4.1.11129.2.4.2') continue; /* le ricevute CT valgono solo per il certificato originale */
+    if (e.oid === SCT || drop.includes(e.oid)) continue;
     if (e.oid === '2.5.29.14') list.push(equal(spki, cert.spki) ? e.raw : E.ski(ski));
     else if (e.oid === '2.5.29.35') list.push(aki);
     else if (FIELDS[e.oid] && !same(FIELDS[e.oid])) { const x = make[e.oid](); if (x) list.push(x); }
@@ -1878,19 +1901,22 @@ async function renew({ cert, before, profile, spki, issuer, key, notes = [] }) {
   return X.buildCertificate({ subject, issuer: issuer ? issuer.cert.subject.der : subject, spki, serial: X.serialFrom(p.serial), notBefore: p.notBefore, notAfter: p.notAfter, extensions: list, signerKey: signer, sigAlg: p.sigAlg || CERT.keys.defaultSig(signer.info) });
 }
 
-/* radice, intermedia facoltativa e un certificato per riga: "nome, altro nome, 10.0.0.1". Con `issuer` ({cert, key}) firma una CA che c'è già */
-async function createPki({ root, inter, hosts, org, country, keyType, days, issuer = null, template = 'mtls' }) {
-  const T = id => TEMPLATES.find(t => t.id === id), dn = name => [['C', country], ['O', org], ['CN', name]].filter(x => x[1]);
+/* una riga: "nome, altro nome, 10.0.0.1". Dove non serve un nome di rete (firma, utenti, posta) il primo può essere un nome qualsiasi */
+function pkiRow(line, template) {
+  const first = line.split(/[,;]/)[0].trim(), list = X.parseSanText(line), free = !TEMPLATES.find(t => t.id === template).eku.includes('serverAuth') && (/\s/.test(first) || !/[.:@]/.test(first)) && !!X.validateSan({ type: 'DNS', value: first }), san = free ? list.slice(1) : list;
+  if (!first) throw new Error('Riga senza nomi: ' + line);
+  for (const g of san) { const wrong = X.validateSan(g); if (wrong) throw new Error(g.value + ': ' + wrong); }
+  return { template, san, name: (free ? first : san[0].value).slice(0, 64) };
+}
+/* radice, intermedia facoltativa e un certificato per riga; `templates[i]`, se c'è, è il modello della riga i. Con `issuer` ({cert, key}) firma una CA che c'è già */
+async function createPki({ root, inter, hosts, org, country, keyType, days, issuer = null, template = 'mtls', templates = [] }) {
+  const T = id => TEMPLATES.find(t => t.id === id), dn = name => [['C', country], ['O', org], ['CN', name]].filter(x => x[1]), rows = hosts.map((line, i) => pkiRow(line, templates[i] || template));
   const make = async (template, name, issuer, extra = {}) => { const key = await CERT.keys.generate(keyType); return { cert: await create({ ...T(template), subject: dn(name), ...extra }, key.spki, issuer, key), key }; };
   const top = issuer || await make('root', root, null, { pathLen: null }), middle = inter && !issuer ? await make('inter', inter, top) : null, leaves = [];
-  for (const line of hosts) {
-    const san = X.parseSanText(line);
-    for (const g of san) { const wrong = X.validateSan(g); if (wrong) throw new Error(g.value + ': ' + wrong); }
-    leaves.push(await make(template, san[0].value.slice(0, 64), middle || top, { san, days }));
-  }
+  for (const r of rows) leaves.push(await make(r.template, r.name, middle || top, { san: r.san, days }));
   return { root: issuer ? null : top, inter: middle, leaves };
 }
-CERT.pki = { TEMPLATES, create, request, renew, createPki, profileOf };
+CERT.pki = { TEMPLATES, create, request, renew, createPki, pkiRow, profileOf, otherExtensions };
 })();
 
 /* ---------- testo, rapporti, archivi ---------- */
@@ -1917,16 +1943,23 @@ async function data(c) {
   };
 }
 const STATUS = { PASS: 'Superato', WARN: 'Attenzione', FAIL: 'Non superato', NOT_CHECKED: 'Non verificato' };
-/* sezioni [titolo, [[nome, valore]]] di un rapporto: certificati ed eventuale esito della verifica */
-async function sections(certs, checks) {
+/* sezioni [titolo, [[nome, valore]]] di un rapporto: certificati ed eventuale esito della verifica. `brief` lascia solo ciò che non va e i dati essenziali */
+async function sections(certs, checks, brief = false) {
   const out = [];
-  if (checks) out.push(['Esito delle verifiche', [...checks].sort((a, b) => Object.keys(ORDER).indexOf(a.status) - Object.keys(ORDER).indexOf(b.status)).map(c => [STATUS[c.status] + ' · ' + c.group, [c.title, c.detail, c.fix].filter(Boolean).join('\n')])]);
+  if (checks && brief) {
+    const passed = checks.filter(c => c.status === 'PASS').length;
+    checks = checks.filter(c => c.status !== 'PASS');
+    out.push(['In breve', [['Controlli superati', String(passed)], ...['FAIL', 'WARN', 'NOT_CHECKED'].map(s => [STATUS[s], String(checks.filter(c => c.status === s).length)])]]);
+  }
+  if (checks && checks.length) out.push(['Esito delle verifiche', [...checks].sort((a, b) => Object.keys(ORDER).indexOf(a.status) - Object.keys(ORDER).indexOf(b.status)).map(c => [STATUS[c.status] + ' · ' + c.group, [c.title, c.detail, c.fix].filter(Boolean).join('\n')])]);
   for (const c of certs) {
+    if (brief) { out.push([c.name, [['Emittente', c.issuer.CN || c.issuer.str], ['Nomi alternativi', c.san.map(s => s.value).join(', ')], ['Valido fino al', utc(c.notAfter)], ['Chiave', CERT.keys.keyLabel(c.key)]].filter(r => r[1])]); continue; }
     const f = await X.fingerprints(c.der);
     out.push([c.name, [['Soggetto', c.subject.str], ['Emittente', c.issuer.str], ['Nomi alternativi', c.san.map(X.gnText).join(', ')], ['Valido dal', utc(c.notBefore)], ['Valido fino al', utc(c.notAfter)], ['Numero di serie', c.serial], ['Chiave', CERT.keys.keyLabel(c.key)], ['Firma', c.sigAlg], ['SHA-256', f['SHA-256']], ['SHA-1', f['SHA-1']], ...c.extensions.filter(e => e.oid !== '2.5.29.17').map(e => [e.name + (e.critical ? ' (critica)' : ''), X.extensionText(e).join('\n')])].filter(r => r[1])]);
   }
   return out;
 }
+const plain = (title, parts) => [title, 'Cert-inator, ' + fmt(new Date()), ...parts.flatMap(([heading, rows]) => ['', heading, '-'.repeat(heading.length), ...rows.map(([k, v]) => k + ': ' + String(v).replace(/\n/g, '\n    '))]), ''].join('\r\n');
 const ORDER = { FAIL: 0, WARN: 1, NOT_CHECKED: 2, PASS: 3 };
 /* un valore che inizia con = + - @ verrebbe eseguito da Excel come formula */
 const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+$/.test(s)) s = "'" + s; return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
@@ -1997,6 +2030,27 @@ function zip(files) {
   const cd = concat(...central);
   return concat(...locals, cd, le(0x06054b50, 4), le(0, 4), le(files.length, 2), le(files.length, 2), le(cd.length, 4), le(off, 4), le(0, 2));
 }
-CERT.report = { daysLeft, text, data, sections, csv, pdf, zip, ics, opensslConf, certreqInf, STATUS };
+/* un elemento ASN.1 come si legge: nome, valore e ciò che contiene. Spesso dentro una stringa di byte c'è altro ASN.1; `level` ferma i file fatti per annidarne all'infinito */
+const ASN = { 1: 'BOOLEAN', 2: 'INTEGER', 3: 'BIT STRING', 4: 'OCTET STRING', 5: 'NULL', 6: 'OID', 10: 'ENUMERATED', 12: 'UTF8String', 16: 'SEQUENCE', 17: 'SET', 18: 'NumericString', 19: 'PrintableString', 20: 'TeletexString', 22: 'IA5String', 23: 'UTCTime', 24: 'GeneralizedTime', 26: 'VisibleString', 28: 'UniversalString', 30: 'BMPString' };
+function asn1Node(n, level = 0) {
+  const name = n.cls === 0 ? ASN[n.tag] || 'tag ' + n.tag : `[${n.tag}]`, bytes = () => hex(n.content, ' ');
+  if (n.children) return { name, value: '', inner: n.children };
+  if (n.cls) return { name, value: n.content.length > 3 && n.content.every(b => b > 31 && b < 127) ? String.fromCharCode(...n.content.subarray(0, 4000)) : bytes() };
+  if (n.tag === 6) { const o = CERT.readOid(n.content); return { name, value: CERT.OID[o] ? `${CERT.OID[o]} (${o})` : o }; }
+  if (n.tag === 2) return { name, value: n.content.length < 9 ? String(CERT.readInt(n.content)) : hex(n.content, ':') };
+  if (n.tag === 1) return { name, value: n.content[0] ? 'vero' : 'falso' };
+  if (n.tag === 5) return { name, value: '' };
+  if (n.tag === 23 || n.tag === 24) { try { return { name, value: fmt(CERT.readTime(n)) }; } catch (e) { return { name, value: bytes() }; } }
+  if ([12, 18, 19, 20, 22, 26, 28, 30].includes(n.tag)) return { name, value: CERT.readString(n) };
+  if ((n.tag === 4 || n.tag === 3) && level < 64) { try { const x = CERT.parse(n.tag === 3 ? n.content.subarray(1) : n.content); if (x.children || x.tag === 4) return { name, value: '', inner: [x] }; } catch (e) { /* sono solo byte */ } }
+  return { name, value: bytes() };
+}
+/* una riga per elemento, con la posizione nel file come "openssl asn1parse" */
+function asn1Lines(bytes) {
+  const out = [], walk = (n, level) => { const { name, value, inner } = asn1Node(n, level); out.push(`${String(n.raw.byteOffset - bytes.byteOffset).padStart(6)}: ${'  '.repeat(level)}${name}${value ? ' ' + value.replace(/\s+/g, ' ') : ''}`); for (const c of inner || []) walk(c, level + 1); };
+  walk(CERT.parse(bytes), 0);
+  return out;
+}
+CERT.report = { asn1Node, asn1Lines, plain, daysLeft, text, data, sections, csv, pdf, zip, ics, opensslConf, certreqInf, STATUS };
 })();
 })();

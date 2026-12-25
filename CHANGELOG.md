@@ -8,6 +8,8 @@
 - Cert-inator firma e cifra file: scheda **Firma** per i .p7m e i .p7s (CAdES), anche in aggiunta a chi ha già firmato, e per i file cifrati; sul banco si aprono quelli ricevuti e le marche temporali.
 - Cert-inator legge e scrive keystore Java JKS, chiavi OpenSSH e JWK, legge JCEKS, chiavi protette con scrypt e PFX con PBMAC1, e verifica anche le firme secp256k1, P-224 e brainpool. Prepara `openssl.cnf`, INF di certreq, record TLSA e DKIM, promemoria `.ics` delle scadenze e risposte OCSP.
 - Cert-inator segnala le chiavi RSA deboli (ROCA, primi vicini, fattori piccoli) e i certificati pubblici che durano più di quanto consente il CA/Browser Forum; mostra per esteso SCT, qualifiche eIDAS e modelli di Active Directory. Una CA già sul banco firma più certificati insieme.
+- Cert-inator cerca, ordina e filtra per scadenza ciò che è sul banco; confronta più di due elementi e le catene; mostra chi ha firmato chi; scarica i rapporti anche in versione breve, testo, CSV e JSON; riconosce gli OID e legge la struttura di qualsiasi file ASN.1.
+- Cert-inator controlla i campi mentre si scrive e li spiega, assegna un modello a ogni certificato di una CA completa, lascia indietro le estensioni che non servono in un rinnovo e chiede conferma prima di far uscire una chiave privata senza password.
 - Cert-inator ha il tasto **Potenzia a Ultracert-inator**, il programma per Windows che legge i certificati dai server.
 - Valut-inator: converte valute di oggi e del passato, lira compresa, e riporta un importo da un anno all'altro con l'inflazione del Paese (#38). Cambi del giorno, o quelli salvati se manca la connessione; `tools/update_currency_data.py` aggiorna i dati una volta l'anno.
 - Guida per i nuovi strumenti (`docs/NUOVO_STRUMENTO.md`): pagina di partenza, macchina 3D, disegno, scheda, regole dell'interfaccia. `tests/test_tool_style.py` controlla in ogni PR che pagina, macchina, disegno e scheda ci siano e seguano lo stile comune.
@@ -39,6 +41,8 @@
 
 ### Fixed
 
+- Cert-inator: in una CA, un limite sugli indirizzi IP come `10.0.0.0/8` veniva scritto come nome DNS: gli indirizzi restavano senza limite. Le CA create finora con quel limite vanno rifatte.
+- Cert-inator: un nome alternativo scritto due volte finiva due volte nel certificato.
 - Qreator-inator: accenti, `€` ed emoji finivano sbagliati nel QR. Un testo troppo lungo lasciava a video il QR precedente; ora al suo posto c'è l'avviso, e il download è fermo. I colori di partenza e la combinazione Tramonto non fanno più scattare l'avviso di contrasto basso. I numeri WhatsApp con `00` davanti funzionano.
 - Crono-inator: «un'ora e mezza» e «tre giorni e 4 ore» perdevano un pezzo senza dirlo; ora mezzi e numeri in lettere sono capiti, e ciò che non è chiaro è segnalato. Accettati gli apostrofi dei telefoni e i timestamp con decimali. Con un dato non valido non restano i dettagli del calcolo precedente; le chiusure scritte male sono elencate.
 - Convert-inator arrotondava i numeri interi oltre dieci cifre: 1 TiB ora è 1.099.511.627.776 byte.

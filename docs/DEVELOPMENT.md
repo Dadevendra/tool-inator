@@ -99,8 +99,8 @@ avviso sul contrasto e download PNG, JPG e SVG, con e senza logo.
 
 ### Cert-inator
 
-`tests/cert_smoke.py` e `tests/cert_formati_smoke.py`, chiamati da `browser_smoke.py`, usano ogni
-funzione e fanno aprire i file scaricati a OpenSSL e, se ci sono, a `keytool` e `ssh-keygen`.
+`tests/cert_smoke.py`, `tests/cert_formati_smoke.py` e `tests/cert_strumenti_smoke.py`, chiamati da
+`browser_smoke.py`, usano ogni funzione e fanno aprire i file scaricati a OpenSSL e, se ci sono, a `keytool` e `ssh-keygen`.
 A mano restano da provare l'importazione dei PFX in Windows e la scelta della chiave Ed25519,
 che compare solo nei browser che la sanno usare.
 
