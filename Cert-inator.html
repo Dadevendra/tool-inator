@@ -282,13 +282,14 @@ function h(tag, attributi, ...figli) {
 }
 const tasto = (testo, fai, classe) => h('button', {type: 'button', class: classe, onclick: async () => { try { await fai(); } catch (e) { avvisa(e.message); } }}, testo);
 const kv = righe => h('dl', {class: 'kv'}, righe.filter(([, v]) => v && v.length !== 0).map(([k, v, classe]) => [h('dt', null, k), h('dd', {class: classe}, v)]));
-/* Ultracert-inator, il programma per Windows, apre questa stessa pagina e cambia queste funzioni con le sue */
+/* Ultracert-inator, il programma per Windows, apre questa stessa pagina e può cambiare queste funzioni */
 const agganci = {
   scarica(nome, dati) {
     const url = URL.createObjectURL(new Blob([dati], {type: 'application/octet-stream'}));
     h('a', {href: url, download: nome}).click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
   },
-  firmato: file => file,
+  /* `base` è il file che aveva già altre firme */
+  firmato: (file, base) => file,
 };
 const scarica = (nome, dati) => agganci.scarica(nome, dati);
 const quanti = (n, uno, tanti) => `${n} ${n === 1 ? uno : tanti}`;
@@ -829,7 +830,7 @@ $('sModulo').addEventListener('submit', async e => {
     $('sVai').disabled = true; const {nome, dati, base} = fileScelto; let file, come, dice;
     if (fare === 'firma') {
       const f = del('cert').find(x => x.id === $('sChi').value), staccata = $('sSeparata').checked && !base;
-      file = await agganci.firmato(await cms.signCms({content: dati, detached: staccata, cert: f.obj, key: chiaveDi(f.obj).obj, chain: (await catenaDi(f.obj, certificati())).slice(1), base}));
+      file = await agganci.firmato(await cms.signCms({content: dati, detached: staccata, cert: f.obj, key: chiaveDi(f.obj).obj, chain: (await catenaDi(f.obj, certificati())).slice(1), base}), base);
       come = /\.p7m$/i.test(nome) ? nome : nome + (staccata ? '.p7s' : '.p7m'); dice = staccata ? 'Va consegnata insieme al file originale.' : quanti(file.signers.length, 'firma', 'firme') + ' in un solo file, con il contenuto.';
     } else {
       const chi = spunte('sPerChi').map(id => fogli.find(f => f.id === id).obj); if (!chi.length) throw new Error('Scegli almeno un destinatario');
@@ -931,7 +932,7 @@ $('rModulo').addEventListener('submit', async e => {
 
 if (!window.isSecureContext || !crypto.subtle) { $('errore').textContent = 'Questo browser non mette a disposizione la crittografia (WebCrypto): apri la pagina da https o dal disco, con un browser aggiornato.'; $('banco').querySelectorAll('button,input,textarea').forEach(e => { e.disabled = true; }); }
 modello('web'); mostra();
-window.ultracert?.({$, h, tasto, kv, prove, intestazione, incisa, sigillo, stato, avvisa, copia, scarica, nomeFile, quanti, opzioni, salvate, VISTE, VUOTO, agganci, apri, metti, racconta, principale, mostra, vai, del, certificati, chiaveDi, scadenza, tipoDi, pem, catenaDi, catena: () => catenaScelta, get fogli() { return fogli; }, get scelto() { return scelto; }, set scelto(f) { scelto = f; }});
+window.ultracert?.({$, h, tasto, prove, incisa, stato, copia, scarica, nomeFile, quanti, opzioni, righeDi, VISTE, agganci, apri, metti, racconta, principale, mostra, vai, del, certificati, chiaveDi, scadenza, nomeDi, tipoDi, catenaDi, catena: () => catenaScelta, get fogli() { return fogli; }, get scelto() { return scelto; }, set scelto(f) { scelto = f; }});
 })();
 </script>
 </body>
