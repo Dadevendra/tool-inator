@@ -54,10 +54,14 @@ def check(browser, base, errors):
             expect(page.locator('#xTrovata')).to_have_text(found)
 
         # Banco: scadenze, ricerca, ordine, doppioni.
-        for name, days in (('uno', 5), ('due', 40), ('tre', 200), ('scaduto', -1)):
+        (here / 'ca.cnf').write_text('[ca]\ndefault_ca=c\n[c]\ndatabase=indice\nrand_serial=yes\nnew_certs_dir=.\ndefault_md=sha256\npolicy=p\n[p]\ncommonName=supplied\n')
+        (here / 'indice').touch()
+        for name, days in (('uno', 5), ('due', 40), ('tre', 200), ('scaduto', 0)):
             openssl(f'req -newkey rsa:2048 -nodes -keyout {name}.key -out {name}.csr -subj /CN={name}.example.it')
             (here / 'ext').write_text(f'subjectAltName=DNS:{name}.example.it,DNS:altro-{name}.example.it\n')
-            openssl(f'x509 -req -in {name}.csr -signkey {name}.key -days {days} -extfile ext -out {name}.pem')
+            # Non tutte le versioni di `openssl x509` fanno un certificato già scaduto; `openssl ca` sì.
+            openssl(f'x509 -req -in {name}.csr -signkey {name}.key -days {days} -extfile ext -out {name}.pem' if days else
+                    f'ca -batch -notext -config ca.cnf -selfsign -keyfile {name}.key -in {name}.csr -startdate 20200101000000Z -enddate 20210101000000Z -extfile ext -out {name}.pem')
         load('tre.pem', 'uno.pem', 'due.pem', 'scaduto.pem', 'uno.key')
         expect(bench).to_have_count(5)
         expect(toast).to_have_text('Sul banco: 5 elementi nuovi')
@@ -102,6 +106,10 @@ def check(browser, base, errors):
         assert 'ENCRYPTED PRIVATE KEY' in (here / save('Scarica', scope=page.locator('#v-converti'))).read_text() and len(asked) == 2
         page.locator('#svuota').click()
         expect(bench).to_have_count(0)
+        load('uno.pem', 'due.pem', 'tre.pem', 'uno.key')
+        expect(scade.locator('option:checked')).to_have_text('Tutte')
+        expect(page.locator('#bOrdine option:checked')).to_have_text('Di arrivo')
+        page.locator('#svuota').click()
 
         # Crea: nomi ripetuti, errori mentre si scrive, spiegazioni.
         tab('Crea')

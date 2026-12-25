@@ -470,7 +470,7 @@ $('rinuncia').addEventListener('click', () => { chiusi.shift(); $('password').va
 const perse = lista => lista.some(f => f.nuova);
 $('svuota').addEventListener('click', () => {
   if (perse(fogli) && !confirm('Sul banco ci sono chiavi create qui e mai scaricate. Svuotando il banco si perdono. Continuo?')) return;
-  fogli = []; chiusi = []; scelto = null; for (const id of ['errore', 'fPassword', 'pPassword', 'password', 'vHost', 'vData', 'bCerca', 'bScade', 'bOrdine']) $(id).value = $(id).textContent = ''; $('creato').hidden = true; mostra(); $('incolla').focus();
+  fogli = []; chiusi = []; scelto = null; $('errore').textContent = ''; for (const id of ['fPassword', 'pPassword', 'password', 'vHost', 'vData', 'bCerca', 'bScade', 'bOrdine']) $(id).value = ''; $('creato').hidden = true; mostra(); $('incolla').focus();
 });
 $('esempio').addEventListener('click', async () => {
   const p = await pki.createPki({root: 'CA radice di esempio', inter: 'CA intermedia di esempio', hosts: ['www.example.it, example.it, 10.0.0.1'], org: 'Esempio', country: 'IT', keyType: 'P-256', days: 90});
