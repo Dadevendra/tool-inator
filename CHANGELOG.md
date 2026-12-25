@@ -5,6 +5,10 @@
 ### Added
 
 - Cert-inator: legge, verifica, crea e converte certificati digitali, chiavi, CSR, CRL e risposte OCSP nel browser, senza inviare niente. Comprende una CA completa per la rete interna, il rinnovo che conserva le estensioni e i file PFX per Windows. I test confrontano il motore con OpenSSL e gli fanno aprire i file scaricati dalla pagina.
+- Cert-inator firma e cifra file: scheda **Firma** per i .p7m e i .p7s (CAdES), anche in aggiunta a chi ha già firmato, e per i file cifrati; sul banco si aprono quelli ricevuti e le marche temporali.
+- Cert-inator legge e scrive keystore Java JKS, chiavi OpenSSH e JWK, legge JCEKS, chiavi protette con scrypt e PFX con PBMAC1, e verifica anche le firme secp256k1, P-224 e brainpool. Prepara `openssl.cnf`, INF di certreq, record TLSA e DKIM, promemoria `.ics` delle scadenze e risposte OCSP.
+- Cert-inator segnala le chiavi RSA deboli (ROCA, primi vicini, fattori piccoli) e i certificati pubblici che durano più di quanto consente il CA/Browser Forum; mostra per esteso SCT, qualifiche eIDAS e modelli di Active Directory. Una CA già sul banco firma più certificati insieme.
+- Cert-inator ha il tasto **Potenzia a Ultracert-inator**, il programma per Windows che legge i certificati dai server.
 - Valut-inator: converte valute di oggi e del passato, lira compresa, e riporta un importo da un anno all'altro con l'inflazione del Paese (#38). Cambi del giorno, o quelli salvati se manca la connessione; `tools/update_currency_data.py` aggiorna i dati una volta l'anno.
 - Guida per i nuovi strumenti (`docs/NUOVO_STRUMENTO.md`): pagina di partenza, macchina 3D, disegno, scheda, regole dell'interfaccia. `tests/test_tool_style.py` controlla in ogni PR che pagina, macchina, disegno e scheda ci siano e seguano lo stile comune.
 - `tools/draw_machine.py` crea il disegno CAD di una macchina dal suo modello 3D.

@@ -1,26 +1,9 @@
 /* Il motore di Cert-inator confrontato con OpenSSL, nei due versi: legge ciò che OpenSSL scrive e scrive ciò che OpenSSL accetta.
-   Richiede openssl 3 nel PATH; keytool, se c'è, prova anche i keystore Java. */
+   Richiede openssl 3 nel PATH; keytool e ssh-keygen, se ci sono, provano anche i keystore Java e le chiavi OpenSSH. */
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
-const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), { spawnSync } = require('node:child_process');
-require('../assets/cert-inator/motore.js');
-const { io, keys, x509, pkcs, chain, pki, report, hex } = CERT;
-
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cert-inator-')), at = name => path.join(dir, name);
-test.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-const put = (name, data) => { fs.writeFileSync(at(name), data); return at(name); };
-const run = (cmd, args, input) => { const r = spawnSync(cmd, args, { cwd: dir, input, encoding: 'utf8' }); return { ok: r.status === 0, out: r.stdout + r.stderr }; };
-const openssl = (line, input) => { const r = run('openssl', line.split(' '), input); assert.ok(r.ok, `openssl ${line}\n${r.out}`); return r.out; };
-const read = async (name, password) => io.load(new Uint8Array(fs.readFileSync(at(name))), password);
-const one = async (name, password) => { const r = await read(name, password); assert.deepEqual(r.errors, [], name); assert.equal(r.items.length, 1, name); return r.items[0].obj; };
-const day = 86400000, noon = new Date();
-const dn = cn => [['C', 'IT'], ['O', 'Prova, S.p.A.'], ['CN', cn]];
-const san = text => x509.parseSanText(text);
-const template = id => pki.TEMPLATES.find(t => t.id === id);
-async function make(id, name, issuer, extra = {}, type = 'P-256') { const key = await keys.generate(type); return { key, cert: await pki.create({ ...template(id), subject: dn(name), ...extra }, key.spki, issuer, key) }; }
-const statuses = (checks, group) => checks.filter(c => c.group === group).map(c => c.status);
-
-const KINDS = { 'RSA-2048': '-algorithm RSA -pkeyopt rsa_keygen_bits:2048', 'P-256': '-algorithm EC -pkeyopt ec_paramgen_curve:P-256', 'P-384': '-algorithm EC -pkeyopt ec_paramgen_curve:P-384', 'P-521': '-algorithm EC -pkeyopt ec_paramgen_curve:P-521', Ed25519: '-algorithm ED25519' };
+const { dir, fs, at, put, run, openssl, read, one, day, noon, dn, san, template, make, statuses, KINDS } = require('./cert_aiuti.js');
+const { io, keys, x509, pkcs, chain, pki, report, cms, other, hex } = CERT;
 
 test('chiavi: ogni formato di OpenSSL si legge, ogni formato nostro si rilegge', async () => {
   for (const [kind, options] of Object.entries(KINDS)) {
@@ -59,7 +42,7 @@ test('certificati di OpenSSL: campi, estensioni, impronte e firme', async () => 
     openssl('x509 -in c.pem -outform DER -out c.der');
     for (const file of ['c.pem', 'c.der']) {
       const c = await one(file), label = kind + digest;
-      assert.equal('serial=' + c.serial.replace(/:/g, ''), openssl('x509 -in c.pem -noout -serial').trim());
+      assert.equal('serial=' + c.serial.replace(/^00:/, '').replace(/:/g, ''), /* lo zero che segna i numeri positivi non fa parte del numero */ openssl('x509 -in c.pem -noout -serial').trim());
       assert.equal(`sha256 Fingerprint=${(await x509.fingerprints(c.der))['SHA-256']}`, openssl('x509 -in c.pem -noout -sha256 -fingerprint').trim());
       assert.equal(+c.notAfter, Date.parse(openssl('x509 -in c.pem -noout -enddate').split('=')[1]));
       assert.equal(c.subject.str, 'C=IT, O=Società di Prova, CN=www.example.it');
@@ -239,14 +222,15 @@ test('ingressi strani: un errore chiaro, mai un blocco', async () => {
   assert.equal((await io.load(Buffer.from('\ufeff' + pem, 'utf16le'))).items.length, 1);
   assert.equal((await io.load(CERT.b64(cert.der))).items.length, 1);
   assert.equal((await io.load(CERT.concat(cert.der, Uint8Array.of(13, 10)))).items.length, 1);
-  for (const [text, message] of [['', /vuoto/], ['ciao', /Non è un certificato/], [pem.slice(0, 200), /incompleto/], [pem.replace('MII', '!!!'), /Base64/], ['-----BEGIN OPENSSH PRIVATE KEY-----\nAAAA\n-----END OPENSSH PRIVATE KEY-----', /ssh-keygen/], [new Uint8Array([0xfe, 0xed, 0xfe, 0xed, 0, 0]), /keytool/]]) { const r = await io.load(text); assert.equal(r.items.length, 0); assert.match(r.errors[0], message); }
+  for (const [text, message] of [['', /vuoto/], ['ciao', /Non è un certificato/], [pem.slice(0, 200), /incompleto/], [pem.replace('MII', '!!!'), /Base64/], ['-----BEGIN OPENSSH PRIVATE KEY-----\nAAAA\n-----END OPENSSH PRIVATE KEY-----', /incompleto/], [new Uint8Array([0xfe, 0xed, 0xfe, 0xed, 0, 0]), /incompleto/], ['{"kty":"oct","k":"AA"}', /JWK/], ['ssh-rsa AAAA', /incompleto/]]) { const r = await io.load(text); assert.equal(r.items.length, 0); assert.match(r.errors[0], message); }
   let seed = 1; const next = n => (seed = Math.imul(seed, 1103515245) + 12345 >>> 0) % n;
   const pfx = await pkcs.buildPkcs12({ certs: [cert], key, password: 'x', legacy: true }), crl = await x509.buildCrl((await make('root', 'R', null)).cert, (await make('root', 'R', null)).key, [], 1, 1).catch(e => e);
   assert.match(crl.message, /non corrisponde/);
-  for (const source of [cert.der, key.pkcs8, pfx]) for (let i = 0; i < 150; i++) {
+  const signed = (await cms.signCms({ content: cert.der, cert, key })).der, jks = await other.buildKeystore({ certs: [cert], key, password: 'segreta' });
+  for (const source of [cert.der, key.pkcs8, pfx, signed, jks]) for (let i = 0; i < 150; i++) {
     const bytes = Uint8Array.from(source); for (let k = 0; k <= i % 3; k++) bytes[next(bytes.length)] = next(256);
-    const r = await io.load(i % 5 ? bytes : bytes.subarray(0, next(bytes.length)), 'x');
-    for (const { type, obj } of r.items) if (type === 'cert') { report.text(obj); await chain.validate((await chain.paths(obj, []))[0]); }
+    const r = await io.load(i % 5 ? bytes : bytes.subarray(0, next(bytes.length)), source === jks ? 'segreta' : 'x');
+    for (const { type, obj } of r.items) if (type === 'cms' && obj.form === 'signed') { for (const s of obj.signers) await cms.verifySigner(obj, s).catch(e => assert.ok(e.message)); } else if (type === 'cert') { report.text(obj); await chain.validate((await chain.paths(obj, []))[0]); }
   }
 });
 

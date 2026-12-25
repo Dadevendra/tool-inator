@@ -1,5 +1,5 @@
-/* Motore di Cert-inator: ASN.1, X.509, CSR, CRL, OCSP, chiavi, PKCS#7 e PKCS#12, senza librerie. Le operazioni con le chiavi
-   le fa WebCrypto; qui si leggono e si scrivono i formati. Nessuna funzione tocca la rete o la pagina, così le prove girano
+/* Motore di Cert-inator: ASN.1, X.509, CSR, CRL, OCSP, chiavi, PKCS#7/CMS, PKCS#12, keystore Java, OpenSSH e JWK, senza librerie.
+   Le operazioni con le chiavi le fa WebCrypto; qui si leggono e si scrivono i formati. Nessuna funzione tocca la rete o la pagina, così le prove girano
    anche in Node: tests/cert-inator.test.js lo confronta con OpenSSL. */
 'use strict';
 (function () {
@@ -12,6 +12,9 @@ const equal = (a, b) => !!a && !!b && a.length === b.length && a.every((v, i) =>
 const b64 = b => { let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
 const unb64 = s => Uint8Array.from(atob(s.replace(/\s+/g, '')), c => c.charCodeAt(0));
 const rand = n => crypto.getRandomValues(new Uint8Array(n));
+const toBig = b => BigInt('0x' + (hex(b) || '0')), fromBig = (n, len) => unhex(n.toString(16).padStart(len * 2, '0'));
+const modpow = (b, e, m) => { let r = 1n; for (b %= m; e; e >>= 1n) { if (e & 1n) r = r * b % m; b = b * b % m; } return r; };
+const inverse = (a, m) => { let [r, q, x, y] = [m, ((a % m) + m) % m, 0n, 1n]; while (q) { const k = r / q; [r, q, x, y] = [q, r - k * q, y, x - k * y]; } return (x + m) % m; };
 
 /* ---------- parser (DER + BER indefinite) ---------- */
 function parseAt(buf, pos, end, depth) {
@@ -116,16 +119,16 @@ const der = {
   implicit: (n, encoded, constructed) => { const o = Uint8Array.from(encoded); o[0] = 0x80 | (constructed || (o[0] & 0x20) ? 0x20 : 0) | n; return o; },
 };
 function cmpBytes(a, b) { for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) return a[i] - b[i]; return a.length - b.length; }
-Object.assign(CERT, { enc, hex, unhex, concat, equal, b64, unb64, rand, parse, parseAt, octets, readOid, readInt, readString, readTime, der });
+Object.assign(CERT, { toBig, fromBig, modpow, inverse, enc, hex, unhex, concat, equal, b64, unb64, rand, parse, parseAt, octets, readOid, readInt, readString, readTime, der });
 
 CERT.OID = {};
 `2.5.4.3 CN commonName|2.5.4.4 SN surname|2.5.4.5 serialNumber serialNumber|2.5.4.6 C countryName|2.5.4.7 L localityName|2.5.4.8 ST stateOrProvinceName|2.5.4.9 street streetAddress|2.5.4.10 O organizationName|2.5.4.11 OU organizationalUnitName|2.5.4.12 title title|2.5.4.13 description description|2.5.4.15 businessCategory businessCategory|2.5.4.17 postalCode postalCode|2.5.4.42 GN givenName|2.5.4.46 dnQualifier dnQualifier|2.5.4.65 pseudonym pseudonym|2.5.4.97 organizationIdentifier organizationIdentifier|1.2.840.113549.1.9.1 emailAddress emailAddress|0.9.2342.19200300.100.1.1 UID userId|0.9.2342.19200300.100.1.25 DC domainComponent|1.3.6.1.4.1.311.60.2.1.1 jurisdictionL jurisdictionLocality|1.3.6.1.4.1.311.60.2.1.2 jurisdictionST jurisdictionState|1.3.6.1.4.1.311.60.2.1.3 jurisdictionC jurisdictionCountry`.split('|').forEach(s => { const [o, short, long] = s.split(' '); CERT.OID[o] = long; (CERT.DN_SHORT = CERT.DN_SHORT || {})[o] = short; });
-`1.2.840.113549.1.1.1 rsaEncryption|1.2.840.113549.1.1.2 md2WithRSAEncryption|1.2.840.113549.1.1.4 md5WithRSAEncryption|1.2.840.113549.1.1.5 sha1WithRSAEncryption|1.2.840.113549.1.1.7 RSAES-OAEP|1.2.840.113549.1.1.8 mgf1|1.2.840.113549.1.1.10 rsassaPss|1.2.840.113549.1.1.11 sha256WithRSAEncryption|1.2.840.113549.1.1.12 sha384WithRSAEncryption|1.2.840.113549.1.1.13 sha512WithRSAEncryption|1.2.840.113549.1.1.14 sha224WithRSAEncryption|1.2.840.10045.2.1 id-ecPublicKey|1.2.840.10045.3.1.7 prime256v1 (P-256)|1.3.132.0.34 secp384r1 (P-384)|1.3.132.0.35 secp521r1 (P-521)|1.3.132.0.10 secp256k1|1.3.36.3.3.2.8.1.1.7 brainpoolP256r1|1.3.36.3.3.2.8.1.1.11 brainpoolP384r1|1.3.36.3.3.2.8.1.1.13 brainpoolP512r1|1.2.840.10045.4.1 ecdsa-with-SHA1|1.2.840.10045.4.3.1 ecdsa-with-SHA224|1.2.840.10045.4.3.2 ecdsa-with-SHA256|1.2.840.10045.4.3.3 ecdsa-with-SHA384|1.2.840.10045.4.3.4 ecdsa-with-SHA512|1.3.101.110 X25519|1.3.101.111 X448|1.3.101.112 Ed25519|1.3.101.113 Ed448|1.2.840.10040.4.1 dsa|1.2.840.10040.4.3 dsa-with-SHA1|2.16.840.1.101.3.4.3.2 dsa-with-SHA256|1.3.14.3.2.26 sha1|2.16.840.1.101.3.4.2.1 sha256|2.16.840.1.101.3.4.2.2 sha384|2.16.840.1.101.3.4.2.3 sha512|1.2.840.113549.2.5 md5|
+`1.2.840.113549.1.1.1 rsaEncryption|1.2.840.113549.1.1.2 md2WithRSAEncryption|1.2.840.113549.1.1.4 md5WithRSAEncryption|1.2.840.113549.1.1.5 sha1WithRSAEncryption|1.2.840.113549.1.1.7 RSAES-OAEP|1.2.840.113549.1.1.8 mgf1|1.2.840.113549.1.1.10 rsassaPss|1.2.840.113549.1.1.11 sha256WithRSAEncryption|1.2.840.113549.1.1.12 sha384WithRSAEncryption|1.2.840.113549.1.1.13 sha512WithRSAEncryption|1.2.840.113549.1.1.14 sha224WithRSAEncryption|1.2.840.10045.2.1 id-ecPublicKey|1.2.840.10045.3.1.7 prime256v1 (P-256)|1.3.132.0.34 secp384r1 (P-384)|1.3.132.0.35 secp521r1 (P-521)|1.3.132.0.10 secp256k1|1.3.36.3.3.2.8.1.1.7 brainpoolP256r1|1.3.36.3.3.2.8.1.1.11 brainpoolP384r1|1.3.36.3.3.2.8.1.1.13 brainpoolP512r1|1.2.840.10045.4.1 ecdsa-with-SHA1|1.2.840.10045.4.3.1 ecdsa-with-SHA224|1.2.840.10045.4.3.2 ecdsa-with-SHA256|1.2.840.10045.4.3.3 ecdsa-with-SHA384|1.2.840.10045.4.3.4 ecdsa-with-SHA512|1.3.132.0.33 secp224r1 (P-224)|2.16.840.1.101.3.4.3.17 ML-DSA-44|2.16.840.1.101.3.4.3.18 ML-DSA-65|2.16.840.1.101.3.4.3.19 ML-DSA-87|2.16.840.1.101.3.4.4.1 ML-KEM-512|2.16.840.1.101.3.4.4.2 ML-KEM-768|2.16.840.1.101.3.4.4.3 ML-KEM-1024|1.3.101.110 X25519|1.3.101.111 X448|1.3.101.112 Ed25519|1.3.101.113 Ed448|1.2.840.10040.4.1 dsa|1.2.840.10040.4.3 dsa-with-SHA1|2.16.840.1.101.3.4.3.2 dsa-with-SHA256|1.3.14.3.2.26 sha1|2.16.840.1.101.3.4.2.1 sha256|2.16.840.1.101.3.4.2.2 sha384|2.16.840.1.101.3.4.2.3 sha512|1.2.840.113549.2.5 md5|
 2.5.29.9 Subject Directory Attributes|2.5.29.14 Subject Key Identifier|2.5.29.15 Key Usage|2.5.29.16 Private Key Usage Period|2.5.29.17 Subject Alternative Name|2.5.29.18 Issuer Alternative Name|2.5.29.19 Basic Constraints|2.5.29.20 CRL Number|2.5.29.21 CRL Reason Code|2.5.29.24 Invalidity Date|2.5.29.27 Delta CRL Indicator|2.5.29.28 Issuing Distribution Point|2.5.29.29 Certificate Issuer|2.5.29.30 Name Constraints|2.5.29.31 CRL Distribution Points|2.5.29.32 Certificate Policies|2.5.29.33 Policy Mappings|2.5.29.35 Authority Key Identifier|2.5.29.36 Policy Constraints|2.5.29.37 Extended Key Usage|2.5.29.46 Freshest CRL|2.5.29.54 Inhibit Any Policy|2.5.29.32.0 anyPolicy|2.5.29.37.0 anyExtendedKeyUsage|1.3.6.1.5.5.7.1.1 Authority Information Access|1.3.6.1.5.5.7.1.3 Qualified Certificate Statements|1.3.6.1.5.5.7.1.11 Subject Information Access|1.3.6.1.5.5.7.1.24 TLS Feature (Must-Staple)|1.3.6.1.5.5.7.48.1 OCSP|1.3.6.1.5.5.7.48.2 CA Issuers|1.3.6.1.5.5.7.48.3 Time Stamping (SIA)|1.3.6.1.5.5.7.48.5 CA Repository|1.3.6.1.5.5.7.48.1.1 OCSP Basic Response|1.3.6.1.5.5.7.48.1.2 OCSP Nonce|1.3.6.1.5.5.7.48.1.5 OCSP No Check|1.3.6.1.5.5.7.2.1 CPS|1.3.6.1.5.5.7.2.2 User Notice|
-1.3.6.1.5.5.7.3.1 TLS Web Server Authentication|1.3.6.1.5.5.7.3.2 TLS Web Client Authentication|1.3.6.1.5.5.7.3.3 Code Signing|1.3.6.1.5.5.7.3.4 E-mail Protection|1.3.6.1.5.5.7.3.5 IPsec End System|1.3.6.1.5.5.7.3.6 IPsec Tunnel|1.3.6.1.5.5.7.3.7 IPsec User|1.3.6.1.5.5.7.3.8 Time Stamping|1.3.6.1.5.5.7.3.9 OCSP Signing|1.3.6.1.5.5.7.3.17 IPsec IKE|1.3.6.1.5.5.7.3.36 Document Signing|1.3.6.1.5.5.8.2.2 IKE Intermediate|1.3.6.1.4.1.311.10.3.12 Microsoft Document Signing|1.3.6.1.4.1.311.10.3.4 Microsoft Encrypting File System|1.3.6.1.4.1.311.20.2.2 Microsoft Smartcard Logon|1.2.840.113583.1.1.5 Adobe PDF Signing|
-2.16.840.1.113730.1.1 Netscape Cert Type|2.16.840.1.113730.1.13 Netscape Comment|1.3.6.1.4.1.311.20.2 Microsoft Certificate Template Name|1.3.6.1.4.1.311.21.1 Microsoft CA Version|1.3.6.1.4.1.311.21.7 Microsoft Certificate Template Info|1.3.6.1.4.1.311.21.10 Microsoft Application Policies|1.3.6.1.4.1.311.20.2.3 Microsoft UPN|1.3.6.1.4.1.11129.2.4.2 CT Precertificate SCTs|1.3.6.1.4.1.11129.2.4.3 CT Precertificate Poison|
+1.3.6.1.5.5.7.3.1 TLS Web Server Authentication|1.3.6.1.5.5.7.3.2 TLS Web Client Authentication|1.3.6.1.5.5.7.3.3 Code Signing|1.3.6.1.5.5.7.3.4 E-mail Protection|1.3.6.1.5.5.7.3.5 IPsec End System|1.3.6.1.5.5.7.3.6 IPsec Tunnel|1.3.6.1.5.5.7.3.7 IPsec User|1.3.6.1.5.5.7.3.8 Time Stamping|1.3.6.1.5.5.7.3.9 OCSP Signing|1.3.6.1.5.5.7.3.17 IPsec IKE|1.3.6.1.5.5.7.3.36 Document Signing|1.3.6.1.5.5.8.2.2 IKE Intermediate|1.3.6.1.4.1.311.10.3.12 Microsoft Document Signing|1.3.6.1.4.1.311.10.3.4 Microsoft Encrypting File System|1.3.6.1.4.1.311.20.2.2 Microsoft Smartcard Logon|1.2.840.113583.1.1.5 Adobe PDF Signing|1.3.6.1.5.2.3.5 Kerberos KDC Authentication|1.3.6.1.4.1.311.54.1.2 Microsoft Remote Desktop Authentication|1.3.6.1.4.1.311.10.3.4.1 Microsoft EFS Recovery|1.3.6.1.4.1.311.10.3.11 Microsoft Key Recovery|
+2.16.840.1.113730.1.1 Netscape Cert Type|2.16.840.1.113730.1.13 Netscape Comment|1.3.6.1.4.1.311.20.2 Microsoft Certificate Template Name|1.3.6.1.4.1.311.21.1 Microsoft CA Version|1.3.6.1.4.1.311.21.7 Microsoft Certificate Template Info|1.3.6.1.4.1.311.21.10 Microsoft Application Policies|1.3.6.1.4.1.311.20.2.3 Microsoft UPN|1.3.6.1.4.1.311.25.2 Microsoft NTDS Security Identifier|1.3.6.1.4.1.311.25.2.1 SID|0.4.0.1862.1.1 Certificato qualificato UE|0.4.0.1862.1.2 Limite di valore|0.4.0.1862.1.3 Anni di conservazione|0.4.0.1862.1.4 Chiave in un dispositivo qualificato (QSCD)|0.4.0.1862.1.5 Condizioni d’uso (PDS)|0.4.0.1862.1.6 Tipo|0.4.0.1862.1.6.1 firma elettronica|0.4.0.1862.1.6.2 sigillo elettronico|0.4.0.1862.1.6.3 autenticazione di siti web|0.4.0.1862.1.7 Paese|0.4.0.19495.2 PSD2|1.3.6.1.5.5.7.11.2 Sintassi RFC 3739|1.3.6.1.4.1.11129.2.4.2 CT Precertificate SCTs|1.3.6.1.4.1.11129.2.4.3 CT Precertificate Poison|
 2.23.140.1.1 CA/B EV|2.23.140.1.2.1 CA/B Domain Validated|2.23.140.1.2.2 CA/B Organization Validated|2.23.140.1.2.3 CA/B Individual Validated|1.3.6.1.4.1.44947.1.1.1 ISRG Domain Validated|
-1.2.840.113549.1.7.1 pkcs7-data|1.2.840.113549.1.7.2 pkcs7-signedData|1.2.840.113549.1.7.6 pkcs7-encryptedData|1.2.840.113549.1.9.3 contentType|1.2.840.113549.1.9.4 messageDigest|1.2.840.113549.1.9.14 extensionRequest|1.2.840.113549.1.9.7 challengePassword|1.2.840.113549.1.9.2 unstructuredName|1.2.840.113549.1.9.20 friendlyName|1.2.840.113549.1.9.21 localKeyID|1.2.840.113549.1.9.22.1 x509Certificate|1.2.840.113549.1.12.10.1.1 keyBag|1.2.840.113549.1.12.10.1.2 pkcs8ShroudedKeyBag|1.2.840.113549.1.12.10.1.3 certBag|1.2.840.113549.1.12.10.1.4 crlBag|1.2.840.113549.1.12.10.1.6 safeContentsBag|1.2.840.113549.1.12.1.3 pbeWithSHA1And3-KeyTripleDES-CBC|1.2.840.113549.1.12.1.4 pbeWithSHA1And2-KeyTripleDES-CBC|1.2.840.113549.1.12.1.5 pbeWithSHA1And128BitRC2-CBC|1.2.840.113549.1.12.1.6 pbeWithSHA1And40BitRC2-CBC|1.2.840.113549.1.5.12 PBKDF2|1.2.840.113549.1.5.13 PBES2|1.2.840.113549.2.7 hmacWithSHA1|1.2.840.113549.2.9 hmacWithSHA256|1.2.840.113549.2.10 hmacWithSHA384|1.2.840.113549.2.11 hmacWithSHA512|1.2.840.113549.3.7 des-EDE3-CBC|2.16.840.1.101.3.4.1.2 aes-128-CBC|2.16.840.1.101.3.4.1.22 aes-192-CBC|2.16.840.1.101.3.4.1.42 aes-256-CBC`.split('|').forEach(s => { s = s.trim(); if (!s) return; const i = s.indexOf(' '); CERT.OID[s.slice(0, i)] = s.slice(i + 1); });
+1.2.840.113549.1.7.1 pkcs7-data|1.2.840.113549.1.7.2 pkcs7-signedData|1.2.840.113549.1.7.6 pkcs7-encryptedData|1.2.840.113549.1.9.3 contentType|1.2.840.113549.1.9.4 messageDigest|1.2.840.113549.1.7.3 pkcs7-envelopedData|1.2.840.113549.1.9.16.1.23 authEnvelopedData|1.2.840.113549.1.9.16.1.4 TSTInfo|1.2.840.113549.1.9.5 signingTime|1.2.840.113549.1.9.14 extensionRequest|1.2.840.113549.1.9.7 challengePassword|1.2.840.113549.1.9.2 unstructuredName|1.2.840.113549.1.9.20 friendlyName|1.2.840.113549.1.9.21 localKeyID|1.2.840.113549.1.9.22.1 x509Certificate|1.2.840.113549.1.12.10.1.1 keyBag|1.2.840.113549.1.12.10.1.2 pkcs8ShroudedKeyBag|1.2.840.113549.1.12.10.1.3 certBag|1.2.840.113549.1.12.10.1.4 crlBag|1.2.840.113549.1.12.10.1.6 safeContentsBag|1.2.840.113549.1.12.1.3 pbeWithSHA1And3-KeyTripleDES-CBC|1.2.840.113549.1.12.1.4 pbeWithSHA1And2-KeyTripleDES-CBC|1.2.840.113549.1.12.1.5 pbeWithSHA1And128BitRC2-CBC|1.2.840.113549.1.12.1.6 pbeWithSHA1And40BitRC2-CBC|1.2.840.113549.1.5.12 PBKDF2|1.2.840.113549.1.5.13 PBES2|1.2.840.113549.1.5.14 PBMAC1|1.3.6.1.4.1.11591.4.11 scrypt|1.2.840.113549.2.7 hmacWithSHA1|1.2.840.113549.2.9 hmacWithSHA256|1.2.840.113549.2.10 hmacWithSHA384|1.2.840.113549.2.11 hmacWithSHA512|1.2.840.113549.3.7 des-EDE3-CBC|2.16.840.1.101.3.4.1.2 aes-128-CBC|2.16.840.1.101.3.4.1.22 aes-192-CBC|2.16.840.1.101.3.4.1.42 aes-256-CBC|2.16.840.1.101.3.4.1.6 aes-128-GCM|2.16.840.1.101.3.4.1.26 aes-192-GCM|2.16.840.1.101.3.4.1.46 aes-256-GCM`.split('|').forEach(s => { s = s.trim(); if (!s) return; const i = s.indexOf(' '); CERT.OID[s.slice(0, i)] = s.slice(i + 1); });
 CERT.oidName = o => CERT.OID[o] || o;
 
 /* Algoritmi non presenti in WebCrypto, necessari per leggere file legacy (PEM cifrati e PKCS#12 di vecchia generazione) */
@@ -254,13 +257,104 @@ function rc2(data, key, iv, effBits, decrypt) {
   if (!decrypt) throw new Error('RC2 è supportato solo in lettura');
   return cbc(data, iv, true, dec);
 }
-CERT.legacy = { md5, 'SHA-1': sha1, 'SHA-256': sha256, des3, rc2 };
+/* scrypt (RFC 7914): `pbkdf2` arriva da fuori perché la fa WebCrypto */
+async function scrypt(pbkdf2, password, salt, N, r, p, len) {
+  if (N * r * 128 > 2 ** 30 || p > 64) throw new Error('Parametri scrypt eccessivi');
+  const B = await pbkdf2(password, salt, 1, 'SHA-256', 128 * r * p), words32 = 32 * r, x = new Uint32Array(16);
+  const salsa = (b, at) => {
+    for (let i = 0; i < 16; i++) x[i] = b[at + i];
+    const q = (a, c, d, n) => { const t = x[c] + x[d] | 0; x[a] ^= t << n | t >>> 32 - n; };
+    for (let i = 0; i < 4; i++) {
+      q(4, 0, 12, 7); q(8, 4, 0, 9); q(12, 8, 4, 13); q(0, 12, 8, 18); q(9, 5, 1, 7); q(13, 9, 5, 9); q(1, 13, 9, 13); q(5, 1, 13, 18);
+      q(14, 10, 6, 7); q(2, 14, 10, 9); q(6, 2, 14, 13); q(10, 6, 2, 18); q(3, 15, 11, 7); q(7, 3, 15, 9); q(11, 7, 3, 13); q(15, 11, 7, 18);
+      q(1, 0, 3, 7); q(2, 1, 0, 9); q(3, 2, 1, 13); q(0, 3, 2, 18); q(6, 5, 4, 7); q(7, 6, 5, 9); q(4, 7, 6, 13); q(5, 4, 7, 18);
+      q(11, 10, 9, 7); q(8, 11, 10, 9); q(9, 8, 11, 13); q(10, 9, 8, 18); q(12, 15, 14, 7); q(13, 12, 15, 9); q(14, 13, 12, 13); q(15, 14, 13, 18);
+    }
+    for (let i = 0; i < 16; i++) b[at + i] += x[i];
+  };
+  const mix = b => {
+    const out = new Uint32Array(words32); let prev = words32 - 16;
+    for (let i = 0; i < 2 * r; i++) { for (let j = 0; j < 16; j++) b[16 * i + j] ^= b[prev + j]; prev = 16 * i; salsa(b, prev); out.set(b.subarray(prev, prev + 16), (i & 1 ? r + (i >> 1) : i >> 1) * 16); }
+    b.set(out);
+  };
+  for (let n = 0; n < p; n++) {
+    const block = new Uint32Array(B.slice(n * 128 * r, (n + 1) * 128 * r).buffer), V = new Uint32Array(N * words32);
+    for (let i = 0; i < N; i++) { V.set(block, i * words32); mix(block); }
+    for (let i = 0; i < N; i++) { const j = (block[words32 - 16] & N - 1) * words32; for (let k = 0; k < words32; k++) block[k] ^= V[j + k]; mix(block); }
+    B.set(new Uint8Array(block.buffer), n * 128 * r);
+  }
+  return pbkdf2(password, B, 1, 'SHA-256', len);
+}
+/* bcrypt_pbkdf, la derivazione delle chiavi OpenSSH con password. Le tabelle di Blowfish sono le cifre di pi greco: si calcolano */
+let blowfish = null;
+function tables() {
+  if (blowfish) return blowfish;
+  const bits = 32n * 1042n, one = 1n << bits + 64n, atan = x => { let t = one / x, sum = t; for (let n = 3n, minus = true; t; n += 2n, minus = !minus) { t /= x * x; sum += minus ? -(t / n) : t / n; } return sum; };
+  const digits = (((16n * atan(5n) - 4n * atan(239n)) & one - 1n) >> 64n).toString(16).padStart(8336, '0');
+  return blowfish = Uint32Array.from({ length: 1042 }, (_, i) => parseInt(digits.slice(8 * i, 8 * i + 8), 16));
+}
+async function bcryptPbkdf(sha512, password, salt, rounds, len) {
+  const T = new Uint32Array(1042); let l = 0, r = 0;
+  const cipher = () => {
+    for (let i = 0; i < 16; i += 2) {
+      l ^= T[i]; r ^= ((T[18 + (l >>> 24)] + T[274 + (l >>> 16 & 255)] | 0) ^ T[530 + (l >>> 8 & 255)]) + T[786 + (l & 255)];
+      r ^= T[i + 1]; l ^= ((T[18 + (r >>> 24)] + T[274 + (r >>> 16 & 255)] | 0) ^ T[530 + (r >>> 8 & 255)]) + T[786 + (r & 255)];
+    }
+    [l, r] = [r ^ T[17], l ^ T[16]];
+  };
+  const wordsOf = b => { const v = new DataView(b.buffer, b.byteOffset), o = new Uint32Array(b.length / 4); for (let i = 0; i < o.length; i++) o[i] = v.getUint32(4 * i); return o; };
+  const expand = (key, data) => {
+    for (let i = 0; i < 18; i++) T[i] ^= key[i % key.length];
+    l = r = 0; let j = 0;
+    for (let i = 0; i < 1042; i += 2) { if (data) { l ^= data[j++ % data.length]; r ^= data[j++ % data.length]; } cipher(); T[i] = l; T[i + 1] = r; }
+  };
+  const magic = wordsOf(CERT.enc.encode('OxychromaticBlowfishSwatDynamite'));
+  const hash = (pass, s) => {
+    T.set(tables()); expand(pass, s); for (let i = 0; i < 64; i++) { expand(s); expand(pass); }
+    const o = magic.slice(), out = new Uint8Array(32), v = new DataView(out.buffer);
+    for (let i = 0; i < 8; i += 2) { l = o[i]; r = o[i + 1]; for (let n = 0; n < 64; n++) cipher(); o[i] = l; o[i + 1] = r; }
+    o.forEach((w, i) => v.setUint32(4 * i, w, true)); return out;
+  };
+  const pass = wordsOf(await sha512(password)), blocks = Math.ceil(len / 32), key = new Uint8Array(len);
+  for (let c = 1; c <= blocks; c++) {
+    let t = hash(pass, wordsOf(await sha512(concat(salt, Uint8Array.of(0, 0, c >> 8, c & 255))))); const sum = t.slice();
+    for (let i = 1; i < rounds; i++) { t = hash(pass, wordsOf(await sha512(t))); for (let k = 0; k < 32; k++) sum[k] ^= t[k]; }
+    for (let i = 0; i < 32; i++) { const at = i * blocks + c - 1; if (at < len) key[at] = sum[i]; }
+  }
+  return key;
+}
+CERT.legacy = { md5, 'SHA-1': sha1, 'SHA-256': sha256, des3, rc2, scrypt, bcryptPbkdf };
 })();
 
 (() => {
-const { der, parse, concat, equal, readOid, readInt, hex, b64, unb64, rand, enc } = CERT;
+const { der, parse, concat, equal, readOid, readInt, hex, b64, unb64, rand, enc, toBig, fromBig, modpow, inverse } = CERT;
 const subtle = () => crypto.subtle;
 const CURVES = { '1.2.840.10045.3.1.7': ['P-256', 256, 32], '1.3.132.0.34': ['P-384', 384, 48], '1.3.132.0.35': ['P-521', 521, 66] };
+/* curve che WebCrypto non ha: si verificano le firme, non se ne creano. p, a, b, x e y del generatore, ordine */
+const OTHER = { '1.3.132.0.10': ['FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F', '0', '7', '79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798', 'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141'],
+  '1.3.132.0.33': ['FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF000000000000000000000001', 'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFFFFFFFFFFFFFFFFFFFE', 'B4050A850C04B3ABF54132565044B0B7D7BFD8BA270B39432355FFB4', 'B70E0CBD6BB4BF7F321390B94A03C1D356C21122343280D6115C1D21', 'FFFFFFFFFFFFFFFFFFFFFFFFFFFF16A2E0B8F03E13DD29455C5C2A3D'],
+  '1.3.36.3.3.2.8.1.1.7': ['A9FB57DBA1EEA9BC3E660A909D838D726E3BF623D52620282013481D1F6E5377', '7D5A0975FC2C3057EEF67530417AFFE7FB8055C126DC5C6CE94A4B44F330B5D9', '26DC5C6CE94A4B44F330B5D9BBD77CBF958416295CF7E1CE6BCCDC18FF8C07B6', '8BD2AEB9CB7E57CB2C4B482FFC81B7AFB9DE27E1E3BD23C23A4453BD9ACE3262', 'A9FB57DBA1EEA9BC3E660A909D838D718C397AA3B561A6F7901E0E82974856A7'],
+  '1.3.36.3.3.2.8.1.1.11': ['8CB91E82A3386D280F5D6F7E50E641DF152F7109ED5456B412B1DA197FB71123ACD3A729901D1A71874700133107EC53', '7BC382C63D8C150C3C72080ACE05AFA0C2BEA28E4FB22787139165EFBA91F90F8AA5814A503AD4EB04A8C7DD22CE2826', '04A8C7DD22CE28268B39B55416F0447C2FB77DE107DCD2A62E880EA53EEB62D57CB4390295DBC9943AB78696FA504C11', '1D1C64F068CF45FFA2A63A81B7C13F6B8847A3E77EF14FE3DB7FCAFE0CBD10E8E826E03436D646AAEF87B2E247D4AF1E', '8CB91E82A3386D280F5D6F7E50E641DF152F7109ED5456B31F166E6CAC0425A7CF3AB6AF6B7FC3103B883202E9046565'],
+  '1.3.36.3.3.2.8.1.1.13': ['AADD9DB8DBE9C48B3FD4E6AE33C9FC07CB308DB3B3C9D20ED6639CCA703308717D4D9B009BC66842AECDA12AE6A380E62881FF2F2D82C68528AA6056583A48F3', '7830A3318B603B89E2327145AC234CC594CBDD8D3DF91610A83441CAEA9863BC2DED5D5AA8253AA10A2EF1C98B9AC8B57F1117A72BF2C7B9E7C1AC4D77FC94CA', '3DF91610A83441CAEA9863BC2DED5D5AA8253AA10A2EF1C98B9AC8B57F1117A72BF2C7B9E7C1AC4D77FC94CADC083E67984050B75EBAE5DD2809BD638016F723', '81AEE4BDD82ED9645A21322E9C4C6A9385ED9F70B5D916C1B43B62EEF4D0098EFF3B1F78E2D0D48D50D1687B93B97D5F7C6D5047406A5E688B352209BCB9F822', 'AADD9DB8DBE9C48B3FD4E6AE33C9FC07CB308DB3B3C9D20ED6639CCA70330870553E5C414CA92619418661197FAC10471DB1D381085DDADDB58796829CA90069'] };
+/* della y del generatore basta la parità, perché p = 3 mod 4; P-224 fa eccezione e la porta scritta */
+const Y224 = 'BD376388B5F723FB4C22DFE6CD4375A05A07476444D5819985007E34', YODD = ['1.3.36.3.3.2.8.1.1.7', '1.3.36.3.3.2.8.1.1.11'];
+function ecdsaVerify(oid, point, digest, sig, size) {
+  const [p, a, b, x, n] = OTHER[oid].map(v => BigInt('0x' + v)), mod = v => ((v % p) + p) % p;
+  let y; if (oid === '1.3.132.0.33') y = BigInt('0x' + Y224); else { y = modpow(mod(x * x * x + a * x + b), (p + 1n) / 4n, p); if (!!(y & 1n) !== YODD.includes(oid)) y = p - y; }
+  if (point[0] !== 4 || point.length !== 2 * size + 1) return null;
+  const Q = [toBig(point.subarray(1, size + 1)), toBig(point.subarray(size + 1))];
+  if (mod(Q[1] * Q[1] - Q[0] * Q[0] * Q[0] - a * Q[0] - b)) return false;
+  const add = (P, R) => {
+    if (!P) return R; if (!R) return P;
+    let m; if (P[0] === R[0]) { if (P[1] !== R[1] || !P[1]) return null; m = mod((3n * P[0] * P[0] + a) * inverse(2n * P[1], p)); } else m = mod((R[1] - P[1]) * inverse(R[0] - P[0], p));
+    const X = mod(m * m - P[0] - R[0]); return [X, mod(m * (P[0] - X) - P[1])];
+  };
+  const mul = (k, P) => { let r = null; for (; k; k >>= 1n) { if (k & 1n) r = add(r, P); P = add(P, P); } return r; };
+  const [r, s] = parse(sig).children.map(c => toBig(c.content)); if (!r || !s || r >= n || s >= n) return false;
+  const bits = n.toString(2).length; let z = toBig(digest); if (digest.length * 8 > bits) z >>= BigInt(digest.length * 8 - bits);
+  const w = inverse(s, n), R = add(mul(z * w % n, [x, y]), mul(r * w % n, Q));
+  return !!R && R[0] % n === r;
+}
 const O = { rsa: '1.2.840.113549.1.1.1', ec: '1.2.840.10045.2.1', ed: '1.3.101.112', pss: '1.2.840.113549.1.1.10' };
 const bitLength = bytes => { let i = 0; while (i < bytes.length && !bytes[i]) i++; if (i === bytes.length) return 0; return (bytes.length - i - 1) * 8 + bytes[i].toString(2).length; };
 
@@ -278,7 +372,7 @@ function spkiInfo(spki) {
   } else if (oid === O.ed) { info.alg = 'Ed25519'; info.bits = 256; }
   return info;
 }
-const keyLabel = i => i.alg === 'EC' ? 'ECDSA ' + i.curve : i.alg === 'Ed25519' ? 'Ed25519' : i.alg + ' ' + (i.bits || '?') + ' bit';
+const keyLabel = i => i.alg === 'EC' ? 'ECDSA ' + i.curve : i.alg.startsWith('RSA') ? i.alg + ' ' + i.bits + ' bit' : i.alg;
 
 const rsaSpki = (n, e) => der.seq(der.seq(der.oid(O.rsa), der.nul()), der.bits(der.seq(n, e)));
 const ecSpki = (oid, point) => der.seq(der.seq(der.oid(O.ec), der.oid(oid)), der.bits(point));
@@ -370,17 +464,22 @@ async function aesCbc(data, key, iv, decrypt) {
   try { return new Uint8Array(await subtle()[decrypt ? 'decrypt' : 'encrypt']({ name: 'AES-CBC', iv }, k, data)); }
   catch (e) { throw new Error('Password errata o dati corrotti'); }
 }
+/* la funzione di derivazione scritta nel file: PBKDF2 o scrypt */
+async function derive(kdf, password, len) {
+  const name = readOid(kdf.children[0].content), kp = kdf.children[1].children, salt = kp[0].content;
+  if (name === '1.3.6.1.4.1.11591.4.11') return CERT.legacy.scrypt(pbkdf2, password, salt, ...kp.slice(1, 4).map(x => Number(readInt(x.content))), len);
+  const prf = kp.slice(2).find(x => x.tag === 16), hash = prf ? HMAC[readOid(prf.children[0].content)] : 'SHA-1';
+  if (name !== '1.2.840.113549.1.5.12' || !hash) throw new Error('Funzione di derivazione non supportata: ' + CERT.oidName(name));
+  return pbkdf2(password, salt, Number(readInt(kp[1].content)), hash, len);
+}
 async function pbeDecrypt(alg, data, password) {
   const oid = readOid(alg.children[0].content), p = alg.children[1];
   if (oid === '1.2.840.113549.1.5.13') {
     const [kdf, cipher] = p.children;
-    if (readOid(kdf.children[0].content) !== '1.2.840.113549.1.5.12') throw new Error('Funzione di derivazione non supportata (' + CERT.oidName(readOid(kdf.children[0].content)) + ', ad esempio scrypt)');
-    const kp = kdf.children[1].children, salt = kp[0].content, iter = Number(readInt(kp[1].content));
-    const prf = kp.slice(2).find(x => x.tag === 16), hash = prf ? HMAC[readOid(prf.children[0].content)] : 'SHA-1';
     const co = readOid(cipher.children[0].content), iv = cipher.children[1].content;
     const len = AES[co] || (co === '1.2.840.113549.3.7' ? 24 : 0);
-    if (!len || !hash) throw new Error('Cifrario non supportato: ' + CERT.oidName(co));
-    const key = await pbkdf2(password, salt, iter, hash, len);
+    if (!len) throw new Error('Cifrario non supportato: ' + CERT.oidName(co));
+    const key = await derive(kdf, password, len);
     return AES[co] ? aesCbc(data, key, iv, true) : CERT.legacy.des3(data, key, iv, true);
   }
   const t = { '1.2.840.113549.1.12.1.3': ['3des', 24], '1.2.840.113549.1.12.1.4': ['3des', 16], '1.2.840.113549.1.12.1.5': ['rc2', 16], '1.2.840.113549.1.12.1.6': ['rc2', 5] }[oid];
@@ -450,10 +549,13 @@ function ecdsaDerToRaw(sig, size) {
   n.children.forEach((c, i) => { let v = c.content; while (v.length > size && v[0] === 0) v = v.subarray(1); if (v.length > size) throw new Error('firma ECDSA malformata'); out.set(v, size * (i + 1) - v.length); });
   return out;
 }
+/* `signer(nome, dati)` è una chiave che non si può leggere ma sa firmare: la dà Ultracert-inator, dall'archivio di Windows */
+const canSign = key => !!key && !!(key.pkcs8 || key.signer);
 async function sign(key, name, data) {
-  if (!key || !key.pkcs8) throw new Error('Per firmare serve la chiave privata');
+  if (!canSign(key)) throw new Error('Per firmare serve la chiave privata');
   const s = SIG[name], i = key.info;
   if (!sigChoices(i).concat(['SHA1-RSA', 'SHA1-ECDSA']).includes(name)) throw new Error(name + ' non è compatibile con una chiave ' + keyLabel(i));
+  if (key.signer) return key.signer(name, data);
   const imp = s[1] === 'RSA' ? { name: 'RSASSA-PKCS1-v1_5', hash: s[2] } : s[1] === 'PSS' ? { name: 'RSA-PSS', hash: s[2] } : s[1] === 'EC' ? { name: 'ECDSA', namedCurve: i.curve } : { name: 'Ed25519' };
   const k = await subtle().importKey('pkcs8', key.pkcs8, imp, false, ['sign']);
   const alg = s[1] === 'PSS' ? { name: 'RSA-PSS', saltLength: saltLenOf(s[2]) } : s[1] === 'EC' ? { name: 'ECDSA', hash: s[2] } : { name: imp.name };
@@ -474,7 +576,7 @@ async function verify(algDer, spki, data, sig) {
   else {
     const [, type, hash] = SIG[name];
     if (type === 'RSA') { if (info.alg !== 'RSA') return false; imp = alg = { name: 'RSASSA-PKCS1-v1_5', hash }; }
-    else if (type === 'EC') { if (info.alg !== 'EC') return false; const c = CURVES[info.curveOid]; if (!c) return null; imp = { name: 'ECDSA', namedCurve: c[0] }; alg = { name: 'ECDSA', hash }; try { sig = ecdsaDerToRaw(sig, c[2]); } catch (e) { return false; } }
+    else if (type === 'EC') { if (info.alg !== 'EC') return false; const c = CURVES[info.curveOid]; if (!c) { try { return OTHER[info.curveOid] ? ecdsaVerify(info.curveOid, info.point, await digest(hash, data), sig, (info.point.length - 1) / 2) : null; } catch (e) { return false; } } imp = { name: 'ECDSA', namedCurve: c[0] }; alg = { name: 'ECDSA', hash }; try { sig = ecdsaDerToRaw(sig, c[2]); } catch (e) { return false; } }
     else { if (info.alg !== 'Ed25519') return false; imp = alg = { name: 'Ed25519' }; }
   }
   if (info.alg === 'RSA-PSS') { const k = parse(info.keyBytes).children; spki = rsaSpki(k[0].raw, k[1].raw); }
@@ -484,7 +586,28 @@ async function verify(algDer, spki, data, sig) {
 const sigName = algDer => { const a = parse(algDer), oid = readOid(a.children[0].content); if (oid === O.pss) { const h = a.children[1] && a.children[1].children.find(c => c.tag === 0); return 'rsassaPss (' + (h ? CERT.oidName(readOid(h.children[0].children[0].content)) : 'sha1') + ')'; } return CERT.oidName(oid); };
 const digest = async (h, d) => new Uint8Array(await subtle().digest(h, d));
 
-CERT.keys = { spkiInfo, keyLabel, sameKey, fromPkcs8, fromSpki, fromPkcs1Private, fromPkcs1Public, fromSec1, toTraditional, generate, encryptPkcs8, decryptPkcs8, decryptLegacyPem, pbeDecrypt, pbeEncrypt, pkcs12Kdf, defaultSig, sigAlgId, sign, verify, sigName, digest, HASH };
+/* RSA con BigInt: serve per i file cifrati con PKCS#1 v1.5, che WebCrypto non ha */
+function rsaDecryptV15(key, data) {
+  const [, n, , d, p, q, dp, dq, qi] = parse(parse(key.pkcs8).children[2].content).children.map(c => toBig(c.content)), c = toBig(data);
+  const m1 = modpow(c, dp, p), m2 = modpow(c, dq, q), m = fromBig(m2 + ((m1 - m2) * qi % p + p) % p * q, Math.ceil(key.info.bits / 8)), end = m.indexOf(0, 2);
+  if (c >= n || !d || m[0] || m[1] !== 2 || end < 10) throw new Error('La chiave non apre questo file');
+  return m.slice(end + 1);
+}
+/* difetti che rendono una chiave RSA forzabile anche se è lunga: ROCA (CVE-2017-15361), primi troppo vicini, esponente piccolo */
+function rsaFlaws(info) {
+  if (info.flaws) return info.flaws;
+  const n = toBig(info.n), out = [];
+  if (info.e < 65537n) out.push('Esponente pubblico ' + info.e + ': le regole attuali vogliono almeno 65537');
+  const small = [3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n, 41n, 43n, 47n, 53n, 59n, 61n, 67n, 71n, 73n, 79n, 83n, 89n, 97n, 101n, 103n, 107n, 109n, 113n, 127n, 131n, 137n, 139n, 149n, 151n, 157n, 163n, 167n];
+  if (small.every(q => { let x = 1n; do { if (x === n % q) return true; x = x * 65537n % q; } while (x !== 1n); return false; })) out.push('Ha la struttura delle chiavi ROCA (CVE-2017-15361): si può ricavare la chiave privata');
+  if (small.some(q => n % q === 0n) || !(n & 1n)) out.push('Il modulo ha un fattore piccolo: la chiave è rotta');
+  let a = 1n << BigInt(Math.ceil(info.bits / 2)); for (let next; (next = a + n / a >> 1n) < a;) a = next;
+  if (a * a < n) a++;
+  for (let i = 0; i < 64 && !out.close; i++, a++) { const b2 = a * a - n; let b = 1n << BigInt(Math.ceil(b2.toString(2).length / 2)); for (let next; b && (next = b + b2 / b >> 1n) < b;) b = next; if (b * b === b2) out.close = true; }
+  if (out.close) out.push('I due primi sono troppo vicini: la chiave si ricava in un attimo');
+  return info.flaws = out;
+}
+CERT.keys = { CURVES, HMAC, AES, SIG, rsaSpki, ecSpki, edSpki, b64url, canSign, derive, pbkdf2, aesCbc, rsaDecryptV15, rsaFlaws, sigChoices, saltLenOf, hashOid, spkiInfo, keyLabel, sameKey, fromPkcs8, fromSpki, fromPkcs1Private, fromPkcs1Public, fromSec1, toTraditional, generate, encryptPkcs8, decryptPkcs8, decryptLegacyPem, pbeDecrypt, pbeEncrypt, pkcs12Kdf, defaultSig, sigAlgId, sign, verify, sigName, digest, HASH };
 })();
 
 (() => {
@@ -623,7 +746,7 @@ function parseSanText(text) {
 
 /* ---------- Estensioni ---------- */
 const KU = ['digitalSignature', 'nonRepudiation', 'keyEncipherment', 'dataEncipherment', 'keyAgreement', 'keyCertSign', 'cRLSign', 'encipherOnly', 'decipherOnly'];
-const EKU = { serverAuth: '1.3.6.1.5.5.7.3.1', clientAuth: '1.3.6.1.5.5.7.3.2', codeSigning: '1.3.6.1.5.5.7.3.3', emailProtection: '1.3.6.1.5.5.7.3.4', timeStamping: '1.3.6.1.5.5.7.3.8', OCSPSigning: '1.3.6.1.5.5.7.3.9', ipsecIKE: '1.3.6.1.5.5.7.3.17', ikeIntermediate: '1.3.6.1.5.5.8.2.2', ipsecEndSystem: '1.3.6.1.5.5.7.3.5', ipsecTunnel: '1.3.6.1.5.5.7.3.6', ipsecUser: '1.3.6.1.5.5.7.3.7', documentSigning: '1.3.6.1.5.5.7.3.36', msDocumentSigning: '1.3.6.1.4.1.311.10.3.12', smartcardLogon: '1.3.6.1.4.1.311.20.2.2', anyExtendedKeyUsage: '2.5.29.37.0' };
+const EKU = { serverAuth: '1.3.6.1.5.5.7.3.1', clientAuth: '1.3.6.1.5.5.7.3.2', codeSigning: '1.3.6.1.5.5.7.3.3', emailProtection: '1.3.6.1.5.5.7.3.4', timeStamping: '1.3.6.1.5.5.7.3.8', OCSPSigning: '1.3.6.1.5.5.7.3.9', ipsecIKE: '1.3.6.1.5.5.7.3.17', ikeIntermediate: '1.3.6.1.5.5.8.2.2', ipsecEndSystem: '1.3.6.1.5.5.7.3.5', ipsecTunnel: '1.3.6.1.5.5.7.3.6', ipsecUser: '1.3.6.1.5.5.7.3.7', documentSigning: '1.3.6.1.5.5.7.3.36', msDocumentSigning: '1.3.6.1.4.1.311.10.3.12', smartcardLogon: '1.3.6.1.4.1.311.20.2.2', kdcAuth: '1.3.6.1.5.2.3.5', remoteDesktop: '1.3.6.1.4.1.311.54.1.2', anyExtendedKeyUsage: '2.5.29.37.0' };
 const bitFlags = n => { const b = n.content, unused = b[0], out = []; for (let i = 0; i < (b.length - 1) * 8 - unused; i++) out.push(!!(b[1 + (i >> 3)] & 128 >> (i & 7))); return out; };
 const DECODE = {
   '2.5.29.19': n => { const c = n.children; const ca = c[0] && c[0].tag === 1 ? !!c[0].content[0] : false; const p = c.find(x => x.tag === 2); return { ca, pathLen: p ? Number(readInt(p.content)) : null }; },
@@ -647,7 +770,31 @@ const DECODE = {
   '2.5.29.21': n => ({ reason: n.content[0] }),
   '2.16.840.1.113730.1.13': n => ({ comment: readString(n) }),
   '1.3.6.1.4.1.311.20.2': n => ({ comment: readString(n) }),
+  '2.5.29.27': n => ({ comment: 'CRL parziale, si aggiunge alla numero ' + readInt(n.content) }),
+  '2.5.29.24': n => ({ comment: readTime(n).toISOString() }),
+  '2.5.29.16': n => ({ lines: n.children.map(c => (c.tag ? 'Fino al ' : 'Dal ') + readTime({ tag: 24, content: c.content }).toISOString()) }),
+  '2.5.29.28': n => ({ lines: n.children.flatMap(c => c.tag === 0 ? decodeDps({ children: [{ children: [c] }] }).urls.map(gnText) : c.tag === 3 || c.content[0] ? [{ 1: 'solo certificati di utenti', 2: 'solo certificati di CA', 3: 'solo alcuni motivi', 4: 'CRL indiretta', 5: 'solo certificati di attributi' }[c.tag]] : []) }),
+  '1.3.6.1.5.5.7.48.1.5': () => ({ comment: 'presente: di questo certificato non si controlla la revoca' }),
+  '2.16.840.1.113730.1.1': n => ({ comment: bitFlags(n).map((f, i) => f ? ['client SSL', 'server SSL', 'S/MIME', 'firma di oggetti', '', 'CA SSL', 'CA S/MIME', 'CA per firma di oggetti'][i] : '').filter(Boolean).join(', ') }),
+  '1.3.6.1.4.1.311.21.1': n => ({ comment: 'certificato ' + (readInt(n.content) & 0xffffn) + ', chiave ' + (readInt(n.content) >> 16n) }),
+  '1.3.6.1.4.1.311.21.7': n => ({ comment: readOid(n.children[0].content) + n.children.slice(1).map((c, i) => [', versione ', '.'][i] + readInt(c.content)).join('') }),
+  '1.3.6.1.4.1.311.21.10': n => ({ lines: n.children.map(p => CERT.oidName(readOid(p.children[0].content))) }),
+  '1.3.6.1.4.1.311.25.2': n => ({ lines: generalNames(n).map(g => { const v = g.node.children[1].children[0]; return v.tag === 4 ? String.fromCharCode(...v.content) : gnText(g); }) }),
+  '1.3.6.1.5.5.7.1.3': n => ({ lines: n.children.map(q => { const id = readOid(q.children[0].content), v = q.children[1]; return CERT.oidName(id) + (v ? ': ' + statement(id, v) : ''); }) }),
+  '1.3.6.1.4.1.11129.2.4.2': n => ({ lines: scts(n.content) }),
 };
+/* dichiarazioni dei certificati qualificati (ETSI EN 319 412-5) */
+function statement(id, v) {
+  const flat = x => x.children ? x.children.flatMap(flat) : [x.tag === 6 ? CERT.oidName(readOid(x.content)) : x.tag === 2 ? String(readInt(x.content)) : [12, 19, 22].includes(x.tag) ? readString(x) : hex(x.content)];
+  if (id === '0.4.0.1862.1.2') { const [currency, amount, exponent] = flat(v); return BigInt(amount) * 10n ** BigInt(exponent) + ' ' + currency; }
+  return flat(v).join(', ');
+}
+/* ricevute di Certificate Transparency: chi le ha rilasciate e quando */
+function scts(b) {
+  const out = [], u16 = i => b[i] << 8 | b[i + 1];
+  for (let i = 2; i < b.length; i += 2 + u16(i)) { let t = 0; for (let j = 0; j < 8; j++) t = t * 256 + b[i + 35 + j]; out.push('Registro ' + CERT.b64(b.slice(i + 3, i + 35)) + ', ' + new Date(t).toISOString().slice(0, 16).replace('T', ' ') + ' UTC'); }
+  return out;
+}
 function decodeDps(n) {
   const urls = [], extra = [];
   for (const dp of n.children) for (const f of dp.children) {
@@ -675,7 +822,7 @@ function extensionText(e) {
     case '1.3.6.1.5.5.7.1.24': return d.features.map(f => f === 5 ? 'status_request (OCSP Must-Staple)' : f === 17 ? 'status_request_v2' : 'feature ' + f);
     case '2.5.29.20': return [d.number];
     case '2.5.29.21': return [REASONS[d.reason] || String(d.reason)];
-    default: return d.comment !== undefined ? [d.comment] : [hex(e.value, ':')];
+    default: return d.lines || (d.comment !== undefined ? [d.comment] : [hex(e.value, ':')]);
   }
 }
 function parseExtensions(seq) {
@@ -699,7 +846,16 @@ const E = {
   aia: (ocsp, issuers) => ext('1.3.6.1.5.5.7.1.1', false, der.seq(...[...ocsp.map(u => ['1.3.6.1.5.5.7.48.1', u]), ...issuers.map(u => ['1.3.6.1.5.5.7.48.2', u])].map(([m, u]) => der.seq(der.oid(m), buildGeneralName({ type: 'URI', value: u }))))),
   nameConstraints: (permitted, excluded) => ext('2.5.29.30', true, der.seq(...[[0, permitted], [1, excluded]].filter(x => x[1].length).map(([t, l]) => der.tlv(0xa0 | t, concat(...l.map(g => der.seq(buildGeneralName(g)))))))),
   mustStaple: () => ext('1.3.6.1.5.5.7.1.24', false, der.seq(der.int(5))),
+  noCheck: () => ext('1.3.6.1.5.5.7.48.1.5', false, der.nul()),
 };
+/* estensioni scritte a mano, una per riga: "1.2.3.4=testo", "1.2.3.4=critical,DER:0c0463696164" */
+const customExtensions = lines => lines.map(line => {
+  const m = /^([\d.]+)\s*=\s*(critical\s*,\s*)?(?:(DER|HEX)\s*:)?(.*)$/i.exec(line.trim());
+  if (!m || !m[4]) throw new Error('Estensione non valida: ' + line + '. Scrivere OID=testo oppure OID=DER:byte esadecimali');
+  const value = m[3] ? unhex(m[4]) : der.utf8(m[4]);
+  try { parse(value); } catch (e) { throw new Error('Estensione ' + m[1] + ': i byte non sono DER valido'); }
+  return ext(m[1], !!m[2], value);
+});
 
 /* ---------- Certificato ---------- */
 function parseCertificate(bytes) {
@@ -769,7 +925,7 @@ async function issue(p, subjectSpki, issuer, signerKey) {
   const subject = p.subjectDer || buildName(p.subject);
   if (parse(subject).children.length === 0 && !(p.san || []).length) throw new Error('Indicare almeno un attributo del Subject o un SAN');
   const key = issuer ? issuer.key : signerKey;
-  if (!key || !key.pkcs8) throw new Error('Manca la chiave privata per firmare');
+  if (!CERT.keys.canSign(key)) throw new Error('Manca la chiave privata per firmare');
   if (issuer && !CERT.keys.sameKey(issuer.key.spki, issuer.cert.spki)) throw new Error('La chiave privata non corrisponde al certificato emittente');
   const now = new Date(Math.floor(Date.now() / 1000) * 1000);
   const notBefore = p.notBefore || new Date(now - 300000);
@@ -778,7 +934,9 @@ async function issue(p, subjectSpki, issuer, signerKey) {
   if (p.ca) exts.push(E.basicConstraints(true, p.pathLen));
   else if (p.basicConstraints !== false) exts.push(E.basicConstraints(false, null));
   if (p.keyUsage && p.keyUsage.length) exts.push(E.keyUsage(p.keyUsage));
-  if (p.eku && p.eku.length) exts.push(E.extKeyUsage(p.eku));
+  /* RFC 3161: chi firma marche temporali ha solo quell'uso, e critico; RFC 6960: il risponditore OCSP non si controlla con OCSP */
+  if (p.eku && p.eku.length) exts.push(E.extKeyUsage(p.eku, p.eku.join() === 'timeStamping'));
+  if (p.eku && p.eku.includes('OCSPSigning')) exts.push(E.noCheck());
   if (p.san && p.san.length) exts.push(E.san(p.san, parse(subject).children.length === 0));
   exts.push(E.ski(await keyIdOf(subjectSpki)));
   if (issuer) exts.push(E.aki(issuer.cert.ski ? unhex(issuer.cert.ski) : await keyIdOf(issuer.cert.spki)));
@@ -821,6 +979,7 @@ async function buildCsr(p, key) {
   if (p.keyUsage && p.keyUsage.length) exts.push(E.keyUsage(p.keyUsage));
   if (p.eku && p.eku.length) exts.push(E.extKeyUsage(p.eku));
   if (p.mustStaple) exts.push(E.mustStaple());
+  exts.push(...p.extraExtensions || []);
   const attrs = exts.length ? der.seq(der.oid('1.2.840.113549.1.9.14'), der.set(der.seq(...exts))) : new Uint8Array(0);
   const info = der.seq(der.int(0), subject, key.spki, der.tlv(0xa0, attrs));
   const name = p.sigAlg || CERT.keys.defaultSig(key.info);
@@ -871,6 +1030,15 @@ async function certId(cert, issuer) {
   return der.seq(der.seq(der.oid('1.3.14.3.2.26'), der.nul()), der.octet(await CERT.keys.digest('SHA-1', cert.issuer.der)), der.octet(await keyIdOf(issuer.spki)), der.int(cert.serialBytes));
 }
 const buildOcspRequest = async (cert, issuer) => der.seq(der.seq(der.seq(der.seq(await certId(cert, issuer)))));
+/* risposta firmata dalla CA stessa: serve a chi non ha un risponditore, per esempio con ssl_stapling_file di nginx */
+async function buildOcspResponse({ cert, issuer, key, status = 'good', date, reason, days = 7 }) {
+  if (!CERT.keys.sameKey(issuer.spki, key.spki)) throw new Error('La chiave non corrisponde alla CA');
+  const now = new Date(Math.floor(Date.now() / 1000) * 1000), name = CERT.keys.defaultSig(key.info), time = d => der.tlv(24, enc.encode(d.toISOString().replace(/[-:T]|\.\d+/g, '')));
+  const state = status === 'good' ? Uint8Array.of(0x80, 0) : status === 'unknown' ? Uint8Array.of(0x82, 0) : der.tlv(0xa1, concat(time(new Date(date || now)), ...(reason && reason !== 'unspecified' ? [der.explicit(0, der.enumerated(REASONS.indexOf(reason)))] : [])));
+  const tbs = der.seq(der.explicit(2, der.octet(await keyIdOf(issuer.spki))), time(now), der.seq(der.seq(await certId(cert, issuer), state, time(now), der.explicit(0, time(new Date(+now + days * 86400000))))));
+  const basic = der.seq(tbs, CERT.keys.sigAlgId(name), der.bits(await CERT.keys.sign(key, name, tbs)));
+  return parseOcsp(der.seq(der.enumerated(0), der.explicit(0, der.seq(der.oid('1.3.6.1.5.5.7.48.1.1'), der.octet(basic)))));
+}
 function parseOcsp(bytes) {
   const root = parse(bytes);
   if (!root.children || root.children[0].tag !== 10) throw new Error('Non è una risposta OCSP');
@@ -911,7 +1079,7 @@ async function verifyOcsp(resp, issuer) {
   return { ok: false, detail: 'La firma non è verificabile con la CA né con i certificati inclusi' };
 }
 
-CERT.x509 = { KU, EKU, parseName, buildName, parseDnString, ipToBytes, ipFromBytes, gnText, validateSan, parseSanText, extensionText, ext, E, parseCertificate, buildCertificate, issue, fingerprints, keyIdOf, serialFrom, parseCsr, verifyCsr, buildCsr, parseCrl, verifyCrl, buildCrl, buildOcspRequest, parseOcsp, verifyOcsp };
+CERT.x509 = { REASONS, customExtensions, buildOcspResponse, parseGeneralName, KU, EKU, parseName, buildName, parseDnString, ipToBytes, ipFromBytes, gnText, validateSan, parseSanText, extensionText, ext, E, parseCertificate, buildCertificate, issue, fingerprints, keyIdOf, serialFrom, parseCsr, verifyCsr, buildCsr, parseCrl, verifyCrl, buildCrl, buildOcspRequest, parseOcsp, verifyOcsp };
 })();
 
 (() => {
@@ -922,7 +1090,7 @@ function parsePkcs7(bytes) {
   const n = parse(bytes);
   if (!n.children || n.children.length < 2 || n.children[0].tag !== 6 || readOid(n.children[0].content) !== OID.signed) throw new Error('Non è un PKCS#7 SignedData');
   const sd = n.children[1].children[0];
-  const r = { certs: [], crls: [] };
+  const last = sd.children[sd.children.length - 1], r = { certs: [], crls: [], signers: last.cls === 0 && last.tag === 17 ? last.children.length : 0 };
   for (const c of sd.children.slice(3)) {
     if (c.cls === 2 && c.tag === 0) r.certs = c.children.filter(x => x.cls === 0).map(x => CERT.x509.parseCertificate(x.raw));
     else if (c.cls === 2 && c.tag === 1) r.crls = c.children.map(x => CERT.x509.parseCrl(x.raw));
@@ -949,12 +1117,13 @@ async function parsePkcs12(bytes, password) {
   let pw = password || '';
   if (macData) {
     const [digestInfo, salt, iterN] = macData.children;
-    const hash = CERT.keys.HASH[readOid(digestInfo.children[0].children[0].content)];
+    const algorithm = digestInfo.children[0], pbmac = readOid(algorithm.children[0].content) === '1.2.840.113549.1.5.14' && algorithm.children[1].children;
+    const hash = pbmac ? CERT.keys.HMAC[readOid(pbmac[1].children[0].content)] : CERT.keys.HASH[readOid(algorithm.children[0].content)];
     if (!hash) throw new Error('Algoritmo MAC del PKCS#12 non supportato: ' + CERT.oidName(readOid(digestInfo.children[0].children[0].content)));
     const expected = digestInfo.children[1].content, iter = iterN ? Number(readInt(iterN.content)) : 1;
     let ok = false;
     for (const cand of pw === '' ? ['', null] : [pw]) {
-      const key = await CERT.keys.pkcs12Kdf(hash, cand, salt.content, iter, 3, expected.length);
+      const key = pbmac ? await CERT.keys.derive(pbmac[0], cand || '', expected.length) : await CERT.keys.pkcs12Kdf(hash, cand, salt.content, iter, 3, expected.length);
       if (equal(await hmac(hash, key, content), expected)) { ok = true; pw = cand; break; }
     }
     if (!ok) { const e = new Error(password ? 'Password errata (verifica MAC fallita)' : 'Il file è protetto: inserire la password'); e.needsPassword = true; throw e; }
@@ -1013,9 +1182,282 @@ async function buildPkcs12({ certs, key, password, friendlyName, legacy }) {
 CERT.pkcs = { parsePkcs7, buildPkcs7, parsePkcs12, buildPkcs12, isPkcs12 };
 })();
 
+/* ---------- CMS: file firmati e cifrati (.p7m, .p7s, .p7e) e marche temporali (.tsr) ---------- */
+(() => {
+const { der, parse, concat, equal, readOid, readInt, readTime, hex, octets, rand } = CERT, K = CERT.keys, X = CERT.x509;
+const T = { data: '1.2.840.113549.1.7.1', signed: '1.2.840.113549.1.7.2', enveloped: '1.2.840.113549.1.7.3', auth: '1.2.840.113549.1.9.16.1.23', tst: '1.2.840.113549.1.9.16.1.4', type: '1.2.840.113549.1.9.3', digest: '1.2.840.113549.1.9.4', time: '1.2.840.113549.1.9.5', certV2: '1.2.840.113549.1.9.16.2.47', stamp: '1.2.840.113549.1.9.16.2.14' };
+const SHA = { 'SHA-1': 20, 'SHA-256': 32, 'SHA-384': 48, 'SHA-512': 64 };
+const idOf = n => n.tag === 16 ? { issuer: X.parseName(n.children[0]).norm, serial: hex(n.children[1].content, ':') } : { ski: hex(octets(n), ':') };
+const matches = (id, c) => id.ski ? c.ski === id.ski : c.issuer.norm === id.issuer && c.serial === id.serial;
+const attributes = n => n ? Object.fromEntries(n.children.map(a => [readOid(a.children[0].content), a.children[1].children])) : {};
+
+function parseCms(bytes) {
+  let n = parse(bytes, true);
+  /* una risposta .tsr contiene l'esito e, se è andata bene, la marca */
+  if (n.children[0].tag === 16) { if (!n.children[1]) { const e = new Error('Il servizio di marcatura ha rifiutato la richiesta'); throw e; } n = n.children[1]; }
+  const kind = readOid(n.children[0].content), body = n.children[1].children[0], o = { kind: 'cms', der: Uint8Array.from(n.raw) };
+  if (kind === T.signed) {
+    const [version, digests, encap, ...rest] = body.children, sets = t => rest.find(x => x.cls === 2 && x.tag === t);
+    Object.assign(o, { form: 'signed', parts: { version, digests, encap, certs: sets(0), crls: sets(1) }, contentType: readOid(encap.children[0].content), content: encap.children[1] ? octets(encap.children[1].children[0]) : null });
+    o.certs = sets(0) ? sets(0).children.filter(x => x.cls === 0).map(x => X.parseCertificate(x.raw)) : [];
+    o.crls = sets(1) ? sets(1).children.filter(x => x.cls === 0).map(x => X.parseCrl(x.raw)) : [];
+    o.signers = rest[rest.length - 1].children.map(s => {
+      const c = s.children, signed = c[3].cls === 2 ? c[3] : null, [sigAlg, sig, unsigned] = c.slice(signed ? 4 : 3), a = attributes(signed), u = attributes(unsigned);
+      return { raw: s.raw, node: s, id: idOf(c[1]), hash: K.HASH[readOid(c[2].children[0].content)], hashName: CERT.oidName(readOid(c[2].children[0].content)), attrs: a, signedDer: signed && concat(Uint8Array.of(0x31), signed.raw.subarray(1)), sigAlgDer: sigAlg.raw, signature: octets(sig), time: a[T.time] ? readTime(a[T.time][0]) : null, stamps: (u[T.stamp] || []).map(x => parseCms(x.raw)) };
+    });
+    if (o.contentType === T.tst) { const [, policy, imprint, serial, time] = parse(o.content).children; o.stamp = { policy: readOid(policy.content), hash: K.HASH[readOid(imprint.children[0].children[0].content)], imprint: imprint.children[1].content, serial: hex(serial.content, ':'), time: readTime(time) }; }
+    o.name = o.stamp ? 'Marca temporale' : o.signers.map(s => (o.certs.find(c => matches(s.id, c)) || {}).name).filter(Boolean).join(', ') || 'File firmato';
+  } else if (kind === T.enveloped || kind === T.auth) {
+    const at = body.children.findIndex(x => x.cls === 0 && x.tag === 17), info = body.children[at + 1], after = body.children.slice(at + 2);
+    Object.assign(o, { form: 'encrypted', cipher: info.children[1], content: octets(info.children[2]), authAttrs: after.find(x => x.cls === 2 && x.tag === 1 && kind === T.auth), mac: kind === T.auth ? after.find(x => x.cls === 0 && x.tag === 4).content : null, name: 'File cifrato' });
+    o.recipients = body.children[at].children.flatMap(r => {
+      if (r.cls === 0) return [{ id: idOf(r.children[1]), alg: r.children[2], key: octets(r.children[3]) }];
+      if (r.cls === 2 && r.tag === 1) {
+        const c = r.children, ukm = c.find(x => x.cls === 2 && x.tag === 1), alg = c[c.length - 2], origin = c[1].children[0];
+        return c[c.length - 1].children.map(e => ({ id: e.children[0].cls === 2 ? { ski: hex(e.children[0].children[0].content, ':') } : idOf(e.children[0]), alg, ukm, point: origin.cls === 2 && origin.tag === 1 ? origin.children[1].content.subarray(1) : null, key: octets(e.children[1]) }));
+      }
+      return [];
+    });
+    o.cipherName = CERT.oidName(readOid(o.cipher.children[0].content));
+  } else throw new Error('Tipo di CMS non supportato: ' + CERT.oidName(kind));
+  return o;
+}
+
+/* algoritmo di firma: molti programmi scrivono solo "RSA" o "EC" e lasciano l'hash nell'altro campo */
+function algorithmOf(s) {
+  const oid = readOid(parse(s.sigAlgDer).children[0].content), n = s.hash && s.hash.replace('-', '');
+  return oid === '1.2.840.113549.1.1.1' ? K.sigAlgId(n + '-RSA') : oid === '1.2.840.10045.2.1' ? K.sigAlgId(n + '-ECDSA') : s.sigAlgDer;
+}
+/* {status: PASS | FAIL | NOT_CHECKED, detail, cert, time, stamps}; `content` serve se la firma è separata dal file */
+async function verifySigner(cms, s, { content = cms.content, certs = [] } = {}) {
+  const cert = [...cms.certs, ...certs].find(c => matches(s.id, c)) || null, out = (status, detail) => ({ status, detail, cert, time: s.time, stamps });
+  const stamps = [];
+  for (const t of s.stamps) {
+    const v = await verifySigner(t, t.signers[0], { certs }), same = t.stamp.hash && equal(await K.digest(t.stamp.hash, s.signature), t.stamp.imprint);
+    stamps.push({ time: t.stamp.time, status: same ? v.status : 'FAIL', by: v.cert ? v.cert.name : 'servizio sconosciuto', cms: t });
+  }
+  if (!cert) return out('NOT_CHECKED', 'Nel file manca il certificato di chi ha firmato');
+  if (!s.hash) return out('NOT_CHECKED', 'Impronta non supportata: ' + s.hashName);
+  if (!content) return out('NOT_CHECKED', 'La firma è separata: serve anche il file firmato');
+  if (s.signedDer) {
+    if (!s.attrs[T.digest] || !equal(s.attrs[T.digest][0].content, await K.digest(s.hash, content))) return out('FAIL', 'Il contenuto è stato modificato dopo la firma, oppure non è il file firmato');
+    const v2 = s.attrs[T.certV2];
+    if (v2) { const id = v2[0].children[0].children[0].children, h = id[0].tag === 16 ? K.HASH[readOid(id[0].children[0].content)] : 'SHA-256', value = id.find(x => x.tag === 4); if (h && !equal(value.content, await K.digest(h, cert.der))) return out('FAIL', 'Il certificato non è quello usato per firmare'); }
+  }
+  const ok = await K.verify(algorithmOf(s), cert.spki, s.signedDer || content, s.signature);
+  return ok === null ? out('NOT_CHECKED', 'Il browser non sa verificare ' + K.sigName(s.sigAlgDer) + ' con ' + K.keyLabel(cert.key)) : ok ? out('PASS', 'Il contenuto è quello firmato') : out('FAIL', 'La firma non corrisponde al certificato');
+}
+
+const attribute = (oid, value) => der.seq(der.oid(oid), der.set(value)), contentInfo = (oid, body) => der.seq(der.oid(oid), der.explicit(0, body));
+const certRef = c => der.seq(c.issuer.der, der.int(c.serialBytes));
+function assemble({ version, digests, encap, certs, crls }, signers) { return parseCms(contentInfo(T.signed, der.seq(version, der.set(...digests), encap, ...(certs.length ? [der.tlv(0xa0, concat(...certs))] : []), ...(crls ? [crls.raw] : []), der.set(...signers)))); }
+/* Firma CAdES-BES. `base` è un file già firmato a cui aggiungere una firma; `chain` sono i certificati da allegare */
+async function signCms({ content, detached = false, cert, key, chain = [], base = null }) {
+  if (!K.sameKey(cert.spki, key.spki)) throw new Error('La chiave non corrisponde al certificato');
+  if (cert.keyUsage && !cert.keyUsage.some(u => u === 'digitalSignature' || u === 'nonRepudiation')) throw new Error(cert.name + ' non può firmare: i suoi usi sono ' + cert.keyUsage.join(', '));
+  const now = new Date(); if (now > cert.notAfter || now < cert.notBefore) throw new Error(cert.name + ' non è in corso di validità');
+  const data = base && base.content || content; if (!data) throw new Error('Serve anche il file firmato');
+  const name = K.defaultSig(key.info), hash = K.SIG[name][2] || 'SHA-512', hashAlg = der.seq(der.oid(K.hashOid(hash)), ...(K.SIG[name][1] === 'RSA' ? [der.nul()] : []));
+  const issuerSerial = der.seq(der.seq(der.explicit(4, cert.issuer.der)), der.int(cert.serialBytes));
+  const attrs = der.set(attribute(T.type, der.oid(T.data)), attribute(T.digest, der.octet(await K.digest(hash, data))), attribute(T.time, der.time(now)), attribute(T.certV2, der.seq(der.seq(der.seq(der.octet(await K.digest('SHA-256', cert.der)), issuerSerial)))));
+  const signer = der.seq(der.int(1), certRef(cert), hashAlg, concat(Uint8Array.of(0xa0), attrs.subarray(1)), K.sigAlgId(name), der.octet(await K.sign(key, name, attrs)));
+  const all = [...new Map([...(base ? base.certs : []), cert, ...chain].map(c => [hex(c.der), c.der])).values()], digests = [...new Map([...(base ? base.parts.digests.children.map(x => x.raw) : []), hashAlg].map(x => [hex(x), x])).values()];
+  return assemble({ version: base ? base.parts.version.raw : der.int(1), digests, encap: base ? base.parts.encap.raw : der.seq(der.oid(T.data), ...(detached ? [] : [der.explicit(0, der.octet(content))])), certs: all, crls: base && base.parts.crls }, [...(base ? base.signers.map(s => s.raw) : []), signer]);
+}
+/* richiesta di marca temporale (RFC 3161) sulla firma numero i, e il suo inserimento */
+async function stampRequest(data) { return der.seq(der.int(1), der.seq(der.seq(der.oid(K.hashOid('SHA-256')), der.nul()), der.octet(await K.digest('SHA-256', data))), der.int(rand(8)), der.bool(true)); }
+async function addStamp(cms, i, token) {
+  const s = cms.signers[i]; if (!token.stamp || !equal(await K.digest(token.stamp.hash, s.signature), token.stamp.imprint)) throw new Error('La marca temporale non riguarda questa firma');
+  const c = s.node.children, had = c[c.length - 1].cls === 2 && c[c.length - 1].tag === 1, unsigned = [...(had ? c[c.length - 1].children.map(x => x.raw) : []), attribute(T.stamp, token.der)];
+  const signer = der.seq(...(had ? c.slice(0, -1) : c).map(x => x.raw), concat(Uint8Array.of(0xa1), der.set(...unsigned).subarray(1))), p = cms.parts;
+  return assemble({ version: p.version.raw, digests: p.digests.children.map(x => x.raw), encap: p.encap.raw, certs: p.certs ? p.certs.children.map(x => x.raw) : [], crls: p.crls }, cms.signers.map((x, j) => j === i ? signer : x.raw));
+}
+
+/* ---------- cifratura per il titolare di un certificato ---------- */
+const WRAP = { '2.16.840.1.101.3.4.1.5': 16, '2.16.840.1.101.3.4.1.25': 24, '2.16.840.1.101.3.4.1.45': 32 }, KDF = { '1.3.133.16.840.63.0.2': 'SHA-1', '1.3.132.1.11.1': 'SHA-256', '1.3.132.1.11.2': 'SHA-384', '1.3.132.1.11.3': 'SHA-512' };
+const GCM = { '2.16.840.1.101.3.4.1.6': 16, '2.16.840.1.101.3.4.1.26': 24, '2.16.840.1.101.3.4.1.46': 32 };
+const secret = (raw, name, use) => crypto.subtle.importKey('raw', raw, name, true, use), bytesOf = async p => new Uint8Array(await p);
+async function agree(priv, pub, wrapAlg, ukm, hash, bits) {
+  const z = await bytesOf(crypto.subtle.deriveBits({ name: 'ECDH', public: pub }, priv, bits)), size = WRAP[readOid(wrapAlg.children[0].content)], out = new Uint8Array(size), u32 = v => Uint8Array.of(v >>> 24, v >>> 16, v >>> 8, v);
+  const info = der.seq(wrapAlg.raw, ...(ukm ? [concat(Uint8Array.of(0xa0), ukm.raw.subarray(1))] : []), der.explicit(2, der.octet(u32(size * 8))));
+  for (let i = 0, n = 1; i < size; i += SHA[hash], n++) out.set((await K.digest(hash, concat(z, u32(n), info))).subarray(0, size - i), i);
+  return out;
+}
+const shared = curve => curve === 'P-521' ? 528 : K.CURVES[Object.keys(K.CURVES).find(o => K.CURVES[o][0] === curve)][1];
+async function encryptCms(content, certs) {
+  const cek = rand(32), iv = rand(16), recipients = [];
+  for (const c of certs) {
+    if (c.keyUsage && !c.keyUsage.some(u => u === (c.key.alg === 'EC' ? 'keyAgreement' : 'keyEncipherment'))) throw new Error(`${c.name} non può ricevere file cifrati: fra i suoi usi manca ${c.key.alg === 'EC' ? 'keyAgreement' : 'keyEncipherment'}`);
+    if (c.key.alg === 'RSA') {
+      const h = der.seq(der.oid(K.hashOid('SHA-256')), der.nul()), pub = await crypto.subtle.importKey('spki', c.spki, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
+      recipients.push(der.seq(der.int(0), certRef(c), der.seq(der.oid('1.2.840.113549.1.1.7'), der.seq(der.explicit(0, h), der.explicit(1, der.seq(der.oid('1.2.840.113549.1.1.8'), h)))), der.octet(await bytesOf(crypto.subtle.encrypt({ name: 'RSA-OAEP' }, pub, cek)))));
+    } else if (K.CURVES[c.key.curveOid]) {
+      const alg = { name: 'ECDH', namedCurve: c.key.curve }, mine = await crypto.subtle.generateKey(alg, true, ['deriveBits']), pub = await crypto.subtle.importKey('spki', c.spki, alg, false, []), wrap = der.seq(der.oid('2.16.840.1.101.3.4.1.45'));
+      const kek = await agree(mine.privateKey, pub, parse(wrap), null, 'SHA-256', shared(c.key.curve)), point = await bytesOf(crypto.subtle.exportKey('raw', mine.publicKey));
+      const wrapped = await bytesOf(crypto.subtle.wrapKey('raw', await secret(cek, 'AES-CBC', ['encrypt']), await secret(kek, 'AES-KW', ['wrapKey']), 'AES-KW'));
+      recipients.push(der.tlv(0xa1, concat(der.int(3), der.explicit(0, der.tlv(0xa1, concat(der.seq(der.oid('1.2.840.10045.2.1')), der.bits(point)))), der.seq(der.oid('1.3.132.1.11.1'), wrap), der.seq(der.seq(certRef(c), der.octet(wrapped))))));
+    } else throw new Error('Non si può cifrare per una chiave ' + K.keyLabel(c.key));
+  }
+  const info = der.seq(der.oid(T.data), der.seq(der.oid('2.16.840.1.101.3.4.1.42'), der.octet(iv)), der.tlv(0x80, await K.aesCbc(content, cek, iv, false)));
+  return parseCms(contentInfo(T.enveloped, der.seq(der.int(certs.some(c => c.key.alg === 'EC') ? 2 : 0), der.set(...recipients), info)));
+}
+async function contentKey(r, key) {
+  const oid = readOid(r.alg.children[0].content);
+  if (oid === '1.2.840.113549.1.1.1') return K.rsaDecryptV15(key, r.key);
+  if (oid === '1.2.840.113549.1.1.7') {
+    const h = r.alg.children[1] && r.alg.children[1].children.find(c => c.tag === 0), hash = h ? K.HASH[readOid(h.children[0].children[0].content)] : 'SHA-1';
+    return bytesOf(crypto.subtle.decrypt({ name: 'RSA-OAEP' }, await crypto.subtle.importKey('pkcs8', key.pkcs8, { name: 'RSA-OAEP', hash }, false, ['decrypt']), r.key));
+  }
+  const hash = KDF[oid], wrap = r.alg.children[1]; if (!hash || !r.point || !WRAP[readOid(wrap.children[0].content)]) throw new Error('Scambio di chiavi non supportato: ' + [oid, wrap && readOid(wrap.children[0].content)].filter(Boolean).map(CERT.oidName).join(', '));
+  const alg = { name: 'ECDH', namedCurve: key.info.curve }, kek = await agree(await crypto.subtle.importKey('pkcs8', key.pkcs8, alg, false, ['deriveBits']), await crypto.subtle.importKey('raw', r.point, alg, false, []), wrap, r.ukm, hash, shared(key.info.curve));
+  return bytesOf(crypto.subtle.exportKey('raw', await crypto.subtle.unwrapKey('raw', r.key, await secret(kek, 'AES-KW', ['unwrapKey']), 'AES-KW', { name: 'HMAC', hash: 'SHA-256' }, true, ['sign'])));
+}
+/* pairs: [{cert, key}] da provare; si apre con il primo a cui il file è destinato */
+async function decryptCms(cms, pairs) {
+  for (const r of cms.recipients) {
+    const p = pairs.find(x => matches(r.id, x.cert)); if (!p) continue;
+    let cek; try { cek = await contentKey(r, p.key); } catch (e) { throw new Error(e.message || 'La chiave non apre questo file'); }
+    const oid = readOid(cms.cipher.children[0].content), params = cms.cipher.children[1];
+    if (K.AES[oid]) return K.aesCbc(cms.content, cek, octets(params), true);
+    if (oid === '1.2.840.113549.3.7') return CERT.legacy.des3(cms.content, cek, octets(params), true);
+    if (!GCM[oid]) throw new Error('Cifrario non supportato: ' + cms.cipherName);
+    try { return await bytesOf(crypto.subtle.decrypt({ name: 'AES-GCM', iv: params.children[0].content, tagLength: cms.mac.length * 8, ...(cms.authAttrs ? { additionalData: concat(Uint8Array.of(0x31), cms.authAttrs.raw.subarray(1)) } : {}) }, await secret(cek, 'AES-GCM', ['decrypt']), concat(cms.content, cms.mac))); } catch (e) { throw new Error('Il file cifrato è alterato'); }
+  }
+  throw new Error('Sul banco non c’è la chiave di nessun destinatario');
+}
+CERT.cms = { parseCms, verifySigner, signCms, stampRequest, addStamp, encryptCms, decryptCms, matches };
+})();
+
+/* ---------- keystore Java, OpenSSH, JWK e record DNS ---------- */
+(() => {
+const { der, parse, concat, equal, readOid, readInt, hex, b64, unb64, enc, toBig, rand } = CERT, K = CERT.keys, sha1 = CERT.legacy['SHA-1'];
+const u32 = v => Uint8Array.of(v >>> 24, v >>> 16, v >>> 8, v), text = b => new TextDecoder().decode(b);
+function reader(b) { const v = new DataView(b.buffer, b.byteOffset, b.length); let p = 0; const take = n => { if (n < 0 || p + n > b.length) throw new Error('File incompleto o corrotto'); p += n; return b.subarray(p - n, p); }; return { take, u16: () => { take(2); return v.getUint16(p - 2); }, u32: () => { take(4); return v.getUint32(p - 4); }, get pos() { return p; }, get end() { return p >= b.length; } }; }
+
+/* JKS e JCEKS: i certificati si leggono senza password, le chiavi no */
+const PROTECT = { jks: '1.3.6.1.4.1.42.2.17.1.1', jceks: '1.3.6.1.4.1.42.2.19.1' };
+const wide = p => concat(...Array.from(p, c => Uint8Array.of(c.charCodeAt(0) >> 8, c.charCodeAt(0) & 255)), new Uint8Array(0));
+const seal = (p, data) => sha1(concat(wide(p), enc.encode('Mighty Aphrodite'), data));
+function jksStream(p, salt, data) { const out = data.slice(); for (let i = 0, d = salt; i < out.length; i++) { if (i % 20 === 0) d = sha1(concat(wide(p), d)); out[i] ^= d[i % 20]; } return out; }
+function jceksKey(p, salt, iter) { const s = salt.slice(), out = []; if (equal(s.slice(0, 4), s.slice(4))) s.set([s[3], s[2], s[1], s[0]].slice(0, 2)), s.set([salt[1], salt[0]], 2); for (const half of [s.slice(0, 4), s.slice(4)]) { let h = half; for (let i = 0; i < iter; i++) h = CERT.legacy.md5(concat(h, enc.encode(p))); out.push(h); } return concat(...out); }
+async function parseKeystore(bytes, password) {
+  const r = reader(bytes), out = { certs: [], keys: [], locked: false, warnings: [] }, utf = () => text(r.take(r.u16()));
+  r.take(4); const version = r.u32(), count = r.u32(), cert = () => { if (version > 1) utf(); return CERT.x509.parseCertificate(Uint8Array.from(r.take(r.u32()))); }, keys = [];
+  for (let i = 0; i < count; i++) {
+    const tag = r.u32(), alias = utf(); r.take(8);
+    if (tag === 1) { keys.push([alias, Uint8Array.from(r.take(r.u32()))]); for (let n = r.u32(); n; n--) out.certs.push(cert()); }
+    else if (tag === 2) out.certs.push(cert());
+    else { out.warnings.push(`La voce ${alias} è una chiave simmetrica: non si può leggere, e con lei quelle che seguono`); return keys.length ? { ...out, locked: !password } : out; }
+  }
+  if (!keys.length) return out;
+  if (password == null) return { ...out, locked: true };
+  if (!equal(seal(password, bytes.subarray(0, r.pos)), r.take(20))) throw new Error('Password errata');
+  for (const [alias, data] of keys) {
+    const [alg, box] = parse(data).children, oid = readOid(alg.children[0].content), c = box.content; let plain;
+    if (oid === PROTECT.jks) { plain = jksStream(password, c.slice(0, 20), c.slice(20, -20)); if (!equal(sha1(concat(wide(password), plain)), c.slice(-20))) plain = null; }
+    else if (oid === PROTECT.jceks) { const [salt, iter] = alg.children[1].children, k = jceksKey(password, salt.content, Number(readInt(iter.content))); try { plain = CERT.legacy.des3(c, k.slice(0, 24), k.slice(24), true); } catch (e) { plain = null; } }
+    if (plain) out.keys.push(await K.fromPkcs8(plain)); else out.warnings.push(`La chiave ${alias} ha una password diversa da quella del keystore: portala alla stessa con keytool -keypasswd`);
+  }
+  return out;
+}
+/* con `key` un keystore con la catena, senza un truststore: ogni certificato è fidato */
+async function buildKeystore({ certs, key, password, alias }) {
+  if (!password || password.length < 6) throw new Error('Java vuole una password di almeno 6 caratteri');
+  const utf = s => { const b = enc.encode(s); return concat(Uint8Array.of(b.length >> 8, b.length & 255), b); }, now = concat(...(t => [u32(Math.floor(t / 2 ** 32)), u32(t >>> 0)])(Date.now())), cert = c => concat(utf('X.509'), u32(c.der.length), c.der), out = [], used = new Set();
+  const name = s => { let base = s.toLowerCase(), n = 2; while (used.has(base)) base = `${s.toLowerCase()}-${n++}`; used.add(base); return utf(base); };
+  if (key) {
+    const salt = rand(20), box = der.seq(der.seq(der.oid(PROTECT.jks), der.nul()), der.octet(concat(salt, jksStream(password, salt, key.pkcs8), sha1(concat(wide(password), key.pkcs8)))));
+    out.push(concat(u32(1), name(alias || certs[0].name), now, u32(box.length), box, u32(certs.length), ...certs.map(cert)));
+  } else for (const c of certs) out.push(concat(u32(2), name(c.name), now, cert(c)));
+  const data = concat(u32(0xfeedfeed), u32(2), u32(out.length), ...out);
+  return concat(data, seal(password, data));
+}
+
+/* OpenSSH */
+const SSH_CURVE = { nistp256: '1.2.840.10045.3.1.7', nistp384: '1.3.132.0.34', nistp521: '1.3.132.0.35' }, MAGIC = enc.encode('openssh-key-v1\0');
+const str = b => { if (typeof b === 'string') b = enc.encode(b); return concat(u32(b.length), b); }, positive = b => { let i = 0; while (i < b.length - 1 && !b[i]) i++; b = b.subarray(i); return str(b[0] & 0x80 ? concat(Uint8Array.of(0), b) : b); };
+function sshPublic(info) {
+  if (info.alg.startsWith('RSA')) return ['ssh-rsa', concat(str('ssh-rsa'), positive(parse(der.int(info.e)).content), positive(info.n))];
+  if (info.alg === 'Ed25519') return ['ssh-ed25519', concat(str('ssh-ed25519'), str(info.keyBytes))];
+  const c = Object.keys(SSH_CURVE).find(k => SSH_CURVE[k] === info.curveOid); if (!c) throw new Error('OpenSSH non usa chiavi ' + K.keyLabel(info));
+  return ['ecdsa-sha2-' + c, concat(str('ecdsa-sha2-' + c), str(c), str(info.point))];
+}
+const sshLine = (key, comment = '') => { const [type, blob] = sshPublic(key.info); return `${type} ${b64(blob)}${comment ? ' ' + comment.replace(/\s+/g, '-') : ''}\n`; };
+function parseSshPublic(line) {
+  const r = reader(unb64(line.trim().split(/\s+/)[1])), part = () => r.take(r.u32()), type = text(part());
+  if (type === 'ssh-rsa') { const e = part(), n = part(); return K.fromSpki(K.rsaSpki(der.int(n), der.int(e))); }
+  if (type === 'ssh-ed25519') return K.fromSpki(K.edSpki(part()));
+  const c = SSH_CURVE[text(part())]; if (!c || !type.startsWith('ecdsa-sha2-')) throw new Error('Tipo di chiave OpenSSH non supportato: ' + type);
+  return K.fromSpki(K.ecSpki(c, part()));
+}
+async function sshCipher(data, password, salt, rounds, size) {
+  const k = await CERT.legacy.bcryptPbkdf(d => K.digest('SHA-512', d), enc.encode(password), salt, rounds, size + 16);
+  return new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-CTR', counter: k.slice(size), length: 128 }, await crypto.subtle.importKey('raw', k.slice(0, size), 'AES-CTR', false, ['encrypt']), data));
+}
+async function parseSshPrivate(bytes, password) {
+  const r = reader(bytes); if (!equal(r.take(15), MAGIC)) throw new Error('non è una chiave OpenSSH');
+  const part = (x = r) => x.take(x.u32()), cipher = text(part()), kdf = text(part()), options = part(); if (r.u32() !== 1) throw new Error('contiene più chiavi');
+  part(); let box = Uint8Array.from(part());
+  if (cipher !== 'none') {
+    const size = { 'aes128-ctr': 16, 'aes192-ctr': 24, 'aes256-ctr': 32 }[cipher]; if (!size || kdf !== 'bcrypt') throw new Error('cifratura ' + cipher + ' non supportata');
+    if (!password) return null;
+    const o = reader(options), salt = part(o); box = await sshCipher(box, password, salt, o.u32(), size);
+  }
+  const p = reader(box); if (p.u32() !== p.u32()) throw new Error('Password errata');
+  const type = text(part(p));
+  if (type === 'ssh-rsa') { const [n, e, d, iq, a, b] = Array.from({ length: 6 }, () => Uint8Array.from(part(p))), D = toBig(d); return K.fromPkcs1Private(der.seq(der.int(0), ...[n, e, d, a, b].map(x => der.int(x)), der.int(D % (toBig(a) - 1n)), der.int(D % (toBig(b) - 1n)), der.int(iq))); }
+  if (type === 'ssh-ed25519') { part(p); return K.fromPkcs8(der.seq(der.int(0), der.seq(der.oid('1.3.101.112')), der.octet(der.octet(part(p).slice(0, 32))))); }
+  const curve = SSH_CURVE[text(part(p))]; if (!curve) throw new Error('tipo di chiave non supportato: ' + type);
+  const point = part(p), d = part(p), size = (point.length - 1) / 2, fixed = new Uint8Array(size), short = d.length > size ? d.subarray(d.length - size) : d; fixed.set(short, size - short.length);
+  return K.fromPkcs8(der.seq(der.int(0), der.seq(der.oid('1.2.840.10045.2.1'), der.oid(curve)), der.octet(der.seq(der.int(1), der.octet(fixed), der.explicit(1, der.bits(point))))));
+}
+async function sshPrivate(key, password, comment = '') {
+  const [type, blob] = sshPublic(key.info), inner = parse(parse(key.pkcs8).children[2].content), check = rand(4); let body;
+  if (type === 'ssh-rsa') { const [, n, e, d, p, q, , , iq] = inner.children.map(c => c.content); body = concat(...[n, e, d, iq, p, q].map(positive)); }
+  else if (type === 'ssh-ed25519') body = concat(str(key.info.keyBytes), str(concat(inner.content, key.info.keyBytes)));
+  else body = concat(str(type.slice(11)), str(key.info.point), positive(inner.children[1].content));
+  let box = concat(check, check, str(type), body, str(comment)); const pad = []; while ((box.length + pad.length) % 16) pad.push(pad.length + 1); box = concat(box, Uint8Array.from(pad));
+  const salt = rand(16), rounds = 24; if (password) box = await sshCipher(box, password, salt, rounds, 32);
+  return CERT.io.toPem('OPENSSH PRIVATE KEY', concat(MAGIC, str(password ? 'aes256-ctr' : 'none'), str(password ? 'bcrypt' : 'none'), str(password ? concat(str(salt), u32(rounds)) : ''), u32(1), str(blob), str(box)), 70);
+}
+
+/* JWK */
+const algFor = info => info.alg === 'EC' ? { name: 'ECDSA', namedCurve: info.curve } : info.alg === 'Ed25519' ? { name: 'Ed25519' } : { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };
+const url = b => b64(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const thumbprint = async j => url(await K.digest('SHA-256', enc.encode(JSON.stringify(j.kty === 'RSA' ? { e: j.e, kty: j.kty, n: j.n } : j.kty === 'EC' ? { crv: j.crv, kty: j.kty, x: j.x, y: j.y } : { crv: j.crv, kty: j.kty, x: j.x }))));
+async function toJwk(key, secretToo) {
+  if (key.info.alg === 'EC' && !K.CURVES[key.info.curveOid]) throw new Error('Il browser non sa scrivere in JWK una chiave ' + K.keyLabel(key.info));
+  const form = secretToo ? 'pkcs8' : 'spki', k = await crypto.subtle.importKey(form, key[form], algFor(key.info), true, [secretToo ? 'sign' : 'verify']), { ext, key_ops, alg, ...jwk } = await crypto.subtle.exportKey('jwk', k);
+  return { ...jwk, kid: await thumbprint(jwk) };
+}
+async function fromJwk(json) {
+  const list = Array.isArray(json.keys) ? json.keys : [json], out = [];
+  for (const j of list) {
+    for (const c of j.x5c || []) out.push({ type: 'cert', obj: CERT.x509.parseCertificate(unb64(c)) });
+    const alg = j.kty === 'RSA' ? algFor({ alg: 'RSA' }) : j.kty === 'EC' ? algFor({ alg: 'EC', curve: j.crv }) : j.crv === 'Ed25519' ? algFor({ alg: 'Ed25519' }) : null;
+    if (!alg) throw new Error('JWK di tipo ' + (j.kty || 'sconosciuto') + (j.crv ? ' ' + j.crv : '') + ' non supportato');
+    const { key_ops, use, alg: _, ...clean } = j, k = await crypto.subtle.importKey('jwk', clean, alg, true, [j.d ? 'sign' : 'verify']);
+    if (j.d) out.push({ type: 'key', obj: await K.fromPkcs8(new Uint8Array(await crypto.subtle.exportKey('pkcs8', k))) });
+    else if (!(j.x5c || []).length) out.push({ type: 'pubkey', obj: K.fromSpki(new Uint8Array(await crypto.subtle.exportKey('spki', k))) });
+  }
+  return out;
+}
+
+/* record DNS: TLSA (DANE) per un certificato, DKIM per una chiave */
+async function tlsa(cert) {
+  const h = hex(await K.digest('SHA-256', cert.spki)).toLowerCase(), use = cert.isCA ? 2 : 3, names = cert.isCA ? ['www.example.it'] : cert.san.filter(s => s.type === 'DNS').map(s => s.value);
+  return names.map(n => `${n.startsWith('*.') ? '*._tcp' + n.slice(1) : '_443._tcp.' + n}. IN TLSA ${use} 1 1 ${h}`).join('\n') + '\n';
+}
+function dkim(key, selector = 'chiave1', domain = 'example.it') {
+  const ed = key.info.alg === 'Ed25519'; if (!ed && !key.info.alg.startsWith('RSA')) throw new Error('DKIM usa solo chiavi RSA ed Ed25519');
+  return `${selector}._domainkey.${domain}. IN TXT ( ${`v=DKIM1; k=${ed ? 'ed25519' : 'rsa'}; p=${b64(ed ? key.info.keyBytes : key.spki)}`.match(/.{1,250}/g).map(s => `"${s}"`).join('\n  ')} )\n`;
+}
+CERT.other = { parseKeystore, buildKeystore, sshLine, parseSshPublic, parseSshPrivate, sshPrivate, toJwk, fromJwk, thumbprint, url, tlsa, dkim };
+})();
+
 (() => {
 const { parse, b64, unb64, enc, concat, hex } = CERT;
-const toPem = (label, d) => '-----BEGIN ' + label + '-----\n' + b64(d).match(/.{1,64}/g).join('\n') + '\n-----END ' + label + '-----\n';
+const toPem = (label, d, width = 64) => '-----BEGIN ' + label + '-----\n' + b64(d).match(new RegExp(`.{1,${width}}`, 'g')).join('\n') + '\n-----END ' + label + '-----\n';
 
 /* divide un testo in blocchi PEM; i blocchi rotti restano segnalati */
 function pemBlocks(text) {
@@ -1046,7 +1488,9 @@ async function sniffDer(d) {
   if ((o = tryParse(() => X.parseCertificate(d)))) return { type: 'cert', obj: o };
   if ((o = tryParse(() => X.parseCsr(d)))) return { type: 'csr', obj: o };
   if ((o = tryParse(() => X.parseCrl(d)))) return { type: 'crl', obj: o };
-  if ((o = tryParse(() => CERT.pkcs.parsePkcs7(d)))) return { type: 'pkcs7', obj: o };
+  const cms = n.children[0].tag === 6 ? CERT.readOid(n.children[0].content) : n.children[0].tag === 16 && n.children[1] && n.children[1].children && n.children[1].children[0] && n.children[1].children[0].tag === 6 && CERT.readOid(n.children[1].children[0].content) === '1.2.840.113549.1.7.2' ? 'tsr' : '';
+  if (cms === '1.2.840.113549.1.7.2' && (o = tryParse(() => CERT.pkcs.parsePkcs7(d))) && !o.signers) return { type: 'pkcs7', obj: o };
+  if (cms === 'tsr' || cms.startsWith('1.2.840.113549.1.7.') || cms === '1.2.840.113549.1.9.16.1.23') return { type: 'cms', obj: CERT.cms.parseCms(d) };
   if (CERT.pkcs.isPkcs12(d)) return { type: 'pkcs12', obj: null };
   if ((o = tryParse(() => X.parseOcsp(d)))) return { type: 'ocsp', obj: o };
   const c = n.children;
@@ -1077,12 +1521,14 @@ async function fromBlock(b, password) {
     case 'PUBLIC KEY': return [{ type: 'pubkey', obj: K.fromSpki(b.der) }];
     case 'RSA PUBLIC KEY': return [{ type: 'pubkey', obj: K.fromPkcs1Public(b.der) }];
     case 'EC PARAMETERS': return [];
-    case 'OPENSSH PRIVATE KEY': throw new Error('formato di OpenSSH, convertilo con ssh-keygen -p -m PEM -f chiave');
+    case 'OPENSSH PRIVATE KEY': { const obj = await CERT.other.parseSshPrivate(b.der, password); return [obj ? { type: 'key', obj } : { type: 'enckey', needsPassword: true }]; }
     default: return containers(await sniffDer(b.der), b.der, password);
   }
 }
 async function containers(r, d, password) {
-  if (!r) throw new Error('è una struttura ASN.1, ma non un certificato, una chiave, una CSR, una CRL o una risposta OCSP');
+  if (!r) throw new Error('è una struttura ASN.1, ma non un certificato, una chiave, una CSR, una CRL, una risposta OCSP o un file firmato o cifrato');
+  /* con una firma arrivano anche i certificati che contiene: servono a verificarla */
+  if (r.type === 'cms' && r.obj.form === 'signed') return [r, ...r.obj.certs.map(obj => ({ type: 'cert', obj })), ...r.obj.crls.map(obj => ({ type: 'crl', obj }))];
   if (r.type === 'pkcs7') return [...r.obj.certs.map(c => ({ type: 'cert', obj: c })), ...r.obj.crls.map(c => ({ type: 'crl', obj: c }))];
   if (r.type === 'pkcs12') {
     let p;
@@ -1097,8 +1543,9 @@ async function load(input, password) {
   const res = { items: [], errors: [], needsPassword: false };
   const bytes = typeof input === 'string' ? enc.encode(input) : input;
   if (!bytes.length) { res.errors.push('Il file è vuoto'); return res; }
-  /* PowerShell salva il testo rediretto in UTF-16 */
-  const text = typeof input === 'string' ? input : new TextDecoder(bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le' : 'utf-8').decode(bytes);
+  /* un file binario non si cerca come testo: un documento firmato può contenere del PEM.
+     PowerShell salva il testo rediretto in UTF-16 */
+  const text = typeof input === 'string' ? input : bytes[0] === 0x30 && tryParse(() => parse(bytes)) ? '' : new TextDecoder(bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le' : 'utf-8').decode(bytes);
   if (text.includes('-----BEGIN ')) {
     const { blocks, orphan } = pemBlocks(text);
     if (orphan) res.errors.push(orphan === 1 ? 'Un blocco PEM non ha la sua riga END: il testo è incompleto' : orphan + ' blocchi PEM non hanno la riga END: il testo è incompleto');
@@ -1109,17 +1556,27 @@ async function load(input, password) {
     return res;
   }
   let d = bytes;
-  if (hex(d.subarray(0, 4)) === 'FEEDFEED') { res.errors.push('È un keystore Java (JKS): convertilo in PKCS#12 con keytool -importkeystore -deststoretype pkcs12'); return res; }
+  if (/^(FEEDFEED|CECECECE)$/.test(hex(d.subarray(0, 4)))) {
+    try {
+      const k = await CERT.other.parseKeystore(d, password);
+      res.items.push(...k.certs.map(obj => ({ type: 'cert', obj })), ...k.keys.map(obj => ({ type: 'key', obj })), ...(k.locked ? [{ type: 'keystore', needsPassword: true }] : [])); res.errors.push(...k.warnings); res.needsPassword = k.locked;
+    } catch (e) { res.errors.push(e.message); }
+    return res;
+  }
+  const ssh = text.split('\n').filter(l => /^\s*(ssh-(rsa|ed25519)|ecdsa-sha2-\w+) [A-Za-z0-9+/=]+/.test(l));
+  for (const line of ssh) { try { res.items.push({ type: 'pubkey', obj: CERT.other.parseSshPublic(line) }); } catch (e) { res.errors.push(e.message); } }
+  if (ssh.length) return res;
+  if (/^\s*\{/.test(text) && /"kty"/.test(text)) { try { res.items.push(...await CERT.other.fromJwk(JSON.parse(text))); } catch (e) { res.errors.push('JWK: ' + e.message); } return res; }
   if (d[0] !== 0x30) {
     const t = text.trim();
     if (/^[A-Za-z0-9+/=\s]+$/.test(t) && t.length > 40) { try { d = unb64(t); } catch (e) { /* non base64 */ } }
-    if (d[0] !== 0x30) { res.errors.push('Non è un certificato, una chiave, una CSR, una CRL o una risposta OCSP in formato PEM, DER o Base64'); return res; }
+    if (d[0] !== 0x30) { res.errors.push('Non è un certificato, una chiave, una richiesta, una CRL, una risposta OCSP o un file firmato, in un formato conosciuto'); return res; }
   }
   try { for (const it of await containers(await sniffDer(d), d, password)) { if (it.warning) { res.errors.push(it.warning); continue; } res.items.push(it); if (it.needsPassword) res.needsPassword = true; } }
   catch (e) { res.errors.push(e.message); }
   return res;
 }
-const pemOf = o => o.kind === 'cert' ? toPem('CERTIFICATE', o.der) : o.kind === 'csr' ? toPem('CERTIFICATE REQUEST', o.der) : o.kind === 'crl' ? toPem('X509 CRL', o.der) : '';
+const pemOf = o => o.kind === 'cms' ? toPem(o.form === 'signed' ? 'PKCS7' : 'CMS', o.der) : o.kind === 'cert' ? toPem('CERTIFICATE', o.der) : o.kind === 'csr' ? toPem('CERTIFICATE REQUEST', o.der) : o.kind === 'crl' ? toPem('X509 CRL', o.der) : '';
 CERT.io = { toPem, load, pemOf };
 })();
 
@@ -1224,6 +1681,7 @@ function inspect(c, root = false) {
   }
   const k = c.key, weak = (k.alg.startsWith('RSA') && k.bits < 2048) || (k.alg === 'EC' && k.bits < 224) || /^dsa/i.test(k.alg);
   add('Chiavi e algoritmi', weak ? 'FAIL' : 'PASS', (weak ? 'Chiave debole: ' : 'Chiave ') + CERT.keys.keyLabel(k), '', weak ? 'Usare RSA da 2048 bit o ECDSA P-256' : '');
+  if (k.n) for (const flaw of CERT.keys.rsaFlaws(k)) add('Chiavi e algoritmi', /^Esponente/.test(flaw) ? 'WARN' : 'FAIL', flaw, '', 'Creare una chiave nuova e riemettere il certificato');
   if (/md2|md5|sha1/i.test(c.sigAlg) && !root) add('Chiavi e algoritmi', 'FAIL', 'Firma con un algoritmo superato: ' + c.sigAlg, 'I browser non lo accettano', 'Riemettere con SHA-256');
   if (c.serialNegative || c.serialBytes.length > 20 || c.serialBytes.every(b => !b)) add('Conformità', 'WARN', 'Numero di serie fuori norma', 'Deve essere positivo e lungo al massimo 20 byte');
   if (!equal(c.sigAlgDer, c.innerSigAlgDer)) add('Conformità', 'FAIL', 'I due campi con l’algoritmo di firma non coincidono', '', 'Riemettere il certificato');
@@ -1231,7 +1689,10 @@ function inspect(c, root = false) {
   const server = !c.eku || c.eku.includes(CERT.x509.EKU.serverAuth), days = Math.round((c.notAfter - c.notBefore) / DAY);
   if (!c.san.length && server) add('Nomi', 'WARN', 'Nessun nome alternativo (SAN)', 'I browser ignorano il Common Name: per un sito il certificato non è valido', 'Riemettere il certificato con i SAN');
   if (c.keyUsage && c.keyUsage.includes('keyCertSign')) add('Usi', 'FAIL', 'keyCertSign su un certificato che non è una CA', '', 'Togliere keyCertSign');
-  if (server && c.san.length && days > 825) add('Conformità', 'WARN', 'Dura ' + days + ' giorni', 'I dispositivi Apple non accettano server con un certificato di oltre 825 giorni, nemmeno in una rete interna', 'Riemettere con una durata minore');
+  /* il calendario del CA/Browser Forum (SC-081v3) vale per le CA pubbliche, riconoscibili dal criterio dichiarato */
+  const publicCa = ((c.ext('2.5.29.32') || {}).policies || []).some(p => p.oid.startsWith('2.23.140.1.')), limit = c.notBefore < Date.UTC(2026, 2, 15) ? 398 : c.notBefore < Date.UTC(2027, 2, 15) ? 200 : c.notBefore < Date.UTC(2029, 2, 15) ? 100 : 47;
+  if (server && publicCa && (c.notAfter - c.notBefore) / DAY > limit) add('Conformità', 'WARN', 'Dura ' + days + ' giorni', 'Alla data di emissione una CA pubblica poteva arrivare a ' + limit, 'Riemettere con una durata minore');
+  else if (server && c.san.length && days > 825) add('Conformità', 'WARN', 'Dura ' + days + ' giorni', 'I dispositivi Apple non accettano server con un certificato di oltre 825 giorni, nemmeno in una rete interna', 'Riemettere con una durata minore');
   return out;
 }
 
@@ -1342,6 +1803,12 @@ const TEMPLATES = [
   { id: 'vpn', name: 'Gateway VPN (IPsec)', keyUsage: TLS, eku: ['serverAuth', 'ipsecIKE', 'ikeIntermediate'], days: 397, keyType: 'RSA-2048' },
   { id: 'mail', name: 'Posta elettronica (S/MIME)', keyUsage: ['digitalSignature', 'nonRepudiation', 'keyEncipherment'], eku: ['emailProtection'], days: 365, keyType: 'RSA-2048' },
   { id: 'code', name: 'Firma del codice', keyUsage: SIGN, eku: ['codeSigning'], days: 365, keyType: 'RSA-3072' },
+  { id: 'doc', name: 'Firma di documenti', keyUsage: ['digitalSignature', 'nonRepudiation'], eku: ['documentSigning', 'msDocumentSigning'], days: 730, keyType: 'RSA-3072' },
+  { id: 'rdp', name: 'Desktop remoto di Windows', keyUsage: TLS, eku: ['serverAuth', 'remoteDesktop'], days: 397, keyType: 'RSA-2048' },
+  { id: 'dc', name: 'Controller di dominio Windows', keyUsage: TLS, eku: ['serverAuth', 'clientAuth', 'smartcardLogon', 'kdcAuth'], days: 397, keyType: 'RSA-2048' },
+  { id: 'smart', name: 'Accesso a Windows con smart card', keyUsage: TLS, eku: ['clientAuth', 'smartcardLogon'], days: 365, keyType: 'RSA-2048' },
+  { id: 'tsa', name: 'Marche temporali (TSA)', keyUsage: SIGN, eku: ['timeStamping'], days: 1825, keyType: 'RSA-3072' },
+  { id: 'ocsp', name: 'Risponditore OCSP', keyUsage: SIGN, eku: ['OCSPSigning'], days: 90, keyType: 'RSA-2048' },
   { id: 'root', name: 'CA radice', ca: true, keyUsage: CA, eku: [], days: 7300, keyType: 'RSA-4096' },
   { id: 'inter', name: 'CA intermedia', ca: true, pathLen: 0, keyUsage: CA, eku: [], days: 3650, keyType: 'RSA-3072' },
 ];
@@ -1407,20 +1874,21 @@ async function renew({ cert, before, profile, spki, issuer, key, notes = [] }) {
   for (const [oid, keys] of Object.entries(FIELDS)) if (!done.has(oid) && !same(keys)) { const x = make[oid](); if (x) list.push(x); }
   if (!done.has('2.5.29.14')) list.push(E.ski(ski));
   if (!done.has('2.5.29.35') && issuer) list.push(aki);
+  list.push(...profile.extraExtensions || []);
   return X.buildCertificate({ subject, issuer: issuer ? issuer.cert.subject.der : subject, spki, serial: X.serialFrom(p.serial), notBefore: p.notBefore, notAfter: p.notAfter, extensions: list, signerKey: signer, sigAlg: p.sigAlg || CERT.keys.defaultSig(signer.info) });
 }
 
-/* radice, intermedia facoltativa e un certificato per riga: "nome, altro nome, 10.0.0.1" */
-async function createPki({ root, inter, hosts, org, country, keyType, days }) {
+/* radice, intermedia facoltativa e un certificato per riga: "nome, altro nome, 10.0.0.1". Con `issuer` ({cert, key}) firma una CA che c'è già */
+async function createPki({ root, inter, hosts, org, country, keyType, days, issuer = null, template = 'mtls' }) {
   const T = id => TEMPLATES.find(t => t.id === id), dn = name => [['C', country], ['O', org], ['CN', name]].filter(x => x[1]);
   const make = async (template, name, issuer, extra = {}) => { const key = await CERT.keys.generate(keyType); return { cert: await create({ ...T(template), subject: dn(name), ...extra }, key.spki, issuer, key), key }; };
-  const top = await make('root', root, null, { pathLen: null }), middle = inter ? await make('inter', inter, top) : null, leaves = [];
+  const top = issuer || await make('root', root, null, { pathLen: null }), middle = inter && !issuer ? await make('inter', inter, top) : null, leaves = [];
   for (const line of hosts) {
     const san = X.parseSanText(line);
     for (const g of san) { const wrong = X.validateSan(g); if (wrong) throw new Error(g.value + ': ' + wrong); }
-    leaves.push(await make('mtls', san[0].value.slice(0, 64), middle || top, { san, days }));
+    leaves.push(await make(template, san[0].value.slice(0, 64), middle || top, { san, days }));
   }
-  return { root: top, inter: middle, leaves };
+  return { root: issuer ? null : top, inter: middle, leaves };
 }
 CERT.pki = { TEMPLATES, create, request, renew, createPki, profileOf };
 })();
@@ -1493,6 +1961,29 @@ function pdf(title, parts) {
   out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + at.map(n => String(n).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
   return Uint8Array.from(out, c => c.charCodeAt(0));
 }
+/* promemoria per il calendario: un evento il giorno della scadenza, con avvisi 30 e 7 giorni prima */
+function ics(certs) {
+  const day = d => d.toISOString().slice(0, 10).replace(/-/g, ''), safe = s => String(s).replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n'), stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
+  /* righe di 75 byte al massimo, le altre proseguono dopo uno spazio */
+  const fold = line => { const out = []; let now = '', size = 0; for (const c of line) { const n = enc.encode(c).length; if (size + n > 74) { out.push(now); now = ' '; size = 1; } now += c; size += n; } return [...out, now].join('\r\n'); };
+  const alarm = n => ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Certificato in scadenza', `TRIGGER:-P${n}D`, 'END:VALARM'];
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tool-inator//Cert-inator//IT', ...certs.flatMap(c => ['BEGIN:VEVENT', `UID:${c.serial.replace(/:/g, '')}-${day(c.notAfter)}@cert-inator`, 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + day(c.notAfter), 'SUMMARY:' + safe('Scade il certificato ' + c.name), 'DESCRIPTION:' + safe(`Scade il ${fmt(c.notAfter)}\nVale per ${c.san.map(s => s.value).join(', ') || c.name}\nEmesso da ${c.issuer.str}\nNumero di serie ${c.serial}`), ...alarm(30), ...alarm(7), 'END:VEVENT']), 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
+}
+/* i file con cui creare la stessa richiesta altrove, senza spostare la chiave: `p` è il profilo dato da pki.profileOf */
+const keyArgs = k => k.alg === 'EC' ? `ec -pkeyopt ec_paramgen_curve:${k.curve}` : k.alg === 'Ed25519' ? 'ed25519' : `rsa:${k.bits}`;
+function opensslConf(p, key) {
+  const kinds = { DNS: 'DNS', IP: 'IP', email: 'email', URI: 'URI', registeredID: 'RID' }, names = X.parseSanText(p.san.join('\n')).filter(g => kinds[g.type]), count = {};
+  const oneLine = s => String(s).replace(/[\r\n]+/g, ' ').replace(/[\\$#"]/g, '\\$&');
+  return [`# openssl req -new -newkey ${keyArgs(key)} -nodes -keyout chiave.key -out richiesta.csr -config questo-file.cnf`, '[req]', 'prompt = no', 'utf8 = yes', 'string_mask = utf8only', 'distinguished_name = dn', 'req_extensions = ext', '', '[dn]', ...p.subject.map(([k, v], i) => `${i}.${/^\d/.test(k) ? k : k === 'emailAddress' ? k : Object.keys(CERT.DN_SHORT).find(o => CERT.DN_SHORT[o] === k) || k} = ${oneLine(v)}`), '', '[ext]',
+    ...(p.keyUsage.length ? ['keyUsage = critical, ' + p.keyUsage.join(', ')] : []), ...(p.eku.length ? ['extendedKeyUsage = ' + p.eku.map(e => X.EKU[e] || e).join(', ')] : []), ...(p.mustStaple ? ['tlsfeature = status_request'] : []), ...(names.length ? ['subjectAltName = @nomi', '', '[nomi]', ...names.map(g => `${kinds[g.type]}.${count[g.type] = (count[g.type] || 0) + 1} = ${oneLine(g.value)}`)] : []), ''].join('\n');
+}
+function certreqInf(p, key) {
+  const kinds = { DNS: 'dns', IP: 'ipaddress', email: 'email', URI: 'url' }, quote = s => String(s).replace(/[\r\n]+/g, ' ').replace(/"/g, '""'), names = X.parseSanText(p.san.join('\n')).filter(g => kinds[g.type]), dn = p.subject.map(([k, v]) => `${k === 'emailAddress' ? 'E' : k}=${/[,+=;<>#"]/.test(v) ? '""' + quote(v) + '""' : v}`).reverse().join(', ');
+  const usage = p.keyUsage.reduce((n, u) => n | (u === 'decipherOnly' ? 0x8000 : 128 >> X.KU.indexOf(u)), 0);
+  return ['; Nel server Windows, da amministratore: certreq -new questo-file.inf richiesta.csr', '; Quando arriva il certificato: certreq -accept certificato.crt', '[Version]', 'Signature="$Windows NT$"', '', '[NewRequest]', `Subject = "${dn}"`, 'MachineKeySet = TRUE', 'Exportable = TRUE', 'RequestType = PKCS10', 'HashAlgorithm = SHA256',
+    ...(key.alg === 'EC' ? ['ProviderName = "Microsoft Software Key Storage Provider"', 'KeyAlgorithm = ECDSA_' + key.curve.replace('-', '')] : ['ProviderName = "Microsoft Software Key Storage Provider"', 'KeyAlgorithm = RSA', 'KeyLength = ' + (key.bits || 2048)]), ...(usage ? [`KeyUsage = 0x${usage.toString(16)}`] : []),
+    ...(p.eku.length ? ['', '[EnhancedKeyUsageExtension]', ...p.eku.map(e => 'OID=' + (X.EKU[e] || e))] : []), ...(names.length ? ['', '[Extensions]', '2.5.29.17 = "{text}"', ...names.map((g, i) => `_continue_ = "${kinds[g.type]}=${g.value}${i < names.length - 1 ? '&' : ''}"`)] : []), ''].join('\r\n');
+}
 /* ZIP senza compressione: [{name, data}] */
 const CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
 function zip(files) {
@@ -1506,6 +1997,6 @@ function zip(files) {
   const cd = concat(...central);
   return concat(...locals, cd, le(0x06054b50, 4), le(0, 4), le(files.length, 2), le(files.length, 2), le(cd.length, 4), le(off, 4), le(0, 2));
 }
-CERT.report = { daysLeft, text, data, sections, csv, pdf, zip, STATUS };
+CERT.report = { daysLeft, text, data, sections, csv, pdf, zip, ics, opensslConf, certreqInf, STATUS };
 })();
 })();

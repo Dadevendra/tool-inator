@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Legge, verifica, crea e converte certificati e chiavi.">
+<meta name="description" content="Legge, verifica, crea e converte certificati e chiavi; firma e cifra file.">
 <title>Cert-inator</title>
 <script src="./assets/theme.js"></script>
 <link rel="stylesheet" href="./assets/surface.css">
@@ -15,6 +15,9 @@
 :root{--enamel:#7b2340}
 #incolla{font-family:var(--mono);font-size:14px;min-height:104px}
 .sopra{outline:2px dashed var(--accent);outline-offset:-10px}
+.potenzia{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:16px;font-size:15px}
+.potenzia .key{flex:none;text-decoration:none}
+.potenzia span{flex:1 1 260px;max-width:58ch}
 .chiuso{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding-top:20px;border-top:1px solid var(--line)}
 .chiuso .row input{flex:1 1 200px;width:auto}
 /* i fogli sul banco: quello premuto è quello su cui si lavora */
@@ -89,8 +92,8 @@ thead th{border:0;color:var(--soft)}
 </style>
 <template id="scheda">
   <p>Metti sul banco un certificato, una chiave o una richiesta: la pressa li legge, controlla che i sigilli siano autentici e ne imprime di nuovi.</p>
-  <ul><li>Legge PEM, DER, PFX, P7B, CSR, CRL e risposte OCSP</li><li>Crea certificati, richieste e una CA per la rete interna</li><li>Converte fra i formati di Windows, Linux, Java e apparati di rete</li></ul>
-  <p class="use">Quando serve: un sito con il certificato non valido, un rinnovo in scadenza, un PFX da caricare su un firewall.</p>
+  <ul><li>Legge PEM, DER, PFX, P7B, JKS, OpenSSH, CSR, CRL e file firmati P7M</li><li>Crea certificati, richieste e una CA per la rete interna</li><li>Converte fra i formati di Windows, Linux, Java e apparati di rete</li><li>Firma e cifra file, e apre quelli ricevuti</li></ul>
+  <p class="use">Quando serve: un sito con il certificato non valido, un rinnovo in scadenza, un PFX da caricare su un firewall, un contratto in .p7m da aprire.</p>
 </template>
 </head>
 <body>
@@ -99,19 +102,20 @@ thead th{border:0;color:var(--soft)}
 <a class="lab-home" data-lab-home href="./index.html#tools">← Tool-inator</a>
 <header class="head">
   <div class="mark"><img src="./assets/inator/Cert.webp" alt="" width="560" height="500"></div>
-  <div><h1>Cert-inator</h1><p class="lead">Legge, verifica, crea e converte certificati digitali, chiavi e richieste. Chiavi e password non lasciano questa pagina.</p></div>
+  <div><h1>Cert-inator</h1><p class="lead">Legge, verifica, crea e converte certificati digitali, chiavi e richieste, firma e cifra file. Chiavi e password non lasciano questa pagina.</p>
+    <p class="potenzia" id="potenzia"><a class="key" href="https://github.com/Dadevendra/ultracert-inator" target="_blank" rel="noopener noreferrer">Potenzia a Ultracert-inator</a> <span>Il programma per Windows che legge i certificati dai server, controlla le revoche da solo e usa l’archivio di Windows.</span></p></div>
 </header>
 
 <section class="panel" id="banco">
   <h2>Banco</h2>
-  <div class="field"><label for="incolla">Incolla un certificato, una chiave o una richiesta, oppure trascina qui i file</label><textarea id="incolla" rows="3" spellcheck="false" autocomplete="off" placeholder="-----BEGIN CERTIFICATE-----"></textarea></div>
-  <div class="row"><label class="file-button go">Apri file<input type="file" id="file" multiple></label><button id="esempio">Prova con un esempio</button><button id="elenco" hidden>Elenco per Excel</button><button id="svuota" hidden>Svuota il banco</button></div>
+  <div class="field"><label for="incolla">Incolla un certificato, una chiave o una richiesta, oppure trascina qui i file, anche firmati</label><textarea id="incolla" rows="3" spellcheck="false" autocomplete="off" placeholder="-----BEGIN CERTIFICATE-----"></textarea></div>
+  <div class="row"><label class="file-button go">Apri file<input type="file" id="file" multiple></label><button id="esempio">Prova con un esempio</button><button id="elenco" hidden>Elenco per Excel</button><button id="promemoria" hidden>Promemoria scadenze</button><button id="svuota" hidden>Svuota il banco</button></div>
   <p class="error" id="errore" role="alert"></p>
   <form class="chiuso" id="chiuso" hidden><label for="password" id="chiusoNome"></label><div class="row"><input type="password" id="password" autocomplete="off"><button class="go">Apri</button><button type="button" id="rinuncia">Lascia stare</button></div><p class="error" id="chiusoErrore" role="alert"></p></form>
   <ul class="fogli" id="fogli" aria-label="Sul banco" hidden></ul>
 </section>
 
-<nav class="seg tabs" id="tabs" aria-label="Funzioni"><a href="#leggi">Leggi</a><a href="#verifica">Verifica</a><a href="#crea">Crea</a><a href="#converti">Converti</a><a href="#confronta">Confronta</a><a href="#revoca">Revoca</a></nav>
+<nav class="seg tabs" id="tabs" aria-label="Funzioni"><a href="#leggi">Leggi</a><a href="#verifica">Verifica</a><a href="#crea">Crea</a><a href="#converti">Converti</a><a href="#firma">Firma</a><a href="#confronta">Confronta</a><a href="#revoca">Revoca</a></nav>
 <p class="vuoto" id="vuoto" hidden></p>
 
 <section id="v-leggi" hidden></section>
@@ -143,8 +147,10 @@ thead th{border:0;color:var(--soft)}
       <div class="field" data-per="cert"><label for="cFirma">Firmato da</label><select id="cFirma"></select></div>
       <div class="field" data-per="cert csr"><label for="cCN">Nome (Common Name)</label><input id="cCN" autocomplete="off" spellcheck="false" placeholder="www.example.it"></div>
       <div class="field" data-per="cert csr"><label for="cSan">Nomi alternativi (SAN), uno per riga: nomi, IP, email, URI</label><textarea id="cSan" rows="3" spellcheck="false" placeholder="www.example.it&#10;10.0.0.1"></textarea></div>
-      <div class="coppie" data-per="pki"><div class="field"><label for="pRoot">CA radice</label><input id="pRoot" value="CA radice interna"></div><div class="field"><label for="pInter">CA intermedia (vuoto = nessuna)</label><input id="pInter" value="CA intermedia interna"></div></div>
+      <div class="field" data-per="pki" id="pDaRiga"><label for="pDa">Firmati da</label><select id="pDa"></select></div>
+      <div class="coppie" data-per="pki" id="pNuova"><div class="field"><label for="pRoot">CA radice</label><input id="pRoot" value="CA radice interna"></div><div class="field"><label for="pInter">CA intermedia (vuoto = nessuna)</label><input id="pInter" value="CA intermedia interna"></div></div>
       <div class="field" data-per="pki"><label for="pHost">Un certificato per riga, con i suoi nomi separati da virgole</label><textarea id="pHost" rows="4" spellcheck="false" placeholder="fw01.example.it, 10.0.0.1&#10;*.example.it, example.it"></textarea></div>
+      <div class="field" data-per="pki"><label for="pModello">Modello</label><select id="pModello"></select></div>
       <div class="coppie" data-per="pki"><div class="field"><label for="pOrg">Organizzazione</label><input id="pOrg"></div><div class="field"><label for="pPaese">Paese</label><input id="pPaese" value="IT" maxlength="2"></div></div>
       <div class="coppie">
         <div class="field"><label for="cChiave">Chiave</label><select id="cChiave"></select></div>
@@ -177,10 +183,11 @@ thead th{border:0;color:var(--soft)}
         <div class="field"><label for="cSi">Solo per CA: nomi permessi (es. example.it, 10.0.0.0/8)</label><textarea id="cSi" rows="2" spellcheck="false"></textarea></div>
         <div class="field"><label for="cNo">Solo per CA: nomi esclusi</label><textarea id="cNo" rows="2" spellcheck="false"></textarea></div>
       </div></details>
-      <details data-per="cert csr"><summary>Firma e numero di serie</summary><div class="dentro">
+      <details data-per="cert csr"><summary>Firma, numero di serie, altre estensioni</summary><div class="dentro">
         <div class="field"><label for="cHash">Algoritmo</label><select id="cHash"><option value="">Automatico</option><option>SHA256</option><option>SHA384</option><option>SHA512</option></select></div>
         <label class="check"><input type="checkbox" id="cPss">RSA-PSS (solo con chiavi RSA)</label>
         <div class="field" data-per="cert"><label for="cSerie">Numero di serie esadecimale (vuoto = casuale)</label><input id="cSerie" spellcheck="false"></div>
+        <div class="field"><label for="cEstensioni">Altre estensioni, una per riga: OID=testo oppure OID=DER:byte esadecimali; «critical,» davanti al valore se è critica</label><textarea id="cEstensioni" rows="2" spellcheck="false" placeholder="1.2.3.4=testo"></textarea></div>
       </div></details>
     </div>
   </form>
@@ -199,6 +206,23 @@ thead th{border:0;color:var(--soft)}
       <p class="error" id="fErrore" role="alert"></p>
     </div>
     <div class="panel result" id="fEsito"><h2 id="fNome"></h2><pre id="fTesto" tabindex="0"></pre></div>
+  </div>
+</section>
+
+<section id="v-firma" hidden>
+  <div class="layout">
+    <form class="panel" id="sModulo" novalidate>
+      <div class="seg" id="sCosa" role="group" aria-label="Che cosa fare del file"><button type="button" data-cosa="firma">Firma un file</button><button type="button" data-cosa="cifra">Cifra un file</button></div>
+      <p id="sDice"></p>
+      <div class="field"><span id="sFileNome">Nessun file scelto</span><div class="row"><label class="file-button">Scegli il file<input type="file" id="sFile" aria-describedby="sFileNome"></label></div></div>
+      <div class="field" id="sChiRiga"><label for="sChi">Firma con</label><select id="sChi"></select></div>
+      <label class="check" id="sSeparataRiga"><input type="checkbox" id="sSeparata">Firma separata (.p7s): il file resta com’è</label>
+      <fieldset id="sPer"><legend>Chi potrà aprirlo</legend><div class="spunte" id="sPerChi"></div></fieldset>
+      <div class="row"><button class="go" id="sVai"></button></div>
+      <p class="error" id="sErrore" role="alert"></p>
+    </form>
+    <div class="panel result" id="sEsito" aria-live="polite" hidden></div>
+    <div class="panel" id="sGuida"><h2>Per aprire o controllare un file</h2><p>Un file già firmato o cifrato (.p7m, .p7s, .p7e, .tsr) si mette sul banco: in Leggi si vede chi lo ha firmato e quando, e si scarica il contenuto. Per decifrarlo serve sul banco anche la tua chiave.</p><p>La firma fatta qui ha lo stesso formato di quelle dei contratti (CAdES), ma vale quanto il certificato che la fa: per una firma qualificata serve quello rilasciato da un prestatore accreditato.</p></div>
   </div>
 </section>
 
@@ -238,7 +262,7 @@ thead th{border:0;color:var(--soft)}
   </div>
 </section>
 
-<p class="footer">Certificati, chiavi e password restano in questa pagina: non vengono inviati né salvati, e chiudendola spariscono. Una pagina web non può collegarsi a un server e leggerne il certificato: per averlo usare <code>openssl s_client -connect www.example.it:443 -servername www.example.it -showcerts</code> e incollare qui tutto ciò che stampa. Per le chiavi di una CA in produzione è meglio un HSM o un computer scollegato dalla rete.</p>
+<p class="footer">Certificati, chiavi e password restano in questa pagina: non vengono inviati né salvati, e chiudendola spariscono. Una pagina web non può collegarsi a un server e leggerne il certificato: lo fa <a href="https://github.com/Dadevendra/ultracert-inator" target="_blank" rel="noopener noreferrer">Ultracert-inator</a>, oppure usare <code>openssl s_client -connect www.example.it:443 -servername www.example.it -showcerts</code> e incollare qui tutto ciò che stampa. Per le chiavi di una CA in produzione è meglio un HSM o un computer scollegato dalla rete.</p>
 </main>
 <div class="toast" id="toast" role="status"></div>
 <script src="./assets/cert-inator/motore.js"></script>
@@ -246,7 +270,7 @@ thead th{border:0;color:var(--soft)}
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
-const {io, keys, x509, pkcs, chain, pki, report, hex} = CERT, {fmt} = chain;
+const {io, keys, x509, pkcs, chain, pki, report, cms, other, hex} = CERT, {fmt} = chain;
 function h(tag, attributi, ...figli) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attributi || {})) {
@@ -258,6 +282,15 @@ function h(tag, attributi, ...figli) {
 }
 const tasto = (testo, fai, classe) => h('button', {type: 'button', class: classe, onclick: async () => { try { await fai(); } catch (e) { avvisa(e.message); } }}, testo);
 const kv = righe => h('dl', {class: 'kv'}, righe.filter(([, v]) => v && v.length !== 0).map(([k, v, classe]) => [h('dt', null, k), h('dd', {class: classe}, v)]));
+/* Ultracert-inator, il programma per Windows, apre questa stessa pagina e cambia queste funzioni con le sue */
+const agganci = {
+  scarica(nome, dati) {
+    const url = URL.createObjectURL(new Blob([dati], {type: 'application/octet-stream'}));
+    h('a', {href: url, download: nome}).click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+  },
+  firmato: file => file,
+};
+const scarica = (nome, dati) => agganci.scarica(nome, dati);
 const quanti = (n, uno, tanti) => `${n} ${n === 1 ? uno : tanti}`;
 let spento;
 function avvisa(testo) { $('toast').textContent = testo; $('toast').classList.add('on'); clearTimeout(spento); spento = setTimeout(() => $('toast').classList.remove('on'), 2600); }
@@ -266,10 +299,6 @@ async function copia(testo, nodo) {
   catch { if (nodo) getSelection().selectAllChildren(nodo); avvisa(nodo ? 'Testo selezionato: copialo a mano' : 'Il browser non permette di copiare'); }
 }
 const nomeFile = nome => nome.replace(/^\*\./, 'wildcard.').replace(/[^\w.-]+/g, '_').replace(/^[_.]+|[_.]+$/g, '').slice(0, 80) || 'certificato';
-function scarica(nome, dati) {
-  const url = URL.createObjectURL(new Blob([dati], {type: 'application/octet-stream'}));
-  h('a', {href: url, download: nome}).click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
-}
 const sigillo = esito => {
   const segni = {PASS: 'M-13 1-4 10 14-9', WARN: 'M0-13V4M0 13v.1', FAIL: 'M-9-9 9 9M9-9-9 9', NOT_CHECKED: 'M-7-7a7 7 0 1 1 9 7q-2 1-2 5M0 13v.1'}, box = document.createElement('div');
   box.innerHTML = `<svg class="sigillo ${esito}" viewBox="-50 -50 100 100" aria-hidden="true"><circle class="orlo" r="42"/><circle class="filo" r="34"/><path class="segno" d="${segni[esito]}"/></svg>`;
@@ -278,15 +307,16 @@ const sigillo = esito => {
 const stato = (esito, detto) => h('i', {class: 'stato ' + esito, ...(detto ? {role: 'img', 'aria-label': report.STATUS[esito]} : {'aria-hidden': true})});
 
 /* ---------- banco ---------- */
-/* un foglio: {tipo, obj, id, nuova} con tipo cert, csr, key, pub, crl, ocsp; `nuova` è una chiave creata qui e mai scaricata */
+/* un foglio: {tipo, obj, id, nuova, nome} con tipo cert, csr, key, pub, crl, ocsp, cms; `nuova` è una chiave creata qui e mai scaricata */
 let fogli = [], scelto = null, chiusi = [];
 const del = (...tipi) => fogli.filter(f => tipi.includes(f.tipo));
 const certificati = () => del('cert').map(f => f.obj);
 const spkiDi = o => o.spki || null;
 const chiaveDi = o => del('key').find(f => spkiDi(o) && keys.sameKey(f.obj.spki, o.spki)) || null;
-const TIPI = {csr: 'Richiesta CSR', key: 'Chiave privata', pub: 'Chiave pubblica', crl: 'CRL', ocsp: 'Risposta OCSP'};
-const tipoDi = f => f.tipo !== 'cert' ? TIPI[f.tipo] : !f.obj.isCA ? 'Certificato' : f.obj.selfIssued ? 'CA radice' : 'CA intermedia';
+const TIPI = {cms: 'File firmato', csr: 'Richiesta CSR', key: 'Chiave privata', pub: 'Chiave pubblica', crl: 'CRL', ocsp: 'Risposta OCSP'};
+const tipoDi = f => f.tipo === 'cms' && (f.obj.stamp || f.obj.form === 'encrypted') ? f.obj.stamp ? 'Marca temporale' : 'File cifrato' : f.tipo !== 'cert' ? TIPI[f.tipo] : !f.obj.isCA ? 'Certificato' : f.obj.selfIssued ? 'CA radice' : 'CA intermedia';
 function nomeDi(f) {
+  if (f.tipo === 'cms') return f.nome || f.obj.name;
   if (f.tipo !== 'key' && f.tipo !== 'pub') return f.tipo === 'crl' ? f.obj.issuer.CN || f.obj.issuer.str : f.obj.name;
   const suo = del('cert', 'csr').find(x => keys.sameKey(x.obj.spki, f.obj.spki));
   return keys.keyLabel(f.obj.info) + (suo ? ' di ' + suo.obj.name : '');
@@ -299,26 +329,31 @@ function scadenza(c) {
 function notaDi(f) {
   const o = f.obj;
   if (f.tipo === 'cert') { const [s, t] = scadenza(o); return [s, t + (chiaveDi(o) ? ' · con chiave' : '')]; }
+  if (f.tipo === 'cms') return o.form === 'encrypted' ? ['NOT_CHECKED', apribile(o) ? 'hai la chiave' : 'serve la chiave'] : o.stamp ? [f.esito, fmt(o.stamp.time)] : [f.esito, {PASS: quanti(o.signers.length, 'firma valida', 'firme valide'), FAIL: 'firma non valida', NOT_CHECKED: 'firma da verificare'}[f.esito]];
   if (f.tipo === 'csr') return f.valida ? ['PASS', chiaveDi(o) ? 'con chiave' : 'firma valida'] : ['FAIL', 'firma non valida'];
   if (f.tipo === 'crl') return o.nextUpdate && o.nextUpdate < new Date() ? ['WARN', 'non aggiornata'] : ['PASS', quanti(o.revoked.length, 'revocato', 'revocati')];
   if (f.tipo === 'ocsp') return ['PASS', o.responses.map(r => ({good: 'valido', revoked: 'revocato', unknown: 'sconosciuto'})[r.status]).join(', ') || o.responseStatus];
   return ['PASS', f.nuova ? 'da scaricare' : ''];
 }
-async function metti(oggetti, nuova = false) {
+const apribile = o => del('cert').some(f => chiaveDi(f.obj)?.obj.pkcs8 && o.recipients.some(r => cms.matches(r.id, f.obj)));
+const giudica = async f => { f.firme = await Promise.all(f.obj.signers.map(s => cms.verifySigner(f.obj, s, {content: f.contenuto || f.obj.content, certs: certificati()}))); f.esito = ['FAIL', 'NOT_CHECKED'].find(e => f.firme.some(x => x.status === e)) || 'PASS'; };
+async function metti(oggetti, nuova = false, nome = '') {
   const messi = [];
   for (const {type, obj} of oggetti) {
-    const tipo = type === 'pubkey' ? 'pub' : type, id = tipo + hex(obj.der || obj.pkcs8 || obj.spki), gia = fogli.find(f => f.id === id);
+    const tipo = type === 'pubkey' ? 'pub' : type, id = tipo + hex(await keys.digest('SHA-256', obj.der || obj.pkcs8 || obj.spki)), gia = fogli.find(f => f.id === id);
     if (gia) { messi.push(gia); continue; }
     const f = {tipo, obj, id, nuova: nuova && tipo === 'key'};
     if (tipo === 'csr') f.valida = await x509.verifyCsr(obj) !== false;
+    if (tipo === 'cms') f.nome = nome;
     fogli.push(f); messi.push(f);
   }
+  for (const f of fogli) if (f.tipo === 'cms' && f.obj.form === 'signed' && (messi.includes(f) || f.esito === 'NOT_CHECKED')) await giudica(f);
   return messi;
 }
-const principale = lista => lista.find(f => f.tipo === 'cert' && !f.obj.isCA) || lista.find(f => f.tipo === 'cert') || lista.find(f => f.tipo !== 'key') || lista[0];
+const principale = lista => lista.find(f => f.tipo === 'cms') || lista.find(f => f.tipo === 'cert' && !f.obj.isCA) || lista.find(f => f.tipo === 'cert') || lista.find(f => f.tipo !== 'key') || lista[0];
 /* legge un testo o un file; ciò che è protetto resta da parte finché non arriva la password */
 async function apri(dati, nome) {
-  const r = await io.load(dati), aperti = r.items.filter(i => i.obj), messi = await metti(aperti);
+  const r = await io.load(dati), aperti = r.items.filter(i => i.obj), messi = await metti(aperti, false, nome);
   if (r.needsPassword) chiusi.push({nome, dati});
   if (messi.length) scelto = principale(messi);
   return {errori: r.errors.map(e => nome ? `${nome}: ${e}` : e), messi};
@@ -372,10 +407,11 @@ $('esempio').addEventListener('click', async () => {
 });
 $('elenco').addEventListener('click', () => scarica('certificati.csv', report.csv([['Nome', 'Tipo', 'Emittente', 'Nomi alternativi', 'Valido dal', 'Valido fino al', 'Giorni rimasti', 'Chiave', 'Numero di serie'],
   ...del('cert').sort((a, b) => a.obj.notAfter - b.obj.notAfter).map(f => [f.obj.name, tipoDi(f), f.obj.issuer.CN || f.obj.issuer.str, f.obj.san.map(s => s.value).join(' '), ...[f.obj.notBefore, f.obj.notAfter].map(d => d.toLocaleDateString('it-IT', {timeZone: 'UTC'})), report.daysLeft(f.obj), keys.keyLabel(f.obj.key), f.obj.serial])])));
+$('promemoria').addEventListener('click', () => scarica('scadenze.ics', report.ics(certificati().filter(c => c.notAfter > new Date()))));
 addEventListener('beforeunload', e => { if (perse(fogli)) e.preventDefault(); });
 
 function mostraBanco() {
-  $('fogli').hidden = !fogli.length; $('svuota').hidden = !fogli.length; $('elenco').hidden = del('cert').length < 2; $('esempio').hidden = !!fogli.length;
+  $('fogli').hidden = !fogli.length; $('svuota').hidden = !fogli.length; $('elenco').hidden = $('promemoria').hidden = del('cert').length < 2; $('esempio').hidden = !!fogli.length;
   $('chiuso').hidden = !chiusi.length; $('chiusoErrore').textContent = '';
   if (chiusi.length) $('chiusoNome').textContent = `${chiusi[0].nome || 'Il testo incollato'} è protetto. Password`;
   $('fogli').classList.toggle('molti', fogli.length > 9);
@@ -392,7 +428,7 @@ function mostraBanco() {
 }
 
 /* ---------- schede ---------- */
-const VISTE = {leggi, verifica, crea, converti, confronta, revoca};
+const VISTE = {leggi, verifica, crea, converti, firma, confronta, revoca};
 const vista = () => VISTE[location.hash.slice(1)] ? location.hash.slice(1) : 'leggi';
 const VUOTO = {leggi: '', verifica: 'Metti sul banco un certificato, meglio se con quelli della CA che lo ha emesso.', converti: 'Metti sul banco ciò che vuoi convertire.', confronta: 'Metti sul banco almeno due elementi: certificati, richieste, chiavi o CRL.'};
 /* ogni vista riceve `valido()`: dopo un'attesa dice se è ancora lei quella da mostrare */
@@ -453,7 +489,7 @@ async function leggi(valido) {
         note.length ? prove(note) : null,
         h('div', {class: 'row'}, tasto('Verifica', () => vai('verifica'), 'go'), tasto('Rinnova o modifica', () => parti(f)), tasto('Copia PEM', () => copia(io.pemOf(o))))),
       incisa(h('h2', null, 'Impronte ed estensioni'), kv([['SHA-256', impronte['SHA-256'], 'mono'], ['SHA-1', impronte['SHA-1'], 'mono'], ['Numero di serie', o.serial, 'mono']]), estensioni(o.extensions.filter(e => e.oid !== '2.5.29.17')),
-        h('div', {class: 'row'}, tasto('Rapporto PDF', async () => scarica(nome + '.pdf', report.pdf(o.name, await report.sections([o])))), tasto('Dati JSON', async () => scarica(nome + '.json', JSON.stringify(await report.data(o), null, 2)))))),
+        h('div', {class: 'row'}, tasto('Rapporto PDF', async () => scarica(nome + '.pdf', report.pdf(o.name, await report.sections([o])))), tasto('Dati JSON', async () => scarica(nome + '.json', JSON.stringify(await report.data(o), null, 2))), o.notAfter > new Date() && tasto('Promemoria', () => scarica(nome + '.ics', report.ics([o])))))),
       sorgente(o, o.der, report.text(o))];
   } else if (f.tipo === 'csr') {
     out = [aLato(
@@ -466,7 +502,8 @@ async function leggi(valido) {
     const id = hex(await x509.keyIdOf(o.spki), ':'), sha = CERT.b64(await keys.digest('SHA-256', o.spki)), suoi = del('cert', 'csr').filter(x => keys.sameKey(x.obj.spki, o.spki));
     out = [aLato(incisa(intestazione('PASS', keys.keyLabel(o.info), tipoDi(f)), kv([['Appartiene a', suoi.map(x => `${nomeDi(x)} (${tipoDi(x).toLowerCase()})`).join(', ') || 'nessun certificato o richiesta sul banco'], ['Identificativo (SKI)', id, 'mono'], ['Pin SHA-256', sha, 'mono']]),
       h('div', {class: 'row'}, tasto('Copia la chiave pubblica', () => copia(io.toPem('PUBLIC KEY', o.spki)))))), h('div', {class: 'panel result largo'}, h('details', null, h('summary', null, 'Struttura ASN.1 della chiave pubblica'), h('ul', {class: 'asn'}, albero(CERT.parse(o.spki)))))];
-  } else if (f.tipo === 'crl') {
+  } else if (f.tipo === 'cms') out = leggiFile(f);
+  else if (f.tipo === 'crl') {
     const da = await Promise.all(certificati().filter(c => c.subject.norm === o.issuer.norm).map(c => x509.verifyCrl(o, c))), firma = da.includes(true) ? 'PASS' : da.includes(false) ? 'FAIL' : 'NOT_CHECKED', vecchia = o.nextUpdate && o.nextUpdate < new Date();
     const righe = h('tbody'), cerca = h('input', {id: 'serie', autocomplete: 'off', spellcheck: 'false'}), conta = h('p', {role: 'status'});
     const filtra = () => {
@@ -489,6 +526,26 @@ async function leggi(valido) {
       o.tbs && kv([['Prodotta il', fmt(o.producedAt)], ['Risponde', o.responderId], ['Firma', o.sigAlg]])), sorgente(o, o.der)];
   }
   if (valido()) { $('v-leggi').replaceChildren(...out); $('v-leggi').querySelectorAll('.panel').forEach(p => window.labLight?.watch(p)); }
+}
+
+/* un file firmato, cifrato o una marca temporale */
+const senzaFirma = nome => (nome || 'contenuto').replace(/\.(p7m|p7e|p7s|tsd)$/i, '') || 'contenuto';
+function leggiFile(f) {
+  const o = f.obj, radice = nomeDi(f);
+  if (o.form === 'encrypted') {
+    const chi = o.recipients.map(r => certificati().find(c => cms.matches(r.id, c))?.name || (r.id.serial ? 'numero di serie ' + r.id.serial : 'chiave ' + r.id.ski)), mia = apribile(o);
+    return [incisa(intestazione('NOT_CHECKED', radice, mia ? 'File cifrato, hai la chiave per aprirlo' : 'File cifrato: per aprirlo metti sul banco il certificato e la chiave di un destinatario'), kv([['Destinatari', chi.join(', ')], ['Cifratura', o.cipherName]]),
+      mia && h('div', {class: 'row'}, tasto('Decifra', async () => {
+        const dati = await cms.decryptCms(o, certificati().filter(c => chiaveDi(c)?.obj.pkcs8).map(cert => ({cert, key: chiaveDi(cert).obj}))), dentro = await io.load(dati);
+        if (dentro.items.some(i => i.obj)) { const messi = await metti(dentro.items.filter(i => i.obj), false, senzaFirma(f.nome)); scelto = principale(messi); racconta(messi, dentro.errors); } else await scarica(senzaFirma(f.nome), dati);
+      }, 'go')))];
+  }
+  if (o.stamp) return [incisa(intestazione(f.esito, fmt(o.stamp.time), 'Marca temporale' + ({PASS: ', firma valida', FAIL: ', firma non valida'}[f.esito] || '')), prove(f.firme.map(v => ({status: v.status, title: v.cert?.name || 'Servizio sconosciuto', detail: v.detail}))), kv([['Numero di serie', o.stamp.serial, 'mono'], ['Impronta marcata (' + (o.stamp.hash || 'non supportata') + ')', hex(o.stamp.imprint, ':'), 'mono'], ['Criterio', o.stamp.policy]])), sorgente(o, o.der)];
+  const contenuto = o.content || f.contenuto, scegli = h('input', {type: 'file', onchange: async e => { const file = e.target.files[0]; if (!file) return; f.contenuto = new Uint8Array(await file.arrayBuffer()); await giudica(f); mostra(); }});
+  return [incisa(intestazione(f.esito, radice, {PASS: quanti(o.signers.length, 'firma valida', 'firme valide'), FAIL: 'Una firma non è valida', NOT_CHECKED: o.content ? 'Firma non verificabile' : 'Firma separata: per controllarla scegli il file a cui si riferisce'}[f.esito]),
+    prove(f.firme.map(v => ({status: v.status, title: v.cert ? 'Firma di ' + v.cert.name : 'Firma', detail: [v.detail, v.cert && 'Certificato di ' + (v.cert.issuer.O || v.cert.issuer.CN || v.cert.issuer.str), v.time && `Data dichiarata da chi firma: ${fmt(v.time)}`, ...v.stamps.map(t => `Marca temporale di ${t.by}: ${fmt(t.time)}${{PASS: '', FAIL: ', non valida', NOT_CHECKED: ', da verificare'}[t.status]}`)].filter(Boolean).join('. ')}))),
+    h('p', null, 'La firma dice che il contenuto non è cambiato. Se il certificato è affidabile e non revocato lo dice Verifica.'),
+    h('div', {class: 'row'}, o.content ? tasto('Scarica il contenuto', () => scarica(senzaFirma(f.nome), o.content), 'go') : h('label', {class: 'file-button go'}, 'Scegli il file firmato', scegli), f.firme[0]?.cert && tasto('Verifica il certificato', () => { scelto = fogli.find(x => x.obj.der && CERT.equal(x.obj.der, f.firme[0].cert.der)) || scelto; vai('verifica'); }), contenuto && tasto('Aggiungi una firma', () => { fileScelto = {nome: radice, dati: contenuto, base: o}; fare = 'firma'; vai('firma'); }))), sorgente(o, o.der)];
 }
 
 /* ---------- verifica ---------- */
@@ -525,6 +582,7 @@ const spunta = (nome, testo) => h('label', {class: 'check'}, h('input', {type: '
 $('cKU').append(...x509.KU.map(k => spunta(k, k)));
 $('cEKU').append(...Object.entries(x509.EKU).map(([k, oid]) => spunta(k, CERT.oidName(oid))));
 $('cModello').append(...pki.TEMPLATES.map(t => new Option(t.name, t.id)), new Option('Come l’originale', '', false, false));
+$('pModello').append(...pki.TEMPLATES.filter(t => !t.ca).map(t => new Option(t.name, t.id))); $('pModello').value = 'mtls';
 const spunte = (id, lista) => lista ? $(id).querySelectorAll('input').forEach(i => { i.checked = lista.includes(i.value); }) : [...$(id).querySelectorAll('input:checked')].map(i => i.value);
 const CAMPI = {C: 'cC', ST: 'cST', L: 'cL', O: 'cO', OU: 'cOU', CN: 'cCN', emailAddress: 'cE'};
 const TIPI_CHIAVE = [['RSA-2048', 'RSA 2048'], ['RSA-3072', 'RSA 3072'], ['RSA-4096', 'RSA 4096'], ['P-256', 'ECDSA P-256'], ['P-384', 'ECDSA P-384']];
@@ -541,7 +599,7 @@ function profilo() {
   return {
     subject: [...Object.entries(CAMPI).map(([k, id]) => [k, $(id).value.trim()]).filter(x => x[1]), ...x509.parseDnString($('cAltri').value)], san: nomi('cSan'),
     ca: $('cCA').checked, pathLen: $('cCA').checked && $('cPath').value !== '' ? +$('cPath').value : null, keyUsage: spunte('cKU'), eku: [...spunte('cEKU'), ...$('cEKUaltri').value.split(/[\s,;]+/).filter(Boolean)],
-    policies: righeDi('cCriteri'), crlUrls: righeDi('cCrl'), ocspUrls: righeDi('cOcsp'), caIssuerUrls: righeDi('cAia'), permitted: nomi('cSi'), excluded: nomi('cNo'), mustStaple: $('cStaple').checked,
+    extraExtensions: x509.customExtensions(righeDi('cEstensioni')), policies: righeDi('cCriteri'), crlUrls: righeDi('cCrl'), ocspUrls: righeDi('cOcsp'), caIssuerUrls: righeDi('cAia'), permitted: nomi('cSi'), excluded: nomi('cNo'), mustStaple: $('cStaple').checked,
   };
 }
 function parti(f) {
@@ -558,14 +616,14 @@ function parti(f) {
   $('cCA').checked = p.ca && !richiesta; $('cPath').value = p.ca && !richiesta ? p.pathLen ?? '' : ''; $('cStaple').checked = p.mustStaple;
   for (const [id, v] of [['cCriteri', p.policies], ['cCrl', p.crlUrls], ['cOcsp', p.ocspUrls], ['cAia', p.caIssuerUrls], ['cSi', p.permitted], ['cNo', p.excluded]]) $(id).value = v.join('\n');
   if (!richiesta) $('cGiorni').value = Math.max(1, Math.round((f.obj.notAfter - f.obj.notBefore) / 86400000));
-  $('cSerie').value = ''; $('cDal').value = ''; $('cErrore').textContent = ''; $('creato').hidden = true;
+  $('cSerie').value = ''; $('cDal').value = ''; $('cEstensioni').value = ''; $('cErrore').textContent = ''; $('creato').hidden = true;
   primaDi = {profilo: profilo(), san: $('cSan').value, chiedeCA: p.ca && richiesta};
   crea(); $('cChiave').value = 'origine';
   const ca = del('cert').find(x => x.obj.isCA && x.obj.subject.norm === (richiesta ? null : f.obj.issuer.norm) && x !== f && chiaveDi(x.obj)) || (richiesta && del('cert').find(x => x.obj.isCA && chiaveDi(x.obj)));
   $('cFirma').value = ca?.id || ''; vai('crea');
 }
 function ricomincia() {
-  origine = primaDi = null; for (const id of [...Object.values(CAMPI), 'cAltri', 'cSan', 'cCriteri', 'cCrl', 'cOcsp', 'cAia', 'cSi', 'cNo', 'cSerie', 'cDal']) $(id).value = ''; $('cStaple').checked = $('cPss').checked = false; $('cHash').value = '';
+  origine = primaDi = null; for (const id of [...Object.values(CAMPI), 'cAltri', 'cSan', 'cCriteri', 'cCrl', 'cOcsp', 'cAia', 'cSi', 'cNo', 'cSerie', 'cDal', 'cEstensioni']) $(id).value = ''; $('cStaple').checked = $('cPss').checked = false; $('cHash').value = '';
   $('cModello').value = 'web'; modello('web');
 }
 function opzioni(select, lista) {
@@ -581,6 +639,9 @@ function crea() {
   opzioni($('cOrigine'), [['', 'Da zero'], ...del('cert', 'csr').map(f => [f.id, `${tipoDi(f)}: ${nomeDi(f)}`])]); $('cOrigine').value = origine?.id || '';
   $('cModello').lastChild.hidden = !origine;
   opzioni($('cFirma'), [['', 'Sé stesso (autofirmato)'], ...del('cert').filter(f => f.obj.isCA && chiaveDi(f.obj)).map(f => [f.id, f.obj.name])]);
+  opzioni($('pDa'), [['', 'Una CA nuova'], ...del('cert').filter(f => f.obj.isCA && chiaveDi(f.obj)).map(f => [f.id, f.obj.name])]);
+  $('pDaRiga').hidden = cosa !== 'pki' || $('pDa').options.length < 2; $('pNuova').hidden = cosa !== 'pki' || !!$('pDa').value;
+  if (cosa === 'pki' && $('pDa').value) { $('crea').textContent = 'Crea i certificati'; $('cosaDice').textContent = 'Un certificato per ogni riga, firmato dalla CA che hai sul banco, in un solo ZIP.'; }
   const sue = cosa === 'cert' || cosa === 'csr', chiavi = [...TIPI_CHIAVE.map(([v, t]) => [v, 'Nuova, ' + t])];
   if (sue && origine) chiavi.unshift(['origine', `La stessa di ${nomeDi(origine)}`]);
   if (sue) chiavi.push(...del('key').map(f => [f.id, 'Sul banco: ' + nomeDi(f)]));
@@ -588,6 +649,7 @@ function crea() {
   if (!$('cGiorni').value) modello('web');
 }
 $('cosa').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { cosa = b.dataset.cosa; $('cErrore').textContent = ''; $('creato').hidden = true; if (cosa === 'pki') $('cGiorni').value = 397; mostra(); } });
+$('pDa').addEventListener('change', mostra);
 $('cOrigine').addEventListener('change', () => { const f = fogli.find(x => x.id === $('cOrigine').value), tieni = cosa; if (f) { parti(f); cosa = tieni; } else ricomincia(); mostra(); });
 $('cModello').addEventListener('change', () => modello($('cModello').value));
 $('cCA').addEventListener('change', () => { const senza = spunte('cKU').filter(k => !['keyCertSign', 'cRLSign'].includes(k)); spunte('cKU', $('cCA').checked ? ['keyCertSign', 'cRLSign'] : senza); });
@@ -634,12 +696,12 @@ async function creaChiave() {
   return {titolo: 'Chiave creata', fogli: [f], note: []};
 }
 async function creaTutto() {
-  const host = righeDi('pHost'), radice = $('pRoot').value.trim(), password = $('pPassword').value, giorni = +$('cGiorni').value;
+  const host = righeDi('pHost'), esistente = del('cert').find(f => f.id === $('pDa').value)?.obj, radice = esistente ? esistente.name : $('pRoot').value.trim(), password = $('pPassword').value, giorni = +$('cGiorni').value;
   if (!radice) throw new Error('Dai un nome alla CA radice'); if (!host.length) throw new Error('Scrivi almeno un nome di server, per esempio fw01.example.it');
   if (!(giorni >= 1 && giorni <= 3650)) throw new Error('La durata va da 1 a 3650 giorni');
   host.forEach(r => controllaNomi(x509.parseSanText(r)));
-  const p = await pki.createPki({root: radice, inter: $('pInter').value.trim(), hosts: host, org: $('pOrg').value.trim(), country: $('pPaese').value.trim(), keyType: $('cChiave').value, days: giorni});
-  const tutti = [p.root, p.inter, ...p.leaves].filter(Boolean), cert = tutti.map(x => x.cert), files = [], testo = s => CERT.enc.encode(s), usati = new Set();
+  const p = await pki.createPki({root: radice, inter: $('pInter').value.trim(), hosts: host, org: $('pOrg').value.trim(), country: $('pPaese').value.trim(), keyType: $('cChiave').value, days: giorni, template: $('pModello').value, issuer: esistente && {cert: esistente, key: chiaveDi(esistente).obj}});
+  const tutti = [p.root, p.inter, ...p.leaves].filter(Boolean), cert = esistente ? [...tutti.map(x => x.cert), ...certificati().filter(c => c.isCA)] : tutti.map(x => x.cert), files = [], testo = s => CERT.enc.encode(s), usati = new Set();
   const chiusa = async k => password ? io.toPem('ENCRYPTED PRIVATE KEY', await keys.encryptPkcs8(k.pkcs8, password)) : pem(k);
   for (const x of tutti) {
     let base = nomeFile(x.cert.name), n = 2; while (usati.has(base)) base = `${nomeFile(x.cert.name)}-${n++}`; usati.add(base);
@@ -648,9 +710,9 @@ async function creaTutto() {
     if (!x.cert.isCA) files.push({name: via + '-catena.pem', data: testo(linea.map(io.pemOf).join(''))});
     if (password && !x.cert.isCA) files.push({name: via + '.pfx', data: await pkcs.buildPkcs12({certs: (await chain.paths(x.cert, cert))[0].certs, key: x.key, password, friendlyName: x.cert.name})});
   }
-  const messi = await metti(cert.map(obj => ({type: 'cert', obj}))), chiavi = await metti(tutti.map(x => ({type: 'key', obj: x.key})), true);
+  const messi = await metti(tutti.map(x => ({type: 'cert', obj: x.cert}))), chiavi = await metti(tutti.map(x => ({type: 'key', obj: x.key})), true);
   scelto = messi.find(f => !f.obj.isCA);
-  return {titolo: `CA creata, con ${quanti(p.leaves.length, 'certificato', 'certificati')}`, fogli: messi, note: ['Conserva con cura la chiave della radice: chi la possiede può creare certificati accettati da tutti i tuoi dispositivi.'], zip: () => { scarica(nomeFile(radice) + '.zip', report.zip(files)); salvate(chiavi); }};
+  return {titolo: esistente ? quanti(p.leaves.length, 'certificato creato', 'certificati creati') : `CA creata, con ${quanti(p.leaves.length, 'certificato', 'certificati')}`, fogli: messi, note: esistente ? [] : ['Conserva con cura la chiave della radice: chi la possiede può creare certificati accettati da tutti i tuoi dispositivi.'], zip: async () => { await scarica(nomeFile(radice) + '.zip', report.zip(files)); salvate(chiavi); }};
 }
 const salvate = lista => { lista.forEach(f => { f.nuova = false; }); mostraBanco(); };
 $('modulo').addEventListener('submit', async e => {
@@ -661,7 +723,7 @@ $('modulo').addEventListener('submit', async e => {
     const r = await (cosa === 'key' ? creaChiave() : cosa === 'pki' ? creaTutto() : creaUno());
     $('creato').replaceChildren(h('div', {class: 'esito'}, sigillo('PASS'), h('div', null, h('h2', {class: 'big'}, r.titolo), h('p', null, 'Ora è sul banco, insieme al resto.'))), ...r.note.map(n => h('p', null, n)),
       ...(r.zip ? [h('ol', {class: 'catena'}, r.fogli.map(f => h('li', null, h('b', null, f.obj.name), h('p', null, `${tipoDi(f)}, ${scadenza(f.obj)[1]}`)))), h('div', {class: 'row'}, tasto('Scarica lo ZIP', r.zip, 'go'))]
-        : [kv(r.fogli.map(f => [tipoDi(f), f.tipo === 'cert' ? `${nomeDi(f)}, ${scadenza(f.obj)[1]}` : nomeDi(f)])), h('div', {class: 'row'}, r.fogli.map(f => f.tipo === 'key' ? tasto('Scarica la chiave', () => { scarica(nomeFile(r.fogli[0].obj.name || 'chiave') + '.key', pem(f.obj)); salvate([f]); }) : tasto(f.tipo === 'csr' ? 'Scarica la richiesta' : 'Scarica il certificato', () => scarica(nomeFile(f.obj.name) + (f.tipo === 'csr' ? '.csr' : '.crt'), io.pemOf(f.obj)), 'go')), tasto('PFX e altri formati', () => vai('converti'))), r.fogli.some(f => f.tipo === 'key') && h('p', null, 'Da qui la chiave esce senza password; in Converti puoi proteggerla.')]));
+        : [kv(r.fogli.map(f => [tipoDi(f), f.tipo === 'cert' ? `${nomeDi(f)}, ${scadenza(f.obj)[1]}` : nomeDi(f)])), h('div', {class: 'row'}, r.fogli.map(f => f.tipo === 'key' ? tasto('Scarica la chiave', async () => { await scarica(nomeFile(r.fogli[0].obj.name || 'chiave') + '.key', pem(f.obj)); salvate([f]); }) : tasto(f.tipo === 'csr' ? 'Scarica la richiesta' : 'Scarica il certificato', () => scarica(nomeFile(f.obj.name) + (f.tipo === 'csr' ? '.csr' : '.crt'), io.pemOf(f.obj)), 'go')), tasto('PFX e altri formati', () => vai('converti'))), r.fogli.some(f => f.tipo === 'key') && h('p', null, 'Da qui la chiave esce senza password; in Converti puoi proteggerla.')]));
     $('creato').hidden = false; if (cosa !== 'key') { origine && ricomincia(); }
   } catch (e) { $('cErrore').textContent = e.message; }
   $('crea').disabled = false; mostra();
@@ -674,28 +736,38 @@ $('modulo').addEventListener('submit', async e => {
 /* ---------- converti ---------- */
 /* ogni formato: [nome, spiegazione, estensione, funzione, password: '' | 'facoltativa' | 'necessaria'] */
 function formati(f) {
-  const o = f.obj, testo = s => s, k = o.spki && f.tipo !== 'key' ? chiaveDi(o)?.obj : f.tipo === 'key' ? o : null;
+  const o = f.obj, testo = s => s, privata = o.spki && f.tipo !== 'key' ? chiaveDi(o)?.obj : f.tipo === 'key' ? o : null, k = privata?.pkcs8 ? privata : null, forma = o.key?.alg === 'EC' && !keys.CURVES[o.key.curveOid] ? null : o.spki && (o.info || o.key);
   const chiave = async (p, vecchio) => p ? io.toPem('ENCRYPTED PRIVATE KEY', await keys.encryptPkcs8(k.pkcs8, p, vecchio)) : pem(k), tutti = certificati();
-  const linea = () => chain.paths(o, tutti).then(([p]) => p.certs), usaChiave = k ? [chiaveDi(o)] : [];
+  const linea = () => chain.paths(o, tutti).then(([p]) => p.certs), usaChiave = k ? [chiaveDi(o)] : [], json = x => JSON.stringify(x, null, 2) + '\n', conf = f.tipo === 'cert' || f.tipo === 'csr' ? pki.profileOf(o) : null, pubblica = {info: o.info || o.key, spki: o.spki}, dkim = pubblica.info && /^(RSA|Ed25519)/.test(pubblica.info.alg);
   const lista = {
     cert: () => [['PEM', 'Testo Base64: Linux, Apache, nginx, apparati di rete.', '.crt', () => io.pemOf(o)], ['DER', 'Binario: Windows, Java, Android.', '.cer', () => o.der],
       ['Catena in PEM', 'Il certificato e le CA intermedie, nell’ordine che vogliono i server web.', '-catena.pem', async () => testo((await catenaDi(o, tutti)).map(io.pemOf).join(''))],
       ['P7B (PKCS#7)', 'Tutta la catena in un file, senza chiave: Windows, Tomcat.', '.p7b', async () => io.toPem('PKCS7', pkcs.buildPkcs7(await linea()))],
       k && ['PFX (PKCS#12)', 'Certificato, catena e chiave in un file protetto: Windows, IIS, firewall, Java.', '.pfx', async (p, vecchio) => pkcs.buildPkcs12({certs: await linea(), key: k, password: p, friendlyName: o.name, legacy: vecchio}), 'necessaria', usaChiave],
       k && ['PEM unico con la chiave', 'Certificato, catena e chiave di seguito: HAProxy e molti apparati.', '.pem', async (p, vecchio) => (await catenaDi(o, tutti)).map(io.pemOf).join('') + await chiave(p, vecchio), 'facoltativa', usaChiave],
-      ['Chiave pubblica', 'Solo la chiave pubblica, in PEM.', '.pub', () => io.toPem('PUBLIC KEY', o.spki)]],
-    csr: () => [['PEM', 'Il formato che chiedono le CA.', '.csr', () => io.pemOf(o)], ['DER', 'Binario.', '.der', () => o.der]],
-    key: () => [['PEM (PKCS#8)', 'Il formato attuale: con una password la chiave esce cifrata.', '.key', chiave, 'facoltativa', [f]],
+      k && ['Keystore Java (JKS)', 'Certificato, catena e chiave per Java, anche di versioni vecchie: Tomcat, WebLogic.', '.jks', async p => other.buildKeystore({certs: await linea(), key: k, password: p, alias: nomeFile(o.name)}), 'necessaria', usaChiave],
+      ['Truststore Java (JKS)', 'Tutti i certificati sul banco, che Java considererà fidati.', '-truststore.jks', p => other.buildKeystore({certs: tutti, password: p}), 'necessaria'],
+      ['Chiave pubblica', 'Solo la chiave pubblica, in PEM.', '.pub', () => io.toPem('PUBLIC KEY', o.spki)],
+      !o.isCA && ['Configurazione OpenSSL', 'Per creare la stessa richiesta su un altro computer, così la chiave nasce lì e non si sposta.', '.cnf', () => report.opensslConf(conf, o.key)],
+      !o.isCA && o.key.alg !== 'Ed25519' && ['Configurazione certreq', 'La stessa richiesta, da creare in un server Windows.', '.inf', () => report.certreqInf(conf, o.key)],
+      (o.isCA || o.san.some(s => s.type === 'DNS')) && ['Record DNS TLSA (DANE)', 'Dichiara nel DNS la chiave del server. Serve una zona firmata con DNSSEC.', '-tlsa.txt', () => other.tlsa(o)]],
+    csr: () => [['PEM', 'Il formato che chiedono le CA.', '.csr', () => io.pemOf(o)], ['DER', 'Binario.', '.der', () => o.der],
+      ['Configurazione OpenSSL', 'Per creare la stessa richiesta su un altro computer.', '.cnf', () => report.opensslConf(conf, o.key)], o.key.alg !== 'Ed25519' && ['Configurazione certreq', 'La stessa richiesta, da creare in un server Windows.', '.inf', () => report.certreqInf(conf, o.key)]],
+    key: () => !k ? [['Chiave pubblica', 'La chiave privata resta nel suo archivio: si può esportare solo la parte pubblica.', '.pub', () => io.toPem('PUBLIC KEY', o.spki)]] : [['PEM (PKCS#8)', 'Il formato attuale: con una password la chiave esce cifrata.', '.key', chiave, 'facoltativa', [f]],
       o.info.alg !== 'Ed25519' && [o.info.alg === 'EC' ? 'PEM tradizionale (SEC1)' : 'PEM tradizionale (PKCS#1)', 'Per programmi e apparati datati. Esce sempre in chiaro.', '.key', () => { const t = keys.toTraditional(o); return io.toPem(t.label, t.der); }, '', [f]],
-      ['DER (PKCS#8)', 'Binario, per Java. Con una password la chiave esce cifrata.', '.der', async (p, vecchio) => p ? keys.encryptPkcs8(o.pkcs8, p, vecchio) : o.pkcs8, 'facoltativa', [f]], ['Chiave pubblica', 'Solo la parte pubblica, in PEM.', '.pub', () => io.toPem('PUBLIC KEY', o.spki)]],
-    pub: () => [['PEM', 'Testo Base64.', '.pub', () => io.toPem('PUBLIC KEY', o.spki)], ['DER', 'Binario.', '.der', () => o.spki]],
+      ['DER (PKCS#8)', 'Binario, per Java. Con una password la chiave esce cifrata.', '.der', async (p, vecchio) => p ? keys.encryptPkcs8(o.pkcs8, p, vecchio) : o.pkcs8, 'facoltativa', [f]], ['Chiave pubblica', 'Solo la parte pubblica, in PEM.', '.pub', () => io.toPem('PUBLIC KEY', o.spki)],
+      ['OpenSSH', 'Per ssh e Git. Con una password la chiave esce cifrata.', '', p => other.sshPrivate(o, p), 'facoltativa', [f]], ['OpenSSH pubblica', 'La riga da aggiungere ad authorized_keys.', '.ssh.pub', () => other.sshLine(o)],
+      ['JWK', 'La chiave privata per servizi web e JWT. Esce sempre in chiaro.', '.jwk', async () => json(await other.toJwk(o, true)), '', [f]], ['JWK pubblica (JWKS)', 'La chiave da pubblicare per verificare i JWT.', '.jwks', async () => json({keys: [await other.toJwk(o, false)]})],
+      dkim && ['Record DNS DKIM', 'Autorizza questa chiave a firmare la posta del dominio: cambia selettore e dominio.', '-dkim.txt', () => other.dkim(o)]],
+    pub: () => [['PEM', 'Testo Base64.', '.pub', () => io.toPem('PUBLIC KEY', o.spki)], ['DER', 'Binario.', '.der', () => o.spki], forma !== null && !/P-224|secp256k1|brainpool/.test(o.info.curve || '') && ['OpenSSH', 'La riga da aggiungere ad authorized_keys.', '.ssh.pub', () => other.sshLine(o)], ['JWK (JWKS)', 'La chiave da pubblicare per verificare i JWT.', '.jwks', async () => json({keys: [await other.toJwk(o, false)]})], dkim && ['Record DNS DKIM', 'Autorizza questa chiave a firmare la posta del dominio: cambia selettore e dominio.', '-dkim.txt', () => other.dkim(o)]],
+    cms: () => [['DER', 'Binario: il formato dei file .p7m.', o.stamp ? '.tst' : o.form === 'encrypted' ? '.p7e' : o.content ? '.p7m' : '.p7s', () => o.der], ['PEM', 'Testo Base64: OpenSSL e posta elettronica.', '.pem', () => io.pemOf(o)]],
     crl: () => [['PEM', 'Testo Base64: Linux, OpenSSL.', '.crl.pem', () => io.pemOf(o)], ['DER', 'Binario: Windows e siti di distribuzione.', '.crl', () => o.der]],
     ocsp: () => [['DER', 'Binario.', '.ocsp', () => o.der]],
   }[f.tipo]().filter(Boolean);
   if (fogli.length > 1) lista.push(['Tutto il banco in ZIP', 'Ogni elemento in un file PEM. La password protegge le chiavi private.', '.zip', async (p, vecchio) => {
     const files = [], usati = new Set();
     for (const x of fogli) {
-      const [base, est, dati] = x.tipo === 'key' ? [nomeDi(x), '.key', p ? io.toPem('ENCRYPTED PRIVATE KEY', await keys.encryptPkcs8(x.obj.pkcs8, p, vecchio)) : pem(x.obj)] : x.tipo === 'pub' ? [nomeDi(x), '.pub', io.toPem('PUBLIC KEY', x.obj.spki)] : x.tipo === 'ocsp' ? ['risposta', '.ocsp', x.obj.der] : [nomeDi(x), {cert: '.crt', csr: '.csr', crl: '.crl.pem'}[x.tipo], io.pemOf(x.obj)];
+      const [base, est, dati] = x.tipo === 'key' && !x.obj.pkcs8 ? [nomeDi(x), '.pub', io.toPem('PUBLIC KEY', x.obj.spki)] : x.tipo === 'key' ? [nomeDi(x), '.key', p ? io.toPem('ENCRYPTED PRIVATE KEY', await keys.encryptPkcs8(x.obj.pkcs8, p, vecchio)) : pem(x.obj)] : x.tipo === 'pub' ? [nomeDi(x), '.pub', io.toPem('PUBLIC KEY', x.obj.spki)] : x.tipo === 'ocsp' ? ['risposta', '.ocsp', x.obj.der] : x.tipo === 'cms' ? [senzaFirma(nomeDi(x)), x.obj.content ? '.p7m' : x.obj.form === 'encrypted' ? '.p7e' : '.p7s', x.obj.der] : [nomeDi(x), {cert: '.crt', csr: '.csr', crl: '.crl.pem'}[x.tipo], io.pemOf(x.obj)];
       let nome = nomeFile(base) + est, n = 2; while (usati.has(nome)) nome = `${nomeFile(base)}-${n++}${est}`; usati.add(nome);
       files.push({name: nome, data: typeof dati === 'string' ? CERT.enc.encode(dati) : dati});
     }
@@ -709,29 +781,70 @@ async function converti(valido) {
   $('fTitolo').textContent = nomeDi(scelto);
   opzioni($('fFormato'), lista.map(([n]) => [n, n])); if (lista.some(([n]) => n === prima)) $('fFormato').value = prima;
   formato = lista.find(([n]) => n === $('fFormato').value);
-  const [, dice, est, , password] = formato, nome = (est === '.zip' ? 'banco' : nomeFile(nomeDi(scelto))) + est;
+  const [, dice, est, , password] = formato, nome = (est === '.zip' ? 'banco' : nomeFile(scelto.tipo === 'cms' ? senzaFirma(nomeDi(scelto)) : nomeDi(scelto))) + est;
   $('fDice').textContent = dice + (scelto.tipo === 'cert' && !chiaveDi(scelto.obj) && est !== '.zip' ? ' Per PFX e PEM con la chiave metti sul banco anche la chiave privata.' : '');
   $('fSegreto').hidden = !password; $('fPasswordNome').textContent = password === 'necessaria' ? 'Password del file' : 'Password (vuoto = chiave in chiaro)';
-  $('fVecchio').hidden = !password; $('fErrore').textContent = ''; $('fNome').textContent = nome;
+  $('fVecchio').hidden = !password || /JKS|OpenSSH/.test(formato[0]); $('fErrore').textContent = ''; $('fNome').textContent = nome;
   /* l'anteprima non mostra chiavi private: si vedono solo scaricandole o copiandole */
-  const muto = !!password || /tradizionale/.test(formato[0]), dati = muto ? null : await formato[3]();
+  const muto = !!password || /tradizionale|^JWK$/.test(formato[0]), dati = muto ? null : await formato[3]();
   if (!valido()) return;
-  $('fCopia').hidden = ['.pfx', '.zip'].includes(est) || formato[0].startsWith('DER');
-  $('fTesto').textContent = muto ? est === '.zip' ? `${quanti(fogli.length, 'file', 'file')} da scaricare.` : 'Contiene la chiave privata: qui non viene mostrata.' : typeof dati === 'string' ? dati : `File binario, ${dati.length.toLocaleString('it-IT')} byte.`;
+  $('fCopia').hidden = /\.(pfx|zip|jks)$/.test(est) || formato[0].startsWith('DER');
+  $('fTesto').textContent = muto ? est === '.zip' ? `${quanti(fogli.length, 'file', 'file')} da scaricare.` : /^Trust/.test(formato[0]) ? quanti(certificati().length, 'certificato fidato', 'certificati fidati') + '.' : 'Contiene la chiave privata: qui non viene mostrata.' : typeof dati === 'string' ? dati : `File binario, ${dati.length.toLocaleString('it-IT')} byte.`;
 }
 $('fFormato').addEventListener('change', mostra);
 async function esporta(fine) {
   $('fErrore').textContent = '';
   if (formato[4] === 'necessaria' && !$('fPassword').value) { $('fErrore').textContent = 'Scrivi una password: servirà per aprire il file.'; $('fPassword').focus(); return; }
-  try { const usa = formato, nome = $('fNome').textContent; await fine(await usa[3](usa[4] ? $('fPassword').value : '', $('fCompat').checked), nome); if (usa[5]) salvate(usa[5].filter(Boolean)); }
+  try { const usa = formato, nome = $('fNome').textContent; if (usa[4] === 'necessaria' && /JKS/.test(usa[0]) && $('fPassword').value.length < 6) throw new Error('Java vuole una password di almeno 6 caratteri'); await fine(await usa[3](usa[4] ? $('fPassword').value : '', $('fCompat').checked), nome); if (usa[5]) salvate(usa[5].filter(Boolean)); }
   catch (e) { $('fErrore').textContent = e.message; }
 }
 $('fScarica').addEventListener('click', () => esporta((dati, nome) => scarica(nome, dati)));
 $('fCopia').addEventListener('click', () => esporta(dati => copia(dati)));
 
+/* ---------- firma ---------- */
+let fare = 'firma', fileScelto = null;
+const puoFirmare = f => !f.obj.keyUsage || f.obj.keyUsage.some(u => u === 'digitalSignature' || u === 'nonRepudiation');
+const puoRicevere = f => /^(RSA|EC)$/.test(f.obj.key.alg) && !(f.obj.key.alg === 'EC' && !keys.CURVES[f.obj.key.curveOid]) && (!f.obj.keyUsage || f.obj.keyUsage.includes(f.obj.key.alg === 'EC' ? 'keyAgreement' : 'keyEncipherment'));
+function firma() {
+  for (const b of $('sCosa').children) b.setAttribute('aria-pressed', String(b.dataset.cosa === fare));
+  const chi = del('cert').filter(f => chiaveDi(f.obj) && puoFirmare(f)), per = del('cert').filter(puoRicevere), si = fare === 'firma', segnati = spunte('sPerChi');
+  $('sDice').textContent = si ? chi.length ? 'Chi riceve il file può controllare chi lo ha firmato e che non sia cambiato.' : 'Serve sul banco il tuo certificato con la sua chiave privata, per esempio in un PFX.' : per.length ? 'Il file si aprirà solo con la chiave privata dei certificati scelti.' : 'Serve sul banco il certificato di chi deve riceverlo, con una chiave adatta a cifrare.';
+  $('sFileNome').textContent = fileScelto ? `${fileScelto.nome}, ${fileScelto.dati.length.toLocaleString('it-IT')} byte${si && fileScelto.base ? ', già firmato: la tua firma si aggiunge' : ''}` : 'Nessun file scelto';
+  opzioni($('sChi'), chi.map(f => [f.id, nomeDi(f)])); $('sChiRiga').hidden = !si || !chi.length; $('sSeparataRiga').hidden = !si || !chi.length || !!fileScelto?.base;
+  $('sPer').hidden = si || !per.length; $('sPerChi').replaceChildren(...per.map(f => spunta(f.id, nomeDi(f)))); spunte('sPerChi', segnati);
+  $('sVai').textContent = si ? 'Firma il file' : 'Cifra il file'; $('sVai').disabled = !(si ? chi : per).length;
+}
+$('sCosa').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { fare = b.dataset.cosa; $('sErrore').textContent = ''; $('sEsito').hidden = true; mostra(); } });
+$('sFile').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  $('sErrore').textContent = ''; $('sEsito').hidden = true;
+  if (file.size > 2e8) { $('sErrore').textContent = 'Il file è troppo grande: il limite è 200 MB'; return; }
+  const dati = new Uint8Array(await file.arrayBuffer()), gia = /\.p7m$/i.test(file.name) ? (await io.load(dati)).items.find(i => i.type === 'cms' && i.obj.form === 'signed' && i.obj.content)?.obj : null;
+  fileScelto = {nome: file.name, dati: gia ? gia.content : dati, base: gia}; mostra();
+});
+$('sModulo').addEventListener('submit', async e => {
+  e.preventDefault(); $('sErrore').textContent = ''; $('sEsito').hidden = true;
+  try {
+    if (!fileScelto) throw new Error('Scegli prima il file');
+    $('sVai').disabled = true; const {nome, dati, base} = fileScelto; let file, come, dice;
+    if (fare === 'firma') {
+      const f = del('cert').find(x => x.id === $('sChi').value), staccata = $('sSeparata').checked && !base;
+      file = await agganci.firmato(await cms.signCms({content: dati, detached: staccata, cert: f.obj, key: chiaveDi(f.obj).obj, chain: (await catenaDi(f.obj, certificati())).slice(1), base}));
+      come = /\.p7m$/i.test(nome) ? nome : nome + (staccata ? '.p7s' : '.p7m'); dice = staccata ? 'Va consegnata insieme al file originale.' : quanti(file.signers.length, 'firma', 'firme') + ' in un solo file, con il contenuto.';
+    } else {
+      const chi = spunte('sPerChi').map(id => fogli.find(f => f.id === id).obj); if (!chi.length) throw new Error('Scegli almeno un destinatario');
+      file = await cms.encryptCms(base ? base.der : dati, chi); come = nome + '.p7e'; dice = 'Lo può aprire ' + chi.map(c => c.name).join(', ') + '.';
+    }
+    $('sEsito').replaceChildren(h('div', {class: 'esito'}, sigillo('PASS'), h('div', null, h('h2', {class: 'big'}, fare === 'firma' ? 'File firmato' : 'File cifrato'), h('p', null, come))), h('p', null, dice), h('div', {class: 'row'}, tasto('Scarica', () => scarica(come, file.der), 'go'), tasto('Metti sul banco', async () => { scelto = (await metti([{type: 'cms', obj: file}], false, come))[0]; vai('leggi'); })));
+    $('sEsito').hidden = false;
+  } catch (e) { $('sErrore').textContent = e.message; }
+  mostra();
+});
+
 /* ---------- confronta ---------- */
 function campiDi(f) {
   const o = f.obj;
+  if (f.tipo === 'cms') return o.form === 'encrypted' ? [['Cifratura', o.cipherName], ['Destinatari', String(o.recipients.length)]] : [['Firme', String(o.signers.length)], ...f.firme.map((v, i) => [`Firma ${i + 1}`, [v.cert?.name, fmt(v.time)].filter(Boolean).join(', ')]), ['Contenuto', o.content ? `${o.content.length.toLocaleString('it-IT')} byte` : 'separato']];
   if (f.tipo === 'crl') return [['Emittente', o.issuer.str], ['Numero', o.number || ''], ['Emessa', fmt(o.thisUpdate)], ['Prossimo aggiornamento', fmt(o.nextUpdate)], ['Revocati', String(o.revoked.length)], ['Firma', o.sigAlg]];
   if (f.tipo === 'ocsp') return [['Prodotta il', fmt(o.producedAt)], ['Risponde', o.responderId || ''], ...o.responses.map(r => [r.serial, r.status])];
   const info = o.info || o.key, chiave = [['Chiave', keys.keyLabel(info)], ['Chiave pubblica, ultimi byte', hex(info.keyBytes.slice(-24), ':')]];
@@ -794,6 +907,11 @@ async function revoca(valido) {
     crl.length ? h('p', null, 'CRL: ', crl.flatMap((u, i) => [i ? ', ' : '', h('a', {href: u, target: '_blank', rel: 'noopener noreferrer'}, u)])) : c && h('p', null, 'Il certificato non indica una CRL.'),
     c && !emittente && h('p', null, 'Per preparare la richiesta OCSP metti sul banco anche il certificato di chi lo ha emesso.'),
     emittente && h('div', {class: 'row'}, tasto('Scarica la richiesta OCSP', async () => scarica(nome + '.ocsp-richiesta', await x509.buildOcspRequest(c, emittente)), 'go'), comando && tasto('Copia il comando', () => copia(comando))),
+    emittente && chiaveDi(emittente) && [h('div', {class: 'row'}, tasto('Crea una risposta OCSP', async () => {
+      /* vale ciò che dice la CRL più recente sul banco */
+      const elenco = del('crl').map(f => f.obj).filter(x => x.issuer.norm === emittente.subject.norm && !x.partial).sort((a, b) => b.thisUpdate - a.thisUpdate)[0], voce = elenco?.revoked.find(r => r.serial === c.serial);
+      const [f] = await metti([{type: 'ocsp', obj: await x509.buildOcspResponse({cert: c, issuer: emittente, key: chiaveDi(emittente).obj, status: voce ? 'revoked' : 'good', date: voce?.date, reason: voce?.reason})}]); scelto = f; vai('leggi');
+    })), h('p', null, 'La risposta creata qui vale 7 giorni e segue la CRL sul banco: serve per lo stapling di un server interno (ssl_stapling_file di nginx).')],
     emittente && (comando ? [h('p', null, 'Poi, nella cartella dove l’hai scaricata:'), h('pre', null, comando)] : h('p', null, 'Il certificato non indica un servizio OCSP: la richiesta va inviata all’indirizzo della CA.'))].flat().filter(Boolean));
 }
 $('rCa').addEventListener('change', () => { segnati = new Set(); mostra(); });
@@ -813,6 +931,7 @@ $('rModulo').addEventListener('submit', async e => {
 
 if (!window.isSecureContext || !crypto.subtle) { $('errore').textContent = 'Questo browser non mette a disposizione la crittografia (WebCrypto): apri la pagina da https o dal disco, con un browser aggiornato.'; $('banco').querySelectorAll('button,input,textarea').forEach(e => { e.disabled = true; }); }
 modello('web'); mostra();
+window.ultracert?.({$, h, tasto, kv, prove, intestazione, incisa, sigillo, stato, avvisa, copia, scarica, nomeFile, quanti, opzioni, salvate, VISTE, VUOTO, agganci, apri, metti, racconta, principale, mostra, vai, del, certificati, chiaveDi, scadenza, tipoDi, pem, catenaDi, catena: () => catenaScelta, get fogli() { return fogli; }, get scelto() { return scelto; }, set scelto(f) { scelto = f; }});
 })();
 </script>
 </body>
