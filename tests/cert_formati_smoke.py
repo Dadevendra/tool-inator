@@ -173,7 +173,7 @@ def check(browser, base, errors):
         tab('Crea')
         page.locator('[data-cosa=pki]').click()
         page.locator('#pDa').select_option(label='Radice')
-        expect(page.locator('#pRoot')).to_be_hidden()
+        expect(page.locator('#pNuova')).to_be_hidden()
         page.locator('#pHost').fill('uno.example.it\ndue.example.it')
         page.locator('#pModello').select_option('web')
         page.locator('#cChiave').select_option('P-256')

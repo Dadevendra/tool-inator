@@ -100,8 +100,8 @@ test('PKCS#12 e PKCS#7: scambio nei due versi, file vecchi compresi', async () =
 
 test('certificati emessi: OpenSSL accetta la catena con ogni tipo di chiave', async () => {
   for (const type of Object.keys(KINDS)) {
-    const p = await pki.createPki({ root: 'Radice ' + type, inter: 'Intermedia', hosts: ['srv.example.it, 10.0.0.9, 2001:db8::9'], org: 'Prova', country: 'IT', keyType: type, days: 90 });
-    put('root.pem', io.pemOf(p.root.cert)); put('inter.pem', io.pemOf(p.inter.cert)); put('leaf.pem', io.pemOf(p.leaves[0].cert));
+    const p = await pki.createPki({ root: 'Radice ' + type, inters: ['Intermedia'], hosts: ['srv.example.it, 10.0.0.9, 2001:db8::9'], org: 'Prova', country: 'IT', keyType: type, days: 90 });
+    put('root.pem', io.pemOf(p.root.cert)); put('inter.pem', io.pemOf(p.inters[0].cert)); put('leaf.pem', io.pemOf(p.leaves[0].cert));
     for (const host of ['-verify_hostname srv.example.it', '-verify_ip 10.0.0.9', '-verify_ip 2001:db8::9']) assert.match(openssl(`verify -x509_strict -purpose sslserver ${host} -CAfile root.pem -untrusted inter.pem leaf.pem`), /OK/);
     assert.equal(p.leaves[0].cert.keyUsage.includes('keyEncipherment'), type.startsWith('RSA'));
   }

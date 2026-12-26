@@ -1908,13 +1908,16 @@ function pkiRow(line, template) {
   for (const g of san) { const wrong = X.validateSan(g); if (wrong) throw new Error(g.value + ': ' + wrong); }
   return { template, san, name: (free ? first : san[0].value).slice(0, 64) };
 }
-/* radice, intermedia facoltativa e un certificato per riga; `templates[i]`, se c'è, è il modello della riga i. Con `issuer` ({cert, key}) firma una CA che c'è già */
-async function createPki({ root, inter, hosts, org, country, keyType, days, issuer = null, template = 'mtls', templates = [] }) {
+/* radice, CA intermedie in ordine (ognuna firmata da quella prima, l'ultima firma i certificati) e un certificato per riga; `templates[i]`, se c'è, è il modello della riga i. Con `issuer` ({cert, key}) firma una CA che c'è già */
+async function createPki({ root, inters = [], hosts, org, country, keyType, days, issuer = null, template = 'mtls', templates = [] }) {
   const T = id => TEMPLATES.find(t => t.id === id), dn = name => [['C', country], ['O', org], ['CN', name]].filter(x => x[1]), rows = hosts.map((line, i) => pkiRow(line, templates[i] || template));
   const make = async (template, name, issuer, extra = {}) => { const key = await CERT.keys.generate(keyType); return { cert: await create({ ...T(template), subject: dn(name), ...extra }, key.spki, issuer, key), key }; };
-  const top = issuer || await make('root', root, null, { pathLen: null }), middle = inter && !issuer ? await make('inter', inter, top) : null, leaves = [];
-  for (const r of rows) leaves.push(await make(r.template, r.name, middle || top, { san: r.san, days }));
-  return { root: issuer ? null : top, inter: middle, leaves };
+  if (new Set([root, ...inters]).size <= inters.length) throw new Error('Due CA della catena hanno lo stesso nome');
+  if (inters.length > 9) throw new Error('Una catena può avere al massimo 9 CA intermedie');
+  const top = issuer || await make('root', root, null, { pathLen: null }), middle = [], leaves = [];
+  if (!issuer) for (const [i, name] of inters.entries()) middle.push(await make('inter', name, middle[i - 1] || top, { pathLen: inters.length - 1 - i }));
+  for (const r of rows) leaves.push(await make(r.template, r.name, middle[middle.length - 1] || top, { san: r.san, days }));
+  return { root: issuer ? null : top, inters: middle, leaves };
 }
 CERT.pki = { TEMPLATES, create, request, renew, createPki, pkiRow, profileOf, otherExtensions };
 })();

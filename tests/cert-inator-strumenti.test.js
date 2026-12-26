@@ -14,13 +14,25 @@ test('nomi alternativi: un nome ripetuto entra una volta sola', async () => {
 
 test('CA completa: ogni riga con il suo modello, tutto controllato prima di creare le chiavi', async () => {
   const hosts = ['www.example.it', 'vpn.example.it, 10.0.0.2', 'Mario Rossi', 'Anna Bianchi, anna@example.it', 'Società'], templates = ['', 'vpn', 'code', 'mail', 'client'];
-  const p = await pki.createPki({ root: 'Radice', inter: 'Intermedia', hosts, templates, template: 'web', org: 'X', country: 'IT', keyType: 'P-256', days: 90 });
-  put('r.pem', io.pemOf(p.root.cert)); put('i.pem', io.pemOf(p.inter.cert));
+  const p = await pki.createPki({ root: 'Radice', inters: ['Intermedia'], hosts, templates, template: 'web', org: 'X', country: 'IT', keyType: 'P-256', days: 90 });
+  put('r.pem', io.pemOf(p.root.cert)); put('i.pem', io.pemOf(p.inters[0].cert));
   assert.deepEqual(p.leaves.map(l => l.cert.name), ['www.example.it', 'vpn.example.it', 'Mario Rossi', 'Anna Bianchi', 'Società']);
   assert.deepEqual(p.leaves.map(l => l.cert.san.map(s => s.type).join()), ['DNS', 'DNS,IP', '', 'email', '']);
   for (const [i, purpose] of ['sslserver', 'sslserver', 'any', 'smimesign', 'sslclient'].entries()) { put('f.pem', io.pemOf(p.leaves[i].cert)); openssl(`verify -x509_strict -purpose ${purpose} -CAfile r.pem -untrusted i.pem f.pem`); }
   assert.match(openssl(`x509 -in ${put('c.pem', io.pemOf(p.leaves[2].cert))} -noout -text`), /Code Signing/);
   for (const [line, id] of [['Mario Rossi', 'web'], ['a_b.example!', 'client'], [',', 'web'], ['Anna, x y', 'mail']]) assert.throws(() => pki.pkiRow(line, id), Error, line);
+});
+
+test('CA completa: più CA intermedie, ognuna firmata da quella prima', async () => {
+  const build = inters => pki.createPki({ root: 'Radice', inters, hosts: ['www.example.it'], template: 'web', org: 'X', country: 'IT', keyType: 'P-256', days: 90 });
+  const p = await build(['Gruppo', 'Azienda', 'Reparto']), all = [p.root, ...p.inters, ...p.leaves].map(x => x.cert);
+  for (let i = 1; i < all.length; i++) assert.equal(all[i].issuer.CN, all[i - 1].name);
+  assert.deepEqual(p.inters.map(x => x.cert.pathLen), [2, 1, 0]);
+  put('radice.pem', io.pemOf(all[0])); put('mezzo.pem', all.slice(1, 4).map(io.pemOf).join('')); put('foglia.pem', io.pemOf(all[4]));
+  openssl('verify -x509_strict -purpose sslserver -CAfile radice.pem -untrusted mezzo.pem foglia.pem');
+  assert.equal((await chain.paths(all[4], all))[0].certs.length, 5);
+  const none = await build([]); assert.equal(none.inters.length, 0); assert.equal(none.leaves[0].cert.issuer.CN, 'Radice');
+  await assert.rejects(build(['Gruppo', 'Radice']), /stesso nome/); await assert.rejects(build([...'abcdefghij']), /al massimo 9/);
 });
 
 test('vincoli di una CA: gli intervalli di indirizzi restano indirizzi', async () => {

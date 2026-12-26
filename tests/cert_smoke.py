@@ -104,7 +104,7 @@ def check(browser, base, errors):
         tab('Verifica')
         verdict = page.locator('#vEsito h2')
         expect(verdict).to_have_text('Valido')
-        expect(page.locator('.catena li')).to_have_count(2)
+        expect(page.locator('#vEsito .catena li')).to_have_count(2)
         page.locator('#vHost').fill('altro.example.it')
         expect(verdict).to_have_text('Non valido')
         expect(page.locator('#vProve')).to_contain_text('non vale per altro.example.it')
@@ -430,7 +430,7 @@ def check(browser, base, errors):
             assert openssl(f'x509 -in {name} -noout -startdate -dateopt iso_8601').strip() == f'notBefore={start} 00:00:00Z'
             page.locator('#cDal').fill('')
         page.locator('[data-cosa=pki]').click()
-        for field, value, message in (('#pHost', '', 'almeno un nome'), ('#cGiorni', '0', 'da 1 a 3650'), ('#pRoot', '', 'Dai un nome')):
+        for field, value, message in (('#pHost', '', 'almeno un nome'), ('#cGiorni', '0', 'da 1 a 3650'), ('#pCatena input >> nth=0', '', 'Dai un nome')):
             page.locator('#pHost').fill('uno.example.it')
             page.locator(field).fill(value)
             page.locator('#crea').click()
@@ -448,7 +448,7 @@ def check(browser, base, errors):
         expect(page.locator('#vPercorso option')).to_have_count(2)
         expect(verdict).to_have_text('Valido')
         page.locator('#vPercorso').select_option('1')
-        expect(page.locator('.catena li').last).to_contain_text('scade fra')
+        expect(page.locator('#vEsito .catena li').last).to_contain_text('scade fra')
         expect(verdict).to_have_text('Valido, con avvertenze')
         page.get_by_role('button', name='Togli Radice dal banco').last.click()
 
@@ -510,8 +510,8 @@ def check(browser, base, errors):
             assert sum(b'BEGIN PRIVATE KEY' in archive.read(n) for n in names) == 1
         page.locator('#svuota').click()
         tab('Crea')
-        page.locator('#pRoot').fill('Radice due')
-        page.locator('#pInter').fill('')
+        page.get_by_label('CA radice', exact=True).fill('Radice due')
+        page.get_by_role('button', name='Togli CA intermedia').click()
         page.locator('#pPassword').fill('')
         page.locator('#pHost').fill('doppio.example.it\ndoppio.example.it')
         page.locator('#cChiave').select_option('P-256')

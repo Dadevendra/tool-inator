@@ -157,11 +157,127 @@ def check(browser, base, errors):
             assert usage.lower() in text.lower(), text
             openssl(f'verify -x509_strict -CAfile pki/ca/CA_radice_interna.crt -untrusted pki/ca/CA_intermedia_interna.crt pki/certificati/{name}.crt')
 
+        # La catena si crea e si riordina con il mouse, con le frecce e con il dito.
+        def drag(target, rows, start, end):
+            grip = target.locator(f'{rows} .maniglia')
+            grip.nth(start).scroll_into_view_if_needed()
+            a, b = grip.nth(start).bounding_box(), grip.nth(end).bounding_box()
+            x, y = a['x'] + a['width'] / 2, a['height'] / 2
+            target.mouse.move(x, a['y'] + y)
+            target.mouse.down()
+            target.mouse.move(x, b['y'] + y, steps=12)
+            target.mouse.up()
+        steps = page.locator('#pCatena input')
+
+        def order():
+            return [box.input_value() for box in steps.all()]
+        page.locator('[data-cosa=pki]').click()
+        page.locator('#pDa').select_option('')
+        for name in ('Reparto', 'Gruppo'):
+            page.locator('#pAggiungi').click()
+            page.keyboard.type(name)
+        drag(page, '#pCatena', 3, 1)
+        assert order() == ['CA radice interna', 'Gruppo', 'CA intermedia interna', 'Reparto']
+        page.keyboard.press('ArrowDown')
+        assert order() == ['CA radice interna', 'CA intermedia interna', 'Gruppo', 'Reparto']
+        page.keyboard.press('ArrowUp')
+        page.get_by_role('button', name='Togli CA intermedia 2').click()
+        steps.nth(0).fill('Radice lunga')
+        steps.nth(2).fill('Radice lunga')
+        page.locator('#pHost').fill('lunga.example.it')
+        page.locator('#crea').click()
+        expect(page.locator('#cErrore')).to_contain_text('stesso nome')
+        steps.nth(2).fill('Reparto')
+        page.locator('#crea').click()
+        expect(made.locator('h2')).to_have_text('CA creata, con 1 certificato')
+        assert made.locator('.rami b').all_inner_texts() == ['Radice lunga', 'Gruppo', 'Reparto', 'lunga.example.it']
+        with zipfile.ZipFile(here / save('Scarica lo ZIP', scope=made)) as archive:
+            archive.extractall(here / 'lunga')
+
+        def subjects(text):
+            return re.findall(r'subject=.*?CN ?= ?([^\n,]+)', text)
+
+        def in_pem(name):
+            return subjects(openssl(f'storeutl -noout -text -certs {name}').replace('Subject: ', 'subject='))
+        chain = 'lunga/certificati/lunga.example.it-catena.pem'
+        assert in_pem(chain) == ['lunga.example.it', 'Reparto', 'Gruppo']
+        openssl(f'verify -x509_strict -CAfile lunga/ca/Radice_lunga.crt -untrusted {chain} lunga/certificati/lunga.example.it.crt')
+
+        tab('Verifica')
+        page.get_by_role('button', name='Riordina o modifica').click()
+        row, note, convert = page.locator('#fFila b'), page.locator('#fFilaDice'), page.locator('#v-converti')
+        expect(row).to_have_text(['lunga.example.it', 'Reparto', 'Gruppo'])
+        expect(note).to_have_text('Ognuno è firmato da quello sotto.')
+        expect(page.locator('#fOrdina')).to_be_hidden()
+        drag(page, '#fFila', 0, 2)
+        expect(row).to_have_text(['Reparto', 'Gruppo', 'lunga.example.it'])
+        expect(page.get_by_role('button', name='Sposta lunga.example.it, 3 di 3')).to_be_focused()
+        expect(note).to_contain_text('Dove la linea è spezzata')
+        expect(page.locator('#fFila .rotto')).to_have_count(1)
+        assert in_pem(save('Scarica', 'mia.pem', convert)) == ['Reparto', 'Gruppo', 'lunga.example.it']
+        page.get_by_role('button', name='Sposta Reparto, 1 di 3').press('ArrowDown')
+        expect(row).to_have_text(['Gruppo', 'Reparto', 'lunga.example.it'])
+        expect(note).to_contain_text('Ognuno è firmato da quello sopra')
+        page.get_by_role('button', name='Togli Reparto', exact=True).click()
+        expect(row).to_have_text(['Gruppo', 'lunga.example.it'])
+        page.locator('#fAggiungi').select_option(label='CA intermedia: Reparto')
+        page.locator('#fAggiungi').select_option(label='CA radice: Radice lunga')
+        expect(row).to_have_text(['Gruppo', 'lunga.example.it', 'Reparto', 'Radice lunga'])
+        # Con la chiave il suo certificato resta il primo; l'ordine degli altri si cambia.
+        page.locator('#fFormato').select_option(label='PFX (PKCS#12)')
+        expect(row).to_have_text(['lunga.example.it', 'Gruppo', 'Reparto', 'Radice lunga'])
+        expect(page.locator('#fFila li').first.locator('button')).to_have_count(0)
+        page.locator('#fPassword').fill('x')
+        name = save('Scarica', scope=convert)
+        assert subjects(openssl(f'pkcs12 -in {name} -passin pass:x -nokeys')) == ['lunga.example.it', 'Gruppo', 'Reparto', 'Radice lunga']
+        page.locator('#fFormato').select_option(label='P7B (PKCS#7)')
+        name = save('Scarica', scope=convert)
+        assert subjects(openssl(f'pkcs7 -in {name} -print_certs -noout')) == ['Gruppo', 'lunga.example.it', 'Reparto', 'Radice lunga']
+        page.locator('#fOrdina').click()
+        expect(row).to_have_text(['lunga.example.it', 'Reparto', 'Gruppo', 'Radice lunga'])
+        expect(page.locator('#fOrdina')).to_be_hidden()
+        page.locator('#fFormato').select_option(label='Tutti i certificati in PEM')
+        expect(row).to_have_count(9)
+        expect(page.locator('#fFila .rotto')).to_have_count(0)
+        # Un elenco lungo scorre, anche mentre si trascina verso il bordo.
+        names = row.all_inner_texts()
+        page.locator('#fFila .maniglia').last.scroll_into_view_if_needed()
+        assert page.locator('#fFila').evaluate('list => list.scrollTop') > 0
+        a, b = page.locator('#fFila .maniglia').last.bounding_box(), page.locator('#fFila').bounding_box()
+        page.mouse.move(a['x'] + 16, a['y'] + 16)
+        page.mouse.down()
+        page.mouse.move(a['x'] + 16, b['y'] - 10, steps=10)
+        for shift in range(60):
+            page.mouse.move(a['x'] + 16, b['y'] - 10 - shift % 2)
+        page.mouse.up()
+        expect(row).to_have_text([names[-1], *names[:-1]])
+        # Un altro elemento riparte dalla sua catena.
+        sheet('Certificatowww').click()
+        page.locator('#fFormato').select_option(label='Catena in PEM')
+        expect(row).to_have_text(['www.example.it', 'CA intermedia interna'])
+
+        phone = browser.new_page(viewport={'width': 390, 'height': 800}, has_touch=True, is_mobile=True)
+        phone.on('pageerror', lambda error: errors.append(f'Cert-inator, telefono: {error}'))
+        phone.goto(f'{base}/Cert-inator.html#crea')
+        phone.locator('#tabs').get_by_role('link', name='Crea', exact=True).tap()
+        phone.locator('[data-cosa=pki]').tap()
+        phone.locator('#pCatena').scroll_into_view_if_needed()
+        grips, touch = phone.locator('#pCatena .maniglia'), phone.context.new_cdp_session(phone)
+        a, b = grips.nth(0).bounding_box(), grips.nth(1).bounding_box()
+        assert min(a['width'], a['height']) >= 44
+        x, y = a['x'] + a['width'] / 2, a['height'] / 2
+        touch.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': a['y'] + y}]})
+        for part in range(1, 11):
+            touch.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x, 'y': a['y'] + y + (b['y'] - a['y']) * part / 10}]})
+        touch.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+        assert [box.input_value() for box in phone.locator('#pCatena input').all()] == ['CA intermedia interna', 'CA radice interna']
+        phone.close()
+
         # Verifica: rapporti in ogni formato, albero da cui si sceglie un altro certificato.
         sheet('Certificatowww').click()
         tab('Verifica')
         tree = page.locator('#vAlbero')
-        expect(tree.locator('li')).to_have_count(5)
+        expect(tree.locator('li')).to_have_count(9)
         page.locator('#vHost').fill('sbagliato.example.it')
         expect(page.locator('#vEsito h2')).to_have_text('Non valido')
         sizes = {}

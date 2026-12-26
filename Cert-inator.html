@@ -61,6 +61,20 @@
 .catena li.manca::before{border-style:dotted;border-color:var(--soft)}
 .catena li:last-child{padding-bottom:0}
 .catena b{display:block;font-weight:600;overflow-wrap:anywhere}
+/* una catena che si riordina: la maniglia si trascina o si muove con le frecce */
+.riordina{position:relative}.riordina.molti{max-height:460px;margin:0 -12px;padding:0 12px;overflow:auto}
+.riordina li,.riordina li:last-child{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px;align-items:center;margin:0 -8px;padding:8px 8px 8px 44px}
+.riordina li::before{left:8px;top:11px}.riordina li:not(:last-child)::after{left:17px;top:33px;bottom:-9px}
+.riordina li.staccato::after,.riordina .preso::after{border-color:transparent!important}
+.riordina .preso{z-index:1;cursor:grabbing;user-select:none;border-radius:14px;background:var(--ivory);box-shadow:var(--key)}
+.riordina :is(.maniglia,.leva){width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;background:none;box-shadow:none;color:var(--soft);font-size:18px;line-height:1}
+.riordina :is(.maniglia,.leva):is(:hover,:focus-visible){color:var(--accent)}
+.riordina .maniglia{cursor:grab;touch-action:none}
+.riordina .maniglia::before{content:"";display:block;width:10px;height:15px;margin:auto;background:radial-gradient(circle,currentColor 1.4px,transparent 1.9px) 0 0/5px 5px}
+.riordina .preso .maniglia{cursor:grabbing}
+#pCatena li::before{top:24px}#pCatena li:not(:last-child)::after{top:46px;bottom:-22px}
+#pCatena p{grid-column:1/-1;font-size:14px}
+@media(pointer:coarse){.riordina :is(.maniglia,.leva){width:44px;height:44px}}
 .coppie{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px}
 .spunte{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
 fieldset{min-width:0;margin:0;padding:0;border:0}
@@ -184,7 +198,7 @@ thead th{border:0;color:var(--soft)}
       <div class="field" data-per="cert csr"><label for="cCN">Nome (Common Name)</label><input id="cCN" autocomplete="off" spellcheck="false" placeholder="www.example.it"></div>
       <div class="field" data-per="cert csr"><label for="cSan">Nomi alternativi (SAN), uno per riga: nomi, IP, email, URI</label><textarea id="cSan" rows="3" spellcheck="false" placeholder="www.example.it&#10;10.0.0.1"></textarea><div class="row" id="cSanRiga" hidden><p id="cSanDice" role="status"></p><button type="button" id="cSanOrdina">Ordina e togli i doppi</button></div></div>
       <div class="field" data-per="pki" id="pDaRiga"><label for="pDa">Firmati da</label><select id="pDa"></select></div>
-      <div class="coppie" data-per="pki" id="pNuova"><div class="field"><label for="pRoot">CA radice</label><input id="pRoot" value="CA radice interna"></div><div class="field"><label for="pInter">CA intermedia (vuoto = nessuna)</label><input id="pInter" value="CA intermedia interna"></div></div>
+      <fieldset data-per="pki" id="pNuova"><legend>Catena, dalla radice ai certificati</legend><ol class="catena riordina" id="pCatena"></ol><button type="button" id="pAggiungi">Aggiungi una CA intermedia</button></fieldset>
       <div class="field" data-per="pki"><label for="pHost">Un certificato per riga, con i suoi nomi separati da virgole</label><textarea id="pHost" rows="4" spellcheck="false" placeholder="fw01.example.it, 10.0.0.1&#10;*.example.it, example.it"></textarea></div>
       <div class="field" data-per="pki"><label for="pModello">Modello</label><select id="pModello"></select></div>
       <fieldset data-per="pki" id="pRigheRiga"><legend>Modello di ogni certificato</legend><div class="righe" id="pRighe"></div></fieldset>
@@ -238,6 +252,7 @@ thead th{border:0;color:var(--soft)}
       <h2 id="fTitolo"></h2>
       <div class="field"><label for="fFormato">Formato</label><select id="fFormato"></select></div>
       <p id="fDice"></p>
+      <fieldset id="fFilaRiga" hidden><legend>Certificati nel file, nell’ordine in cui li metti</legend><ol class="catena riordina" id="fFila"></ol><p id="fFilaDice" role="status"></p><div class="chiudi-riga"><select id="fAggiungi" aria-label="Aggiungi un certificato dal banco"></select><button type="button" id="fOrdina">Rimetti in ordine</button></div></fieldset>
       <div class="field" id="fSegreto"><label for="fPassword" id="fPasswordNome"></label><input type="password" id="fPassword" autocomplete="new-password"><label class="check"><input type="checkbox" data-mostra="fPassword">Mostra la password</label></div>
       <label class="check" id="fVecchio"><input type="checkbox" id="fCompat">Cifratura 3DES, per Windows prima del 2019 e apparati datati</label>
       <div class="row"><button class="go" id="fScarica">Scarica</button><button id="fCopia">Copia</button></div>
@@ -351,6 +366,35 @@ function cercabile({id, cerca: etichetta, titoli, voci, testo, celle, pulisci = 
   cerca.addEventListener('input', filtra); filtra();
   return [h('div', {class: 'field'}, h('label', {for: id}, etichetta), cerca), h('div', {class: 'tabella', tabindex: 0}, h('table', null, h('thead', null, h('tr', null, titoli.map(t => h('th', null, t)))), righe)), conta];
 }
+/* righe che si riordinano: con il mouse si prendono ovunque, con il dito dalla maniglia, da tastiera con le frecce. Eventi pointer e non «drag»: sul telefono non esiste, e il programma per Windows lo tiene per i file. Una riga senza maniglia resta ferma */
+function riordina(lista, sposta) {
+  const posto = li => [...lista.children].indexOf(li), mobile = li => li?.querySelector('.maniglia');
+  lista.addEventListener('keydown', e => {
+    if (!e.target.closest('.maniglia') || !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    e.preventDefault(); const li = e.target.closest('li'), altra = e.key === 'ArrowUp' ? li.previousElementSibling : li.nextElementSibling;
+    if (mobile(altra)) sposta(posto(li), posto(altra));
+  });
+  lista.addEventListener('pointerdown', e => {
+    const li = e.target.closest('li');
+    if (e.button || !mobile(li) || !e.target.closest('.maniglia') && (e.pointerType !== 'mouse' || e.target.closest('button,input'))) return;
+    const prima = [...lista.children], da = posto(li), fine = new AbortController(), dove = m => m.pageY + lista.scrollTop; let zero = dove(e);
+    li.setPointerCapture(e.pointerId); li.classList.add('preso');
+    li.addEventListener('pointermove', m => {
+      const y = li.offsetTop + dove(m) - zero, fondo = y + li.offsetHeight, qui = li.offsetTop, mezzo = x => x.offsetTop + x.offsetHeight / 2; let x;
+      /* si muovono le altre: spostando la riga presa il browser la lascerebbe. In su o in giù, mai avanti e indietro: le righe hanno altezze diverse */
+      if (mobile(x = li.previousElementSibling) && y < mezzo(x)) do li.after(x); while (mobile(x = li.previousElementSibling) && y < mezzo(x));
+      else while (mobile(x = li.nextElementSibling) && fondo > mezzo(x)) li.before(x);
+      zero += li.offsetTop - qui; li.style.translate = `0 ${dove(m) - zero}px`; li.scrollIntoView({block: 'nearest'});
+    }, {signal: fine.signal});
+    for (const tipo of ['pointerup', 'pointercancel']) li.addEventListener(tipo, () => {
+      fine.abort(); li.classList.remove('preso'); li.style.translate = ''; const a = posto(li);
+      if (tipo === 'pointercancel') lista.replaceChildren(...prima); else if (a !== da) sposta(da, a);
+    }, {signal: fine.signal});
+  });
+}
+const comandi = (nome, i, n, togli) => [h('button', {type: 'button', class: 'maniglia', title: 'Trascina, o premi le frecce su e giù', 'aria-label': `Sposta ${nome}, ${i + 1} di ${n}`}), n > 1 && h('button', {type: 'button', class: 'leva', 'aria-label': 'Togli ' + nome, onclick: togli}, '×')];
+const spostato = (lista, da, a) => { const l = [...lista]; l.splice(a, 0, ...l.splice(da, 1)); return l; };
+const allaManiglia = (lista, i) => lista.children[Math.min(i, lista.children.length - 1)]?.querySelector('.maniglia')?.focus();
 /* una chiave privata non esce senza password per distrazione */
 const inChiaro = () => confirm('La chiave privata esce senza password: chi ottiene il file può usarla. Continuo?');
 /* Ultracert-inator, il programma per Windows, apre questa stessa pagina e qui aggiunge la marca temporale; `base` è il file che aveva già altre firme */
@@ -473,8 +517,8 @@ $('svuota').addEventListener('click', () => {
   fogli = []; chiusi = []; scelto = null; $('errore').textContent = ''; for (const id of ['fPassword', 'pPassword', 'password', 'vHost', 'vData', 'bCerca', 'bScade', 'bOrdine']) $(id).value = ''; $('creato').hidden = true; mostra(); $('incolla').focus();
 });
 $('esempio').addEventListener('click', async () => {
-  const p = await pki.createPki({root: 'CA radice di esempio', inter: 'CA intermedia di esempio', hosts: ['www.example.it, example.it, 10.0.0.1'], org: 'Esempio', country: 'IT', keyType: 'P-256', days: 90});
-  const messi = await metti([p.leaves[0], p.inter, p.root].map(x => ({type: 'cert', obj: x.cert})).concat([p.leaves[0], p.inter].map(x => ({type: 'key', obj: x.key}))));
+  const p = await pki.createPki({root: 'CA radice di esempio', inters: ['CA intermedia di esempio'], hosts: ['www.example.it, example.it, 10.0.0.1'], org: 'Esempio', country: 'IT', keyType: 'P-256', days: 90});
+  const messi = await metti([p.leaves[0], p.inters[0], p.root].map(x => ({type: 'cert', obj: x.cert})).concat([p.leaves[0], p.inters[0]].map(x => ({type: 'key', obj: x.key}))));
   scelto = messi[0]; racconta(messi, []);
 });
 $('elenco').addEventListener('click', () => scarica('certificati.csv', report.csv([['Nome', 'Tipo', 'Emittente', 'Nomi alternativi', 'Valido dal', 'Valido fino al', 'Giorni rimasti', 'Chiave', 'Numero di serie'],
@@ -684,7 +728,8 @@ async function verifica(valido) {
     h('div', {class: 'esito'}, sigillo(v), h('div', null, h('h2', {class: 'big'}, p.complete || v === 'FAIL' ? verdetti[v] : v === 'WARN' ? 'Qualche avvertenza' : 'Nessun problema trovato'), h('p', null, [per('FAIL').length && quanti(per('FAIL').length, 'problema', 'problemi'), per('WARN').length && quanti(per('WARN').length, 'avvertenza', 'avvertenze'), quanti(per('PASS').length, 'controllo superato', 'controlli superati'), per('NOT_CHECKED').length && `${per('NOT_CHECKED').length} non eseguiti`].filter(Boolean).join(', ')))),
     h('ol', {class: 'catena'}, p.certs.map((x, i) => h('li', {class: firme[i]?.status === 'FAIL' && 'rotto'}, h('b', null, x.name), h('p', null, `${i === 0 && !x.isCA ? 'Certificato' : x.selfIssued ? 'CA radice' : 'CA intermedia'}, ${scadenza(x)[1]}`))),
       !p.complete && h('li', {class: 'manca'}, h('b', null, p.suspect ? 'Firma non valida' : 'Manca: ' + (ultimo.issuer.CN || ultimo.issuer.str)), !p.suspect && url && h('p', null, 'Scaricalo da ', h('a', {href: url, target: '_blank', rel: 'noopener noreferrer'}, url), ' e mettilo sul banco'))),
-    h('div', {class: 'row'}, tasto('Scarica la catena', () => scarica(nomeFile(c.name) + '-catena.pem', catenaScelta.certs.filter(x => !x.selfIssued || catenaScelta.certs.length === 1).map(io.pemOf).join('')))),
+    h('div', {class: 'row'}, tasto('Scarica la catena', () => scarica(nomeFile(c.name) + '-catena.pem', catenaScelta.certs.filter(x => !x.selfIssued || catenaScelta.certs.length === 1).map(io.pemOf).join(''))),
+      p.certs.length > 1 && tasto('Riordina o modifica', () => { filaDi = scelto; fila.delete('catena'); if (trovati.length > 1) fila.set('catena', p.certs.filter(x => !x.selfIssued)); opzioni($('fFormato'), [['Catena in PEM', '']]); vai('converti'); })),
     h('div', {class: 'field'}, h('label', {for: 'vRapporto'}, 'Rapporto'), h('div', {class: 'chiudi-riga'}, h('select', {id: 'vRapporto', onchange: e => { rapporto = e.target.value; }}, Object.entries(RAPPORTI).map(([v, t]) => h('option', {value: v, selected: v === rapporto}, t))), tasto('Scarica il rapporto', () => scaricaRapporto(c, p.certs, lista)))));
   const aperte = [...per('FAIL'), ...per('WARN'), ...per('NOT_CHECKED')];
   $('vProve').replaceChildren(h('h2', null, 'Controlli'), aperte.length ? prove(aperte) : '', h('details', {open: !aperte.length}, h('summary', null, quanti(per('PASS').length, 'controllo superato', 'controlli superati')), prove(per('PASS'))));
@@ -695,7 +740,7 @@ for (const id of ['vHost', 'vUso', 'vData', 'vPercorso']) $(id).addEventListener
 
 /* ---------- crea ---------- */
 document.querySelectorAll('[data-mostra]').forEach(c => c.addEventListener('change', () => { $(c.dataset.mostra).type = c.checked ? 'text' : 'password'; }));
-const COSA = {cert: ['Crea certificato', 'Autofirmato, oppure firmato da una CA che hai sul banco con la sua chiave.'], csr: ['Crea richiesta', 'Da mandare a una CA, che la restituisce firmata. La chiave privata resta a te.'], key: ['Crea chiave', 'Una coppia di chiavi nuova, generata dal browser.'], pki: ['Crea la CA e i certificati', 'Radice, intermedia e un certificato per ogni riga, in un solo ZIP. Installando la radice sui dispositivi, i certificati risultano validi.']};
+const COSA = {cert: ['Crea certificato', 'Autofirmato, oppure firmato da una CA che hai sul banco con la sua chiave.'], csr: ['Crea richiesta', 'Da mandare a una CA, che la restituisce firmata. La chiave privata resta a te.'], key: ['Crea chiave', 'Una coppia di chiavi nuova, generata dal browser.'], pki: ['Crea la CA e i certificati', 'Radice, CA intermedie e un certificato per ogni riga, in un solo ZIP. Installando la radice sui dispositivi, i certificati risultano validi.']};
 let cosa = 'cert', origine = null, primaDi = null;
 const righeDi = id => $(id).value.split('\n').map(s => s.trim()).filter(Boolean);
 const spunta = (nome, testo) => h('label', {class: 'check'}, h('input', {type: 'checkbox', value: nome}), testo);
@@ -858,12 +903,25 @@ async function creaChiave() {
   const [f] = await metti([{type: 'key', obj: await keys.generate($('cChiave').value)}], true); scelto = f;
   return {titolo: 'Chiave creata', fogli: [f], note: []};
 }
+/* le CA da creare, dalla radice in giù: ognuna firma quella che ha sotto, l'ultima firma i certificati */
+let nuoveCa = ['CA radice interna', 'CA intermedia interna'];
+function righeCa(fuoco) {
+  const n = nuoveCa.length, cambia = (lista, i) => { nuoveCa = lista; righeCa(i); };
+  $('pCatena').replaceChildren(...nuoveCa.map((nome, i) => {
+    const ruolo = !i ? 'CA radice' : n > 2 ? `CA intermedia ${i}` : 'CA intermedia';
+    return h('li', null, h('input', {value: nome, 'aria-label': ruolo, autocomplete: 'off', oninput: e => { nuoveCa[i] = e.target.value; }}), comandi(ruolo, i, n, () => cambia(nuoveCa.filter((_, j) => j !== i), i)), h('p', null, `${ruolo}${i ? ', firmata da quella sopra' : ''}${i === n - 1 ? ': firma i certificati' : ''}`));
+  }));
+  $('pAggiungi').disabled = n > 9; if (fuoco !== undefined) allaManiglia($('pCatena'), fuoco);
+}
+riordina($('pCatena'), (da, a) => { nuoveCa = spostato(nuoveCa, da, a); righeCa(a); });
+$('pAggiungi').addEventListener('click', () => { nuoveCa.push(''); righeCa(); $('pCatena').lastChild.querySelector('input').focus(); });
+righeCa();
 async function creaTutto() {
-  const host = righeDi('pHost'), esistente = del('cert').find(f => f.id === $('pDa').value)?.obj, radice = esistente ? esistente.name : $('pRoot').value.trim(), password = $('pPassword').value, giorni = +$('cGiorni').value;
-  if (!radice) throw new Error('Dai un nome alla CA radice'); if (!host.length) throw new Error('Scrivi almeno un nome di server, per esempio fw01.example.it');
+  const host = righeDi('pHost'), esistente = del('cert').find(f => f.id === $('pDa').value)?.obj, [radice, ...intermedie] = esistente ? [esistente.name] : nuoveCa.map(n => n.trim()), password = $('pPassword').value, giorni = +$('cGiorni').value;
+  if (!radice || intermedie.includes('')) throw new Error('Dai un nome a ogni CA, o toglila'); if (!host.length) throw new Error('Scrivi almeno un nome di server, per esempio fw01.example.it');
   if (!(giorni >= 1 && giorni <= 3650)) throw new Error('La durata va da 1 a 3650 giorni');
-  const p = await pki.createPki({root: radice, inter: $('pInter').value.trim(), hosts: host, org: $('pOrg').value.trim(), country: $('pPaese').value.trim(), keyType: $('cChiave').value, days: giorni, template: $('pModello').value, templates: host.map(modelloDi), issuer: esistente && {cert: esistente, key: chiaveDi(esistente).obj}});
-  const tutti = [p.root, p.inter, ...p.leaves].filter(Boolean), cert = esistente ? [...tutti.map(x => x.cert), ...certificati().filter(c => c.isCA)] : tutti.map(x => x.cert), files = [], testo = s => CERT.enc.encode(s), usati = new Set();
+  const p = await pki.createPki({root: radice, inters: intermedie, hosts: host, org: $('pOrg').value.trim(), country: $('pPaese').value.trim(), keyType: $('cChiave').value, days: giorni, template: $('pModello').value, templates: host.map(modelloDi), issuer: esistente && {cert: esistente, key: chiaveDi(esistente).obj}});
+  const tutti = [p.root, ...p.inters, ...p.leaves].filter(Boolean), cert = esistente ? [...tutti.map(x => x.cert), ...certificati().filter(c => c.isCA)] : tutti.map(x => x.cert), files = [], testo = s => CERT.enc.encode(s), usati = new Set();
   const chiusa = async k => password ? io.toPem('ENCRYPTED PRIVATE KEY', await keys.encryptPkcs8(k.pkcs8, password)) : pem(k);
   for (const x of tutti) {
     let base = nomeFile(x.cert.name), n = 2; while (usati.has(base)) base = `${nomeFile(x.cert.name)}-${n++}`; usati.add(base);
@@ -896,19 +954,21 @@ $('modulo').addEventListener('submit', async e => {
 });
 
 /* ---------- converti ---------- */
-/* ogni formato: [nome, spiegazione, estensione, funzione, password: '' | 'facoltativa' | 'necessaria'] */
+/* prima i server, poi le CA intermedie, infine le radici */
+const inOrdine = async certi => (await Promise.all(certi.map(async c => [c, (await chain.paths(c, certi))[0].certs.length]))).sort(([a, n], [b, m]) => a.isCA - b.isCA || m - n).map(([c]) => c);
+/* ogni formato: [nome, spiegazione, estensione, funzione(password, vecchia cifratura, certificati), password: '' | 'facoltativa' | 'necessaria', chiavi che contiene, certificati che contiene: {gruppo, auto, primo}]. `primo` è il certificato della chiave: nel file deve stare davanti */
 function formati(f) {
-  const o = f.obj, testo = s => s, privata = o.spki && f.tipo !== 'key' ? chiaveDi(o)?.obj : f.tipo === 'key' ? o : null, k = privata?.pkcs8 ? privata : null, forma = o.key?.alg === 'EC' && !keys.CURVES[o.key.curveOid] ? null : o.spki && (o.info || o.key);
+  const o = f.obj, privata = o.spki && f.tipo !== 'key' ? chiaveDi(o)?.obj : f.tipo === 'key' ? o : null, k = privata?.pkcs8 ? privata : null, forma = o.key?.alg === 'EC' && !keys.CURVES[o.key.curveOid] ? null : o.spki && (o.info || o.key);
   const chiave = async (p, vecchio) => p ? io.toPem('ENCRYPTED PRIVATE KEY', await keys.encryptPkcs8(k.pkcs8, p, vecchio)) : pem(k), tutti = certificati();
-  const linea = () => chain.paths(o, tutti).then(([p]) => p.certs), usaChiave = k ? [chiaveDi(o)] : [], json = x => JSON.stringify(x, null, 2) + '\n', conf = f.tipo === 'cert' || f.tipo === 'csr' ? pki.profileOf(o) : null, pubblica = {info: o.info || o.key, spki: o.spki}, dkim = pubblica.info && /^(RSA|Ed25519)/.test(pubblica.info.alg);
+  const linea = () => chain.paths(o, tutti).then(([p]) => p.certs), breve = {gruppo: 'catena', auto: () => catenaDi(o, tutti)}, intera = {gruppo: 'catena', auto: linea}, inPem = (p, vecchio, certi) => certi.map(io.pemOf).join(''), usaChiave = k ? [chiaveDi(o)] : [], json = x => JSON.stringify(x, null, 2) + '\n', conf = f.tipo === 'cert' || f.tipo === 'csr' ? pki.profileOf(o) : null, pubblica = {info: o.info || o.key, spki: o.spki}, dkim = pubblica.info && /^(RSA|Ed25519)/.test(pubblica.info.alg);
   const lista = {
     cert: () => [['PEM', 'Testo Base64: Linux, Apache, nginx, apparati di rete.', '.crt', () => io.pemOf(o)], ['DER', 'Binario: Windows, Java, Android.', '.cer', () => o.der],
-      ['Catena in PEM', 'Il certificato e le CA intermedie, nell’ordine che vogliono i server web.', '-catena.pem', async () => testo((await catenaDi(o, tutti)).map(io.pemOf).join(''))],
-      certificati().some(c => c.isCA && !c.selfIssued && c !== o) && ['Solo le CA intermedie in PEM', 'Per i programmi che le vogliono in un file a parte, come Apache e AWS.', '-intermedie.pem', async () => { const ca = (await linea()).filter((c, i) => i && !c.selfIssued); if (!ca.length) throw new Error('Sul banco non c’è la CA intermedia di questo certificato'); return ca.map(io.pemOf).join(''); }],
-      ['P7B (PKCS#7)', 'Tutta la catena in un file, senza chiave: Windows, Tomcat.', '.p7b', async () => io.toPem('PKCS7', pkcs.buildPkcs7(await linea()))],
-      k && ['PFX (PKCS#12)', 'Certificato, catena e chiave in un file protetto: Windows, IIS, firewall, Java.', '.pfx', async (p, vecchio) => pkcs.buildPkcs12({certs: await linea(), key: k, password: p, friendlyName: o.name, legacy: vecchio}), 'necessaria', usaChiave],
-      k && ['PEM unico con la chiave', 'Certificato, catena e chiave di seguito: HAProxy e molti apparati.', '.pem', async (p, vecchio) => (await catenaDi(o, tutti)).map(io.pemOf).join('') + await chiave(p, vecchio), 'facoltativa', usaChiave],
-      k && ['Keystore Java (JKS)', 'Certificato, catena e chiave per Java, anche di versioni vecchie: Tomcat, WebLogic.', '.jks', async p => other.buildKeystore({certs: await linea(), key: k, password: p, alias: nomeFile(o.name)}), 'necessaria', usaChiave],
+      ['Catena in PEM', 'Il certificato e le CA intermedie, nell’ordine che vogliono i server web.', '-catena.pem', inPem, '', null, breve],
+      certificati().some(c => c.isCA && !c.selfIssued && c !== o) && ['Solo le CA intermedie in PEM', 'Per i programmi che le vogliono in un file a parte, come Apache e AWS.', '-intermedie.pem', inPem, '', null, {gruppo: 'intermedie', auto: async () => { const ca = (await linea()).filter((c, i) => i && !c.selfIssued); if (!ca.length) throw new Error('Sul banco non c’è la CA intermedia di questo certificato'); return ca; }}],
+      ['P7B (PKCS#7)', 'Tutta la catena in un file, senza chiave: Windows, Tomcat.', '.p7b', (p, vecchio, certi) => io.toPem('PKCS7', pkcs.buildPkcs7(certi)), '', null, intera],
+      k && ['PFX (PKCS#12)', 'Certificato, catena e chiave in un file protetto: Windows, IIS, firewall, Java.', '.pfx', (p, vecchio, certs) => pkcs.buildPkcs12({certs, key: k, password: p, friendlyName: o.name, legacy: vecchio}), 'necessaria', usaChiave, {...intera, primo: o}],
+      k && ['PEM unico con la chiave', 'Certificato, catena e chiave di seguito: HAProxy e molti apparati.', '.pem', async (p, vecchio, certi) => inPem(p, vecchio, certi) + await chiave(p, vecchio), 'facoltativa', usaChiave, {...breve, primo: o}],
+      k && ['Keystore Java (JKS)', 'Certificato, catena e chiave per Java, anche di versioni vecchie: Tomcat, WebLogic.', '.jks', (p, vecchio, certs) => other.buildKeystore({certs, key: k, password: p, alias: nomeFile(o.name)}), 'necessaria', usaChiave, {...intera, primo: o}],
       ['Truststore Java (JKS)', 'Tutti i certificati sul banco, che Java considererà fidati.', '-truststore.jks', p => other.buildKeystore({certs: tutti, password: p}), 'necessaria'],
       ['Chiave pubblica', 'Solo la chiave pubblica, in PEM.', '.pub', () => io.toPem('PUBLIC KEY', o.spki)],
       !o.isCA && ['Configurazione OpenSSL', 'Per creare la stessa richiesta su un altro computer, così la chiave nasce lì e non si sposta.', '.cnf', () => report.opensslConf(conf, o.key)],
@@ -928,10 +988,7 @@ function formati(f) {
     ocsp: () => [['DER', 'Binario.', '.ocsp', () => o.der]],
     asn: () => [['DER', 'Binario.', '.der', () => o.der], ['Struttura in testo', 'Un elemento per riga, con la sua posizione nel file.', '.asn1.txt', () => report.asn1Lines(o.der).join('\r\n') + '\r\n']],
   }[f.tipo]().filter(Boolean);
-  if (tutti.length > 1) lista.push(['Tutti i certificati in PEM', 'Un solo file, senza doppioni: prima i server, poi le CA intermedie, infine le radici.', '.pem', async () => {
-    const lunghi = await Promise.all(tutti.map(async c => [c, (await chain.paths(c, tutti))[0].certs.length]));
-    return lunghi.sort(([a, n], [b, m]) => a.isCA - b.isCA || m - n).map(([c]) => io.pemOf(c)).join('');
-  }]);
+  if (tutti.length > 1) lista.push(['Tutti i certificati in PEM', 'Un solo file, senza doppioni: prima i server, poi le CA intermedie, infine le radici.', '.pem', inPem, '', null, {gruppo: 'banco', auto: () => inOrdine(tutti)}]);
   if (fogli.length > 1) lista.push(['Tutto il banco in ZIP', 'Ogni elemento in un file PEM. La password protegge le chiavi private.', '.zip', async (p, vecchio) => {
     const files = [], usati = new Set();
     for (const x of fogli) {
@@ -944,7 +1001,36 @@ function formati(f) {
   return lista;
 }
 let formato = null;
+/* i certificati messi in fila a mano, per gruppo di formati: finché non si tocca niente decide `auto`. Cambia solo l'ordine nel file, i certificati restano identici */
+const fila = new Map(); let filaDi = null, certiOra = [], fuoco = null;
+async function certiDi(f) {
+  if (!f[6]) return null;
+  const {gruppo, auto, primo} = f[6], mia = (fila.get(gruppo) || []).filter(c => certificati().includes(c)), certi = mia.length ? mia : await auto();
+  return primo ? [primo, ...certi.filter(c => c !== primo)] : certi;
+}
+const cambiaFila = (certi, i) => { fila.set(formato[6].gruppo, certi); fuoco = i; mostra(); };
+riordina($('fFila'), (da, a) => cambiaFila(spostato(certiOra, da, a), a));
+$('fAggiungi').addEventListener('change', e => { const f = del('cert').find(x => x.id === e.target.value); if (f) cambiaFila([...certiOra, f.obj], certiOra.length); });
+$('fOrdina').addEventListener('click', async () => {
+  const {gruppo, auto} = formato[6], certi = await inOrdine(certiOra), soli = await auto().catch(() => []);
+  /* tornata uguale a quella trovata da sola, segue di nuovo ciò che arriva sul banco */
+  certi.length === soli.length && certi.every(c => soli.includes(c)) ? fila.delete(gruppo) : fila.set(gruppo, certi); mostra();
+});
+async function mostraFila(certi, valido) {
+  const f = formato[6], banco = f?.gruppo === 'banco', altri = del('cert').filter(x => !certi?.includes(x.obj)), firmato = async (c, da) => c.issuer.norm === da.subject.norm && await chain.verifySig(c, da) !== false;
+  if (!certi || certi.length + altri.length < 2) { $('fFilaRiga').hidden = true; return; }
+  const coppie = certi.slice(1).map((c, i) => [certi[i], c]), giu = await Promise.all(coppie.map(([a, b]) => firmato(a, b))), su = await Promise.all(coppie.map(([a, b]) => firmato(b, a)));
+  if (!valido()) return;
+  const dritta = giu.every(Boolean), rovescia = !dritta && su.every(Boolean), n = certi.length; certiOra = certi; $('fFilaRiga').hidden = false;
+  $('fFila').classList.toggle('molti', n > 8);
+  $('fFila').replaceChildren(...certi.map((c, i) => h('li', {class: i < n - 1 && !(rovescia ? su : giu)[i] && (banco ? 'staccato' : 'rotto')}, h('div', null, h('b', null, c.name), h('p', null, `${tipoDi(del('cert').find(x => x.obj === c))}, ${scadenza(c)[1]}`)),
+    c === f.primo ? '' : comandi(c.name, i, n, () => cambiaFila(certi.filter(x => x !== c), i)))));
+  $('fFilaDice').textContent = banco || n < 2 ? '' : dritta ? 'Ognuno è firmato da quello sotto.' : rovescia ? 'Ognuno è firmato da quello sopra: lo chiedono alcuni apparati, i server web vogliono l’ordine opposto.' : 'Dove la linea è spezzata, il certificato sotto non ha firmato quello sopra: molti programmi rifiutano il file.';
+  opzioni($('fAggiungi'), [['', 'Aggiungi dal banco'], ...altri.map(x => [x.id, `${tipoDi(x)}: ${nomeDi(x)}`])]); $('fAggiungi').value = ''; $('fAggiungi').hidden = !altri.length; $('fOrdina').hidden = !fila.has(f.gruppo);
+  if (fuoco !== null) { allaManiglia($('fFila'), fuoco); fuoco = null; }
+}
 async function converti(valido) {
+  if (filaDi !== scelto) { fila.delete('catena'); fila.delete('intermedie'); filaDi = scelto; }
   const lista = formati(scelto), prima = $('fFormato').value;
   $('fTitolo').textContent = nomeDi(scelto);
   opzioni($('fFormato'), lista.map(([n]) => [n, n])); if (lista.some(([n]) => n === prima)) $('fFormato').value = prima;
@@ -954,7 +1040,9 @@ async function converti(valido) {
   $('fSegreto').hidden = !password; $('fPasswordNome').textContent = password === 'necessaria' ? 'Password del file' : 'Password (vuoto = chiave in chiaro)';
   $('fVecchio').hidden = !password || /JKS|OpenSSH/.test(formato[0]); $('fErrore').textContent = ''; $('fNome').textContent = nome;
   /* l'anteprima non mostra chiavi private: si vedono solo scaricandole o copiandole */
-  const muto = !!password || /tradizionale|^JWK$/.test(formato[0]), dati = muto ? null : await (async () => formato[3]())().catch(e => e);
+  const usa = formato, certi = await certiDi(usa).catch(e => e), male = certi instanceof Error, muto = !!password || /tradizionale|^JWK$/.test(usa[0]), dati = male ? certi : muto ? null : await (async () => usa[3]('', false, certi))().catch(e => e);
+  if (!valido()) return;
+  await mostraFila(male ? null : certi, valido);
   if (!valido()) return;
   $('fScarica').disabled = $('fCopia').disabled = dati instanceof Error; if (dati instanceof Error) { $('fErrore').textContent = dati.message; $('fTesto').textContent = ''; return; }
   $('fCopia').hidden = /\.(pfx|zip|jks)$/.test(est) || formato[0].startsWith('DER');
@@ -964,7 +1052,7 @@ $('fFormato').addEventListener('change', mostra);
 async function esporta(fine) {
   $('fErrore').textContent = '';
   if (formato[4] === 'necessaria' && !$('fPassword').value) { $('fErrore').textContent = 'Scrivi una password: servirà per aprire il file.'; $('fPassword').focus(); return; }
-  try { const usa = formato, nome = $('fNome').textContent; if (usa[4] === 'necessaria' && /JKS/.test(usa[0]) && $('fPassword').value.length < 6) throw new Error('Java vuole una password di almeno 6 caratteri'); if (usa[5]?.filter(Boolean).length && !(usa[4] && $('fPassword').value) && !inChiaro()) return; await fine(await usa[3](usa[4] ? $('fPassword').value : '', $('fCompat').checked), nome); if (usa[5]) salvate(usa[5].filter(Boolean)); }
+  try { const usa = formato, nome = $('fNome').textContent; if (usa[4] === 'necessaria' && /JKS/.test(usa[0]) && $('fPassword').value.length < 6) throw new Error('Java vuole una password di almeno 6 caratteri'); if (usa[5]?.filter(Boolean).length && !(usa[4] && $('fPassword').value) && !inChiaro()) return; await fine(await usa[3](usa[4] ? $('fPassword').value : '', $('fCompat').checked, await certiDi(usa)), nome); if (usa[5]) salvate(usa[5].filter(Boolean)); }
   catch (e) { $('fErrore').textContent = e.message; }
 }
 $('fScarica').addEventListener('click', () => esporta((dati, nome) => scarica(nome, dati)));
