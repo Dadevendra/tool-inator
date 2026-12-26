@@ -40,7 +40,7 @@ Su Windows si può usare `py -3` al posto di `python`. Aprire
 | `python -m unittest discover -s tests -p 'test_*.py' -v` | Packaging, catalogo generato e stile degli strumenti. Git e Python 3.12 o successivo, nessun pacchetto. |
 | `python tools/build_release.py check --commit "$(git rev-parse HEAD)"` | File pubblicati e link HTML locali di un commit: le modifiche non committate non sono viste. |
 | `node --test server/request-inator/test/*.test.js` | Servizio richieste, con GitHub, Turnstile e storage simulati. |
-| `node --test tests/*.test.js` | Motore di Cert-inator, confrontato con OpenSSL 3 su chiavi, formati, catene, CRL e OCSP. |
+| `node --test tests/*.test.js` | Motore di Cert-inator, confrontato con OpenSSL 3 su chiavi, formati, catene, CRL, OCSP e file firmati; con `keytool` e `ssh-keygen` su JKS e OpenSSH, se ci sono. |
 | `python tests/browser_smoke.py` | Navigazione, modulo e funzioni principali in Chromium. Richiede OpenSSL 3, che apre i file scaricati da Cert-inator. |
 
 La prova nel browser richiede:
@@ -99,9 +99,13 @@ avviso sul contrasto e download PNG, JPG e SVG, con e senza logo.
 
 ### Cert-inator
 
-`tests/cert_smoke.py`, chiamato da `browser_smoke.py`, usa ogni funzione e fa aprire a OpenSSL i
-file scaricati. A mano restano da provare l'importazione dei PFX in Windows e la scelta della
-chiave Ed25519, che compare solo nei browser che la sanno usare.
+`tests/cert_smoke.py`, `tests/cert_formati_smoke.py` e `tests/cert_strumenti_smoke.py`, chiamati da
+`browser_smoke.py`, usano ogni funzione e fanno aprire i file scaricati a OpenSSL e, se ci sono, a `keytool` e `ssh-keygen`.
+A mano restano da provare l'importazione dei PFX in Windows e la scelta della chiave Ed25519,
+che compare solo nei browser che la sanno usare.
+
+Ultracert-inator apre una copia di questa pagina e si aggancia a `window.ultracert`, in fondo
+allo script: le sue prove segnalano un nome cambiato quando si aggiorna la copia.
 
 ## Anteprime delle pull request
 

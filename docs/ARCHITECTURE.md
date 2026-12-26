@@ -27,7 +27,7 @@ browser. Solo l'invio delle richieste usa un servizio remoto, separato dal sito.
 | `assets/request-form.*` | Modulo pubblico condiviso. |
 | `assets/layer-inator/` | Modelli U²-Net (soggetto), MiDaS (profondità) e MobileSAM (oggetti) con le relative licenze, caricati solo in modalità Foto. |
 | `assets/valut-inator/dati.js` | Valute, prezzi al consumo e cambi di riserva di Valut-inator, generati da `tools/update_currency_data.py`. |
-| `assets/cert-inator/motore.js` | Motore di Cert-inator, senza interfaccia e senza librerie: ASN.1, certificati, CSR, CRL, OCSP, chiavi, PKCS#7 e PKCS#12, verifica della catena, rapporti. Lo usano la pagina e i test in Node. |
+| `assets/cert-inator/motore.js` | Motore di Cert-inator, senza interfaccia e senza librerie: ASN.1, certificati, CSR, CRL, OCSP, chiavi, PKCS#7 e PKCS#12, file firmati e cifrati (CMS), JKS, OpenSSH e JWK, verifica della catena, rapporti. Lo usano la pagina e i test in Node. |
 | `server/request-inator/` | Worker, quote e idempotenza persistenti, triage e creazione issue; nessun deploy automatico. |
 | `tools/generate_catalog.py` | Alla pubblicazione aggiunge alla copia del sito le schede dei nuovi strumenti (descrizione e `<template id="scheda">` della loro pagina), rimuove quelle senza file e aggiorna il conteggio. |
 | Google Fonts | Solo la grafia di Vesper nella homepage; è presente un carattere di ripiego. |
@@ -59,8 +59,8 @@ stesso modo accenti composti e decomposti. Fonti e convenzioni sono in [SPELLING
 
 Cert-inator affida firme, chiavi e cifratura a WebCrypto, che è disponibile anche da
 `file://`. Nel motore ci sono solo gli algoritmi che WebCrypto non ha e che servono a
-leggere o scrivere file esistenti: MD5, 3DES, RC2 (sola lettura) e la derivazione di
-PKCS#12. Chiavi e certificati stanno in memoria: niente rete e niente storage. La verifica
+leggere o scrivere file esistenti: MD5, 3DES, RC2 (sola lettura), la derivazione di PKCS#12,
+scrypt, bcrypt per le chiavi OpenSSH e la verifica su curve come secp256k1 e brainpool. Chiavi e certificati stanno in memoria: niente rete e niente storage. La verifica
 segue la RFC 5280 e distingue ciò che non è riuscita a controllare da ciò che è a posto;
 una pagina web non può sapere quali radici siano fidate per il sistema, e lo dichiara.
 

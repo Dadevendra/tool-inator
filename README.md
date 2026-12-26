@@ -15,7 +15,7 @@ dispositivo: i dati inseriti negli strumenti non vengono inviati.
 | [Passw-inator](#passw-inator) | Password casuali. |
 | [Layer-inator](#layer-inator) | Sfondo rimosso e immagini divise in livelli. |
 | [Valut-inator](#valut-inator) | Valute di oggi e del passato, con l'inflazione. |
-| [Cert-inator](#cert-inator) | Certificati digitali, chiavi e richieste CSR. |
+| [Cert-inator](#cert-inator) | Certificati digitali, chiavi, richieste CSR e file firmati. |
 
 La homepage raccoglie anche gli appunti del Dott. Vesper: quattro strumenti che hanno un
 repository proprio e non fanno parte di questi file.
@@ -111,15 +111,16 @@ Converte un importo fra 34 valute in uso e 21 sostituite dall'euro (lira, marco,
 
 ## Cert-inator
 
-Legge, verifica, crea e converte certificati X.509. Si incollano o si aprono sul banco certificati, chiavi, CSR, CRL e risposte OCSP, in PEM, DER, PFX o P7B, anche protetti da password; chi è sul banco vale per tutte le schede. Chiavi e password non lasciano la pagina e chiudendola spariscono.
+Legge, verifica, crea e converte certificati X.509, firma e cifra file. Si incollano o si aprono sul banco certificati, chiavi, CSR, CRL, risposte OCSP e file firmati o cifrati, in PEM, DER, PFX, P7B, JKS, OpenSSH, JWK o P7M, anche protetti da password; chi è sul banco vale per tutte le schede. Da quattro elementi in su il banco si cerca, si ordina e si filtra per scadenza. Chiavi e password non lasciano la pagina e chiudendola spariscono.
 
-- **Leggi.** Dati, scadenza, difetti, estensioni, impronte, testo completo e struttura ASN.1; rapporto PDF, dati JSON ed elenco per Excel.
-- **Verifica.** Costruisce la catena e controlla firme, date, vincoli delle CA, nome del server, uso e revoca, a oggi o a un'altra data. Dice che cosa non ha potuto controllare.
-- **Crea.** Certificati autofirmati o firmati da una propria CA, richieste CSR, chiavi RSA, ECDSA ed Ed25519; rinnovo che conserva ciò che non si cambia; una CA completa con i certificati per la rete interna, in uno ZIP.
-- **Converti.** PEM, DER, catena, P7B, PFX (anche con la vecchia cifratura 3DES), PKCS#8, PKCS#1 e SEC1.
-- **Confronta e Revoca.** Certificato e chiave vanno insieme? Che cosa cambia fra due certificati? Creazione e aggiornamento di CRL, richieste OCSP.
+- **Leggi.** Dati, scadenza, difetti, estensioni, impronte, nomi alternativi, testo completo e struttura ASN.1, in cui si cerca e che si scarica; ogni valore si copia e le voci con la sottolineatura si spiegano. Dice com'è fatto un PFX e legge la struttura di qualsiasi file ASN.1. Rapporto PDF, dati JSON, elenco per Excel e promemoria delle scadenze per il calendario. Di un file firmato (.p7m, .p7s) mostra chi l'ha firmato, quando e se è cambiato, e ne scarica il contenuto.
+- **Verifica.** Costruisce la catena e controlla firme, date, vincoli delle CA, nome del server, uso e revoca, a oggi o a un'altra data. Dice che cosa non ha potuto controllare, mostra chi ha firmato chi sul banco e scarica il rapporto in PDF, anche breve, testo, CSV o JSON.
+- **Crea.** Certificati autofirmati o firmati da una propria CA, richieste CSR, chiavi RSA, ECDSA ed Ed25519; rinnovo che conserva ciò che non si cambia e lascia indietro le estensioni che non servono; una CA completa per la rete interna, con quante CA intermedie servono, da mettere in fila trascinandole, e i certificati in uno ZIP, ognuno con il suo modello, oppure tanti certificati insieme firmati da una CA già esistente. Modelli per server, client, posta, documenti, Desktop remoto, controller di dominio, smart card, marche temporali; estensioni proprie.
+- **Converti.** PEM, DER, catena, sole CA intermedie, tutto il banco in un PEM, P7B, PFX (anche con la vecchia cifratura 3DES), PKCS#8, PKCS#1 e SEC1, keystore e truststore Java, OpenSSH, JWK. I certificati di una catena si aggiungono, si tolgono e si riordinano trascinandoli; una linea spezzata segna dove uno non ha firmato l’altro. Prepara anche la configurazione di OpenSSL e certreq per rifare la richiesta altrove e i record DNS TLSA e DKIM.
+- **Firma.** Firma un file, con il contenuto o separata, anche aggiungendosi a chi ha già firmato (CAdES); lo cifra per i certificati scelti e apre quelli ricevuti.
+- **Confronta e Revoca.** Certificato e chiave vanno insieme? Che cosa cambia fra due o più certificati, o fra le loro catene? Che cos'è questo OID? Creazione e aggiornamento di CRL, richieste e risposte OCSP.
 
-Una pagina web non può collegarsi a un server per leggerne il certificato, scaricare CRL e risposte OCSP o vedere le CA fidate del sistema: questi file si scaricano a parte, con i comandi che lo strumento indica, e si mettono sul banco. I keystore Java JKS vanno prima convertiti in PKCS#12. Per le chiavi di una CA in produzione resta preferibile un HSM o un computer scollegato dalla rete.
+Una pagina web non può collegarsi a un server per leggerne il certificato, scaricare CRL e risposte OCSP o vedere le CA fidate del sistema: questi file si scaricano a parte, con i comandi che lo strumento indica, e si mettono sul banco. Oppure se ne occupa [Ultracert-inator](https://github.com/Dadevendra/ultracert-inator), il programma per Windows con la stessa interfaccia, a cui rimanda il tasto **Potenzia a Ultracert-inator**. Per le chiavi di una CA in produzione resta preferibile un HSM o un computer scollegato dalla rete.
 
 ## Request-inator
 
