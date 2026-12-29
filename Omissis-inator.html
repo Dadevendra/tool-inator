@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Toglie dati sensibili e configurazioni di rete dai log prima di darli a un'AI.">
+<!-- il testo non può uscire dalla pagina nemmeno per errore -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+<title>Omissis-inator</title>
+<script src="./assets/theme.js"></script>
+<link rel="stylesheet" href="./assets/surface.css">
+<link rel="stylesheet" href="./assets/tool.css">
+<script src="./assets/tool-navigation.js" defer></script>
+<script src="./assets/light.js" defer></script>
+<style>
+:root{--enamel:#3b434c}
+.layout+.layout{margin-top:32px}
+textarea{height:320px;font-family:var(--mono);font-size:max(14px,.85em)}
+#answer{height:180px}
+/* il foglio: sotto il rullo restano le barre d'inchiostro */
+.sheet{max-height:420px;padding:16px 18px;border-radius:16px;background:var(--paper);font:14px/1.9 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto}
+.sheet button{display:inline;min-height:0;padding:2px 5px;border-radius:3px;box-shadow:none;background:none;color:inherit;font:inherit;line-height:1.3;text-align:left}
+.sheet .ink{background:light-dark(#121314,#eceae6);color:light-dark(#fff,#1c1c1e)}
+.sheet .doubt{padding:0 1px;border-bottom:2px dashed var(--warn);border-radius:0}
+#word{flex:1 1 180px;width:auto}
+</style>
+<template id="scheda">
+  <p>Si incolla un log e il rullo passa l'inchiostro su ciò che non deve uscire: indirizzi IP, apparati, utenti, chiavi, nomi. Il testo che resta si può dare a un'AI; poi si incolla la risposta e i valori veri tornano al loro posto.</p>
+  <ul><li>Orari, porte, azioni e codici di errore restano leggibili</li><li>Le configurazioni di rete vengono tolte per intero</li><li>Lo stesso valore ha sempre lo stesso segnaposto, così gli eventi si seguono</li></ul>
+  <p class="use">Quando un'AI può aiutare a capire un errore, ma il log dice di chi è la rete e chi la usa.</p>
+</template>
+</head>
+<body>
+<div class="lamp" aria-hidden="true"></div>
+<main class="wrap">
+<a class="lab-home" data-lab-home href="./index.html#tools">← Tool-inator</a>
+<header class="head">
+  <div class="mark"><img src="./assets/inator/Omissis.webp" alt="" width="560" height="500"></div>
+  <div><h1>Omissis-inator</h1><p class="lead">Toglie dati sensibili e configurazioni di rete dai log prima di darli a un'AI, e li rimette nella risposta. Il testo resta in questa pagina.</p></div>
+</header>
+<div class="layout">
+  <section class="panel">
+    <h2><label for="source">Log o testo da ripulire</label></h2>
+    <textarea id="source" spellcheck="false" autocomplete="off">La VPN di Mario Rossi cade ogni 5 minuti, perché?
+
+date=2026-12-28 time=10:22:33 devname="FW-ACME-01" type="event" subtype="vpn" level="error" remip=203.0.113.25 locip=198.51.100.2 remport=500 user="mrossi" vpntunnel="VPN-ACME" action="negotiate" status="failure" reason="peer SA proposal not match"
+Dec 28 10:22:35 fw-acme-01 sshd[812]: Failed password for mrossi from 10.20.30.40 port 51022 ssh2
+
+config vpn ipsec phase1-interface
+    edit "VPN-ACME"
+        set proposal aes256-sha256
+        set psksecret ENC SH2esempio==
+    next
+end</textarea>
+    <label class="check"><input type="checkbox" id="config" checked> Togli per intero le configurazioni di rete</label>
+    <div class="row"><button class="go" id="run">Passa il rullo</button><button id="clear">Svuota</button></div>
+    <p id="sample">Esempio inventato: incolla qui sopra il tuo testo.</p>
+  </section>
+  <section class="panel result" id="outPanel">
+    <h2 id="outTitle">Da dare all'AI</h2>
+    <div class="sheet" id="sheet" role="region" aria-labelledby="outTitle" tabindex="0"></div>
+    <p id="summary" role="status"></p>
+    <div class="row"><button class="go" id="copyClean">Copia</button><input id="word" autocomplete="off" aria-label="Altra parola da nascondere" placeholder="Altra parola da nascondere"><button id="hideWord">Nascondi</button></div>
+  </section>
+</div>
+<div class="layout">
+  <section class="panel">
+    <h2><label for="answer">Risposta dell'AI</label></h2>
+    <textarea id="answer" spellcheck="false" autocomplete="off" placeholder="Incolla la risposta con i segnaposto, per esempio: controlla la fase 1 su [HOST_1]"></textarea>
+  </section>
+  <section class="panel result" id="backPanel" hidden>
+    <h2 id="backTitle">Risposta con i valori veri</h2>
+    <div class="sheet" id="back" role="region" aria-labelledby="backTitle" tabindex="0"></div>
+    <p class="error" id="unknown" role="status"></p>
+    <div class="row"><button class="go" id="copyBack">Copia</button></div>
+  </section>
+</div>
+<p class="footer">Rileggi sempre prima di copiare: nomi rari, aziende, nomi scritti in minuscolo e dettagli riconoscibili dal contesto possono sfuggire. Vale comunque ciò che la tua azienda e i clienti permettono di condividere. Chiudendo o ricaricando la pagina i segnaposto non si possono più riconvertire.</p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script src="./assets/omissis-inator/motore.js"></script>
+<script>
+'use strict';
+{
+const $ = id => document.getElementById(id), {anonymize, restore, reset, state, norm} = OMISSIS;
+/* maiuscole che nei log e nei messaggi non identificano nessuno: non vengono sottolineate */
+const PLAIN = new Set(`ciao salve buongiorno buonasera gentile cordiali saluti grazie il lo la le gli un una uno in di da con per su tra fra se ma non che chi come quando dove perché mi ti ci si vi è ho hai ha sono questo questa questi queste oggi ieri domani poi anche inoltre quindi
+jan feb mar apr may jun jul aug sep oct nov dec mon tue wed thu fri sat sun am pm utc gmt cet cest
+debug info notice warn warning error err critical crit alert emergency emerg fatal trace true false null none
+tcp udp icmp ip ipv4 ipv6 arp dns dhcp ntp http https ssh ssl tls ftp sftp smtp snmp ldap ldaps radius tacacs kerberos ntlm saml vpn ipsec ike ikev1 ikev2 esp ah sa bgp ospf eigrp rip stp lacp lldp cdp vlan vrf nat pat acl qos mtu mss ttl syn ack fin rst wan lan dmz asa ios cpu ram api url uri sql json xml get post put delete patch head options
+permit deny denied accept allow allowed drop dropped block blocked reset built teardown failed failure success invalid timeout session connection interface line protocol state changed duration bytes reason user username group password access from to by for at on up down the exception`.split(/\s+/));
+const DOUBT = /((?<![\p{L}\p{N}_%$-])(?:\p{Lu}[\p{L}\p{N}_'’&-]+|\d{7,})(?![\p{L}\p{N}_]))/u;
+const BIG = 200000; // oltre, il foglio mostra il testo senza parole da toccare
+let clean = '', sample = true, toastTimer;
+
+const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+function toast(text) { $('toast').textContent = text; $('toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 2600); }
+async function copy(text, sheet) {
+  try { await navigator.clipboard.writeText(text); toast('Copiato'); }
+  catch { getSelection().selectAllChildren($(sheet)); toast('Appunti non disponibili: il testo è selezionato, copialo a mano'); }
+}
+function piece(kind, text, label, act) {
+  const b = document.createElement('button');
+  b.className = kind; b.textContent = text; b.title = label; b.setAttribute('aria-label', `${text}: ${label}`); b.onclick = act;
+  return b;
+}
+function hide(word) { word = norm(word.trim()); if (!word) return; state.hide.add(word); state.keep.delete(word); run(); }
+function show(p) {
+  if (p.t.startsWith('[CONFIG_')) state.config = $('config').checked = false;
+  else { state.keep.add(norm(p.s)); state.hide.delete(norm(p.s)); }
+  run();
+}
+function run() {
+  const parts = anonymize($('source').value), top = $('sheet').scrollTop, tokens = new Set(parts.filter(p => p.t).map(p => p.t));
+  let doubts = 0;
+  clean = parts.map(p => p.t || p.s).join('');
+  if (clean.length > BIG) $('sheet').textContent = clean;
+  else $('sheet').replaceChildren(...parts.flatMap(p => {
+    if (p.t) return [piece('ink', p.t, p.t.startsWith('[CONFIG_') ? 'mostra la configurazione con i dati nascosti' : 'mostra il valore', () => show(p))];
+    if (p.keep) return [p.s];
+    return p.s.split(DOUBT).map((word, i) => {
+      if (i % 2 === 0 || PLAIN.has(word.toLowerCase()) || state.keep.has(norm(word))) return word;
+      doubts++;
+      return piece('doubt', word, 'nascondi', () => hide(word));
+    });
+  }));
+  $('sheet').scrollTop = top;
+  $('outPanel').hidden = !clean.trim();
+  $('summary').textContent = `${count(tokens.size, 'valore nascosto', 'valori nascosti')}. ` + (clean.length > BIG ? 'Il testo è lungo: per nascondere altro scrivi la parola qui sotto.'
+    : `Tocca una barra per mostrarla${doubts ? `, una parola tratteggiata per nasconderla (${doubts} da controllare)` : ''}.`);
+  giveBack();
+}
+function giveBack() {
+  const text = restore($('answer').value), unknown = [...new Set(text.match(/\[[A-Z]+(?:_[A-Z]+)?_\d+\]/g))];
+  $('back').textContent = text;
+  $('backPanel').hidden = !text.trim();
+  $('unknown').textContent = unknown.length ? `Segnaposto sconosciuti: ${unknown.join(', ')}` : '';
+}
+$('source').addEventListener('input', () => {
+  if (sample) { sample = false; $('sample').hidden = true; reset(); }
+  /* un risultato che non corrisponde più al testo non si deve poter copiare */
+  clean = ''; $('sheet').replaceChildren(); $('outPanel').hidden = true;
+});
+$('config').addEventListener('change', () => { state.config = $('config').checked; if (clean) run(); });
+$('run').addEventListener('click', run);
+$('answer').addEventListener('input', giveBack);
+$('hideWord').addEventListener('click', () => { hide($('word').value); $('word').value = ''; });
+$('word').addEventListener('keydown', event => { if (event.key === 'Enter') $('hideWord').click(); });
+$('copyClean').addEventListener('click', () => copy(clean, 'sheet'));
+$('copyBack').addEventListener('click', () => copy($('back').textContent, 'back'));
+$('clear').addEventListener('click', () => {
+  if (!sample && state.byToken.size && !confirm('Svuotare tutto? I segnaposto già usati non si potranno più riconvertire.')) return;
+  reset(); sample = false; $('sample').hidden = true;
+  $('source').value = $('answer').value = $('word').value = '';
+  run(); $('source').focus();
+});
+state.config = $('config').checked;
+run();
+}
+</script>
+</body>
+</html>
