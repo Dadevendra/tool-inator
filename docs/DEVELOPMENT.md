@@ -40,7 +40,7 @@ Su Windows si può usare `py -3` al posto di `python`. Aprire
 | `python -m unittest discover -s tests -p 'test_*.py' -v` | Packaging, catalogo generato e stile degli strumenti. Git e Python 3.12 o successivo, nessun pacchetto. |
 | `python tools/build_release.py check --commit "$(git rev-parse HEAD)"` | File pubblicati e link HTML locali di un commit: le modifiche non committate non sono viste. |
 | `node --test server/request-inator/test/*.test.js` | Servizio richieste, con GitHub, Turnstile e storage simulati. |
-| `node --test tests/*.test.js` | Motore di Cert-inator, confrontato con OpenSSL 3 su chiavi, formati, catene, CRL e OCSP. |
+| `node --test tests/*.test.js` | Motore di Cert-inator, confrontato con OpenSSL 3 su chiavi, formati, catene, CRL e OCSP; motore di Omissis-inator, su che cosa nasconde e che cosa lascia. |
 | `python tests/browser_smoke.py` | Navigazione, modulo e funzioni principali in Chromium. Richiede OpenSSL 3, che apre i file scaricati da Cert-inator. |
 
 La prova nel browser richiede:

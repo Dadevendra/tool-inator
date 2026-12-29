@@ -28,6 +28,7 @@ browser. Solo l'invio delle richieste usa un servizio remoto, separato dal sito.
 | `assets/layer-inator/` | Modelli U²-Net (soggetto), MiDaS (profondità) e MobileSAM (oggetti) con le relative licenze, caricati solo in modalità Foto. |
 | `assets/valut-inator/dati.js` | Valute, prezzi al consumo e cambi di riserva di Valut-inator, generati da `tools/update_currency_data.py`. |
 | `assets/cert-inator/motore.js` | Motore di Cert-inator, senza interfaccia e senza librerie: ASN.1, certificati, CSR, CRL, OCSP, chiavi, PKCS#7 e PKCS#12, verifica della catena, rapporti. Lo usano la pagina e i test in Node. |
+| `assets/omissis-inator/motore.js` | Motore di Omissis-inator, senza interfaccia e senza librerie: riconoscimento di log, configurazioni e dati, segnaposto e ritorno. Lo usano la pagina e i test in Node. |
 | `server/request-inator/` | Worker, quote e idempotenza persistenti, triage e creazione issue; nessun deploy automatico. |
 | `tools/generate_catalog.py` | Alla pubblicazione aggiunge alla copia del sito le schede dei nuovi strumenti (descrizione e `<template id="scheda">` della loro pagina), rimuove quelle senza file e aggiorna il conteggio. |
 | Google Fonts | Solo la grafia di Vesper nella homepage; è presente un carattere di ripiego. |

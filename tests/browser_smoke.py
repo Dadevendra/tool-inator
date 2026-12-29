@@ -290,6 +290,23 @@ def main():
             expect(page.locator('#hint')).to_contain_text('Testo troppo lungo')
             assert page.evaluate('new TextDecoder().decode(Uint8Array.from(qr, c => c.charCodeAt()))') == 'Menù € 😀'
 
+            # Omissis-inator: what leaves the page, what comes back, and no stale result to copy.
+            page.goto(f'{base}/Omissis-inator.html')
+            sheet = page.locator('#sheet')
+            expect(sheet).to_contain_text('time=10:22:33')
+            expect(sheet).to_contain_text('[CONFIG_1]')
+            expect(sheet).not_to_contain_text(re.compile('acme|rossi|203[.]0', re.I))
+            page.locator('#config').uncheck()
+            expect(sheet).to_contain_text('set psksecret ENC [CHIAVE_1]')
+            page.locator('#source').fill('Zefiro non raggiunge 10.0.0.1')
+            expect(page.locator('#outPanel')).to_be_hidden()
+            page.get_by_role('button', name='Passa il rullo').click()
+            sheet.get_by_role('button', name='Zefiro').click()
+            expect(sheet).to_have_text('[DATO_1] non raggiunge [IP_PRIVATO_1]')
+            page.locator('#answer').fill('Riavvia [DATO_1] e [HOST_9]')
+            expect(page.locator('#back')).to_have_text('Riavvia Zefiro e [HOST_9]')
+            expect(page.locator('#unknown')).to_contain_text('[HOST_9]')
+
             page.goto(f'{base}/index.html#tool=../../outside.html')
             expect(page.locator('#homeView')).to_be_visible()
             expect(page.locator('#toolView')).to_be_hidden()
@@ -349,7 +366,7 @@ def main():
             # Cert-inator: every function, with the downloaded files judged by OpenSSL.
             cert_smoke.check(browser, base, errors)
             assert not errors, errors
-            print(f'PASS: Chromium {browser.version}; navigation, history, retained state, keyboard, mobile, standalone, file://, regional spelling, Qreator, Subnet, Diff, Passw embedded, Layer colour layers and exports, Valut, Cert against OpenSSL, typed input, request form; no JS exceptions.')
+            print(f'PASS: Chromium {browser.version}; navigation, history, retained state, keyboard, mobile, standalone, file://, regional spelling, Qreator, Subnet, Diff, Passw embedded, Layer colour layers and exports, Valut, Cert against OpenSSL, Omissis, typed input, request form; no JS exceptions.')
             browser.close()
     finally:
         server.shutdown()

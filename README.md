@@ -16,6 +16,7 @@ dispositivo: i dati inseriti negli strumenti non vengono inviati.
 | [Layer-inator](#layer-inator) | Sfondo rimosso e immagini divise in livelli. |
 | [Valut-inator](#valut-inator) | Valute di oggi e del passato, con l'inflazione. |
 | [Cert-inator](#cert-inator) | Certificati digitali, chiavi e richieste CSR. |
+| [Omissis-inator](#omissis-inator) | Log ripuliti prima di darli a un'AI. |
 
 La homepage raccoglie anche gli appunti del Dott. Vesper: quattro strumenti che hanno un
 repository proprio e non fanno parte di questi file.
@@ -120,6 +121,19 @@ Legge, verifica, crea e converte certificati X.509. Si incollano o si aprono sul
 - **Confronta e Revoca.** Certificato e chiave vanno insieme? Che cosa cambia fra due certificati? Creazione e aggiornamento di CRL, richieste OCSP.
 
 Una pagina web non può collegarsi a un server per leggerne il certificato, scaricare CRL e risposte OCSP o vedere le CA fidate del sistema: questi file si scaricano a parte, con i comandi che lo strumento indica, e si mettono sul banco. I keystore Java JKS vanno prima convertiti in PKCS#12. Per le chiavi di una CA in produzione resta preferibile un HSM o un computer scollegato dalla rete.
+
+## Omissis-inator
+
+Ripulisce un log prima di incollarlo in un'AI e rimette i valori veri nella risposta. Il testo non
+lascia la pagina: le connessioni sono bloccate, e chiudendola il testo e i segnaposto spariscono.
+
+- **Resta leggibile** ciò che serve a capire il problema: date e orari dei log, porte, azioni, interfacce, codici ed errori, maschere di rete.
+- **Diventa un segnaposto** ciò che identifica: indirizzi IP (distinti in privati e pubblici) e MAC, apparati e domini, utenti, seriali, criteri e tunnel, password, chiavi e certificati, email, telefoni, nomi, indirizzi, codici fiscali, partite IVA, IBAN e carte. Lo stesso valore ha sempre lo stesso segnaposto.
+- **Sparisce per intero** una configurazione di rete, riconosciuta dalle righe di Cisco, FortiGate, Palo Alto e Junos. Togliendo la spunta, la struttura resta e i dati vengono nascosti.
+
+Le parole dubbie sono tratteggiate: si toccano per nasconderle. Il riconoscimento segue regole ed
+elenchi, quindi può sbagliare: il risultato va sempre riletto, e nomi rari, aziende o utenti scritti
+in una frase possono sfuggire. Lavora solo su testo incollato, non su PDF, documenti o immagini.
 
 ## Request-inator
 

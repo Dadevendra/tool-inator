@@ -821,7 +821,52 @@ window.LabMachines = (() => {
     };
   }
 
-  const known = {Spelling: spelling, Crono: crono, Convert: convert, Qreator: qreator, Subnet: subnet, Diff: diff, Passw: passw, Layer: layer, Valut: valut, Planim: planim, FileTrasf: filetrasf, FabricIP: fabricip, Balilla: balilla, Cert: cert};
+  /* ================= Omissis: rullo inchiostratore che copre le righe riservate di un log ================= */
+  function omissis(k) {
+    const root = k.part(), INK = enamel('#3b434c'), slope = .62, long = 2.3, wide = 1.96, tall = 2.06;
+    k.part(root, {}, [[box(2.9, .3, 2.2, .06, 3), INK, [0, .25, 0]], [box(2.74, .03, 2.04, .01), CHROME, [0, .41, 0]], ...feet(1.2, .85)]);
+    const plate = badge(k, root, 'Omissis-inator', [0, .25, 1.105], [0, 0, 0], .95);
+    /* due fianchi reggono il leggio */
+    [-1, 1].forEach(d => k.part(root, {p: [d * 1.12, .42, 0], ex: [d, 0, 0]}, [[prism(rounded([[-.88, 0], [.88, 0], [.88, .14], [-.88, 1.38]], .06), .12, .015), INK, [0, 0, 0], [0, -PI / 2, 0]]]));
+    const desk = k.part(root, {p: [0, 1.28, 0], r: [slope, 0, 0], ex: [0, .7, 0]}, [[box(2.56, .1, long, .03), CREAM], [box(2.2, .07, .07, .02), BRASS, [0, .08, long / 2 - .06]]]);
+    /* il foglio: a sinistra quello che resta, sotto l'inchiostro quello che non deve uscire */
+    const lines = [['10:22:31', 'fw-milano', 'accept', '443'], ['10:22:33', '10.20.30.40', 'deny', '22'], ['10:22:34', 'm.rossi', 'login', 'ok'], ['10:22:38', '192.168.1.7', 'accept', '53'], ['10:22:41', 'vpn-sede', 'timeout', '500'], ['10:22:45', 'g.bianchi', 'login', 'ko'], ['10:22:49', '10.20.30.41', 'deny', '3389'], ['10:22:52', 'srv-paghe', 'reset', '445']];
+    let at = .6;
+    const log = k.screen(784, 824, (g, W, H) => {
+      fill(g, '#f8f4e8', 0, 0, W, H);
+      lines.forEach(([time, secret, action, port], i) => {
+        const y = 74 + i * 97, inked = y < at * H - 26;
+        fill(g, '#ddd6c4', 36, y + 46, W - 72, 2);
+        type(g, time, 40, y, 38, {align: 'left', weight: 500, color: '#6b6a62'}); type(g, action, 520, y, 38, {align: 'left', weight: 600}); type(g, port, 744, y, 38, {align: 'right', weight: 600});
+        inked ? fill(g, '#121314', 212, y - 31, 284, 60, 5) : type(g, secret, 220, y, 40, {align: 'left', color: '#a3271a', width: 270});
+      });
+    });
+    k.part(desk, {p: [0, .055, -.03], ex: [0, .9, .5], tex: log}, [[box(wide, .01, tall, .002), PAPER], [quad(wide, tall), {kind: 1, rough: .8}, [0, .008, 0], FLAT]]);
+    [-1, 1].forEach(d => k.part(desk, {p: [d * 1.17, .24, -long / 2], ex: [d * .7, .5, 0]}, [[cyl(.035, long, .008), CHROME, [0, 0, 0], [PI / 2, 0, 0]], [box(.13, .24, .09, .02), INK, [0, -.08, .05]], [box(.13, .24, .09, .02), INK, [0, -.08, long - .05]]]));
+    /* il carrello: rullo, vaschetta dell'inchiostro e impugnatura */
+    const carriage = k.part(desk, {p: [0, .24, 0], ex: [0, 1.3, 0]}, [
+      ...[-1, 1].flatMap(d => [[box(.15, .16, .34, .03), BRASS, [d * 1.17, 0, 0]], [box(.05, .3, .14, .02), BRASS, [d * 1.09, .13, 0]], [cyl(.03, .34, .006), CHROME, [d * .62, .3, 0]]]),
+      [box(2.2, .15, .3, .05), INK, [0, .29, 0]], [cyl(.075, 1.5, .03), WALNUT, [-.75, .66, 0], SIDE], ...[-.8, .8].map(x => [ball(.09), BRASS, [x, .66, 0]])]);
+    const roller = k.part(carriage, {p: [0, -.02, 0], ex: [0, -.2, .8]}, [[cyl(.15, 2.02, .02), RUBBER, [-1.01, 0, 0], SIDE], ...span(6, i => [box(1.96, .012, .02, .003), IRON, [0, .148 * cos(i / 6 * TAU), .148 * sin(i / 6 * TAU)], [i / 6 * TAU, 0, 0]])]);
+    /* la ruota sul fianco gira con il carrello */
+    const wheel = k.part(root, {p: [1.52, .95, .1], ex: [1, 0, 0]}, [[gear(26, .34, .07), BRASS, [0, 0, 0], TURN], [cyl(.05, .3), STEEL, [-.3, 0, 0], SIDE], [cyl(.03, .2), CHROME, [.02, .2, 0], SIDE], [ball(.06), RED, [.24, .2, 0]]]);
+    const place = () => { carriage.p[2] = -.03 + (at - .5) * tall * .94; roller.r = [at * 13, 0, 0]; wheel.r = [at * 7, 0, 0]; };
+    let goal = at, next = 6, clock = 0, drawn = at;
+    const pass = () => { goal = goal > .5 ? 0 : 1; next = clock + 8; };
+    carriage.tap = pass; place();
+    return {
+      view: {turn: .36, tilt: .34, at: [.08, 1.36, 0], span: 4.5}, root, hint: 'Clicca il rullo: copre i dati, poi li fa tornare', poke: pass, paint() { plate.redraw(); log.redraw(); },
+      tick(t, dt) {
+        clock = t;
+        if (dt && t > next) pass();
+        if (at === goal) return;
+        at += clamp(goal - at, -dt * .75, dt * .75); place();
+        if (floor(at * 34) !== floor(drawn * 34) || at === goal) { drawn = at; log.redraw(); }
+      }
+    };
+  }
+
+  const known = {Spelling: spelling, Crono: crono, Convert: convert, Qreator: qreator, Subnet: subnet, Diff: diff, Passw: passw, Layer: layer, Valut: valut, Planim: planim, FileTrasf: filetrasf, FabricIP: fabricip, Balilla: balilla, Cert: cert, Omissis: omissis};
   const view = {turn: .32, tilt: .13, at: [0, 1.86, 0], span: 4.79};
   return {build: (k, name) => ({view, ...(known[name.replace(/-inator$/, '')] || prototype)(k, name)})};
 })();
